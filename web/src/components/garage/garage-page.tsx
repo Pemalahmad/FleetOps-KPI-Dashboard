@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { DailyIsoActions } from "@/components/iso-readiness";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useEffect, useMemo, useState } from "react";
 import { Bell, ChartPieSlice, CheckCircle, Flag, MagnifyingGlass, ShieldCheck, Trophy, Warning, X } from "@phosphor-icons/react";
@@ -132,6 +133,7 @@ export function GaragePage() {
       <span className="garage-context-dot" /><span>{engine.region ?? "All regions"}</span><span>Report {context.snapshot.slice(0, 10) || "loading"}</span>
       <span className="ml-auto">{context.demo ? "Practice garage · actions stay in this tab" : "My garage · saved with this fleet"}</span>
     </div>
+    <DailyIsoActions />
     {source.error && <Card className="mb-5"><p role="alert" className="text-sm text-bad">Garage evidence could not be loaded: {source.error}</p><Link href="/pipeline/" className="ops-button mt-3">Review pipeline</Link></Card>}
     {operations.error && incidentFor === undefined && !selected && !selectedCase && <p role="alert" className="mb-4 text-sm text-bad">{operations.error}</p>}
     {caseDocuments.error && <p role="alert" className="mb-4 text-sm text-bad">Escalation documents could not be verified. Reload the fleet report to check them again.</p>}

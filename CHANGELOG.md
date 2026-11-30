@@ -6,6 +6,8 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ### ISO audit readiness
 
+- Owners get reminders seven days and one day before an open action is due. Overdue actions appear in Daily Command and go to the accountable managers’ shared inboxes. Finished evidence and independently closed findings clear the active list when all checks pass.
+
 - Scheduled audits show missing uploads, certificate validity and linked findings in a checklist. Each action shows its owner and preparation deadline, with overdue work first.
 
 ### ISO certification and full fleet SOP

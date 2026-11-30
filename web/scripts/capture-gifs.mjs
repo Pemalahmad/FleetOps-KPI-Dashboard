@@ -92,6 +92,11 @@ const SCENES = {
       await page.getByLabel('Password', { exact: true }).fill(password);
       await page.getByRole('button', { name: 'Sign in', exact: true }).click();
       await page.getByRole('combobox', { name: 'Team', exact: true }).selectOption({ label: team });
+      await nav.getByRole('link', { name: 'Daily command', exact: true }).click();
+      const actions = page.getByRole('region', { name: 'ISO audit actions' });
+      await actions.getByRole('list', { name: 'ISO audit action queue' }).waitFor();
+      await actions.scrollIntoViewIfNeeded();
+      await frame(12);
     }
     await nav.getByRole('link', { name: 'ISO certification', exact: true }).click();
     await page.getByRole('heading', { name: 'ISO certification', exact: true }).waitFor();
@@ -107,7 +112,6 @@ const SCENES = {
       await readiness.getByRole('list', { name: 'Audit readiness checks' }).waitFor();
       await readiness.scrollIntoViewIfNeeded();
       await frame(12);
-      await page.getByRole('list', { name: 'Evidence files', exact: true }).waitFor();
       await page.getByRole('button', { name: 'Download audit pack', exact: true }).scrollIntoViewIfNeeded();
       await frame(8);
       await page.getByRole('button', { name: 'Back to register', exact: true }).click();
