@@ -534,7 +534,9 @@ test("overdue GCC cases retain manager history and require separate confirmed do
     await page.getByLabel("Issuer", { exact: true }).fill(kind === "Inspection" ? "MVPI" : "General Directorate of Traffic");
     if (kind === "Inspection") await page.getByLabel("Inspection result").selectOption("Pass");
     await page.getByRole("button", { name: "Confirm", exact: true }).click();
-    await expect(page.getByRole("heading", { name: /Document vault · [12]/ })).toBeVisible({ timeout: 90_000 });
+    // The vault count changes after the confirmation reaches device storage.
+    const confirmed = kind === "Registration" ? 1 : 2;
+    await expect(page.getByRole("heading", { name: `Document vault · ${confirmed}`, exact: true })).toBeVisible({ timeout: 90_000 });
   };
 
   await upload("Registration", "synthetic-registration.txt");
