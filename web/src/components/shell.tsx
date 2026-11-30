@@ -161,7 +161,7 @@ export function Shell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <p className="px-2 text-[11px] leading-relaxed text-faint">
-          Files are processed on this device. Optional VIN decoding sends selected VINs to NHTSA.
+          Fleet imports stay on this device. Optional VIN decoding sends selected VINs to NHTSA.
         </p>
         <LegalLinks className="mt-2 px-2" />
       </aside>
