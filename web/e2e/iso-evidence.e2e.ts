@@ -223,7 +223,7 @@ test("Daily Command shows ISO reminders and manager escalations until the action
   test.skip(!saved || !endpoint || !key || roles.some((role) => !account(role).email || !account(role).password),
     "A seeded synthetic audit team with scheduler receipts is required.");
   test.setTimeout(180_000);
-  const fixture = JSON.parse(saved!) as { team: string; prep: string; overdueDue: string };
+  const fixture = JSON.parse(saved!) as { team: string; teamName: string; prep: string; overdueDue: string };
   const [ownerContext, managerContext, outsider] = await Promise.all([
     browserAccount(browser,"owner",fixture.team),browserAccount(browser,"manager",fixture.team),auth("outsider"),
   ]);
@@ -235,7 +235,8 @@ test("Daily Command shows ISO reminders and manager escalations until the action
     .getByRole("link", { name: label, exact: true }).click();
   const queue = manager.getByRole("region",{ name: "ISO audit actions" });
   const row = (title: string) => queue.getByRole("listitem").filter({ hasText: title });
-  const inbox = (page: Page) => page.getByRole("list",{ name: "Team notifications" });
+  const notices = (page: Page) => page.getByRole("list",{ name: "Team notifications" })
+    .getByRole("listitem").filter({ hasText: fixture.teamName });
   try {
     expect(result(await outsider.client.from("fleet_iso_readiness").select("record_id").eq("team_id",fixture.team))).toEqual([]);
     await nav(manager,"Daily command");
@@ -251,13 +252,13 @@ test("Daily Command shows ISO reminders and manager escalations until the action
     await manager.setViewportSize({ width:1280,height:900 });
 
     await nav(manager,"Team cases");
-    const escalation = inbox(manager).getByRole("listitem").filter({ hasText: "Overdue audit action escalated" }).filter({ hasText: overdueTitle });
+    const escalation = notices(manager).filter({ hasText: "Overdue audit action escalated" }).filter({ hasText: overdueTitle });
     await expect(escalation).toHaveCount(1);
     await expect(escalation).toContainText(fixture.overdueDue);
     await nav(manager,"Daily command");
 
     await nav(owner,"Team cases");
-    const reminders = inbox(owner).getByRole("listitem").filter({ hasText: "Audit action reminder" });
+    const reminders = notices(owner).filter({ hasText: "Audit action reminder" });
     const report = reminders.filter({ hasText: "Missing audit evidence" });
     await expect(report).toHaveCount(1);
     await expect(report).toContainText(fixture.prep);
