@@ -96,7 +96,7 @@ The lead records each applicable external deadline, its source, the allowed chan
 ## 5. Certification lifecycle
 
 1. **Define scope and assess gaps.** Approve the entities, activities and sites. Map each relevant requirement to a control, SOP, accountable person and record. Assign gaps a severity, owner and due date.
-2. **Operate the controls and collect evidence.** Train staff, apply the SOPs through representative operating cycles and collect records across the scope. Include exception decisions and corrective-action evidence.
+2. **Operate the controls and collect evidence.** Train staff, apply the SOPs through representative operating cycles and collect records across the scope. Include exception decisions and corrective-action evidence. Attach the issuer certificate, audit reports and corrective-action evidence to their respective ISO records. In the closure reference, identify the evidence the reviewer accepted.
 3. **Audit internally and hold management review.** Sample vehicles, sites, release records, incident responses and supplier controls. For each finding, record evidence, cause, action and independent verification. The Director records the readiness decision and resources.
 4. **Engage a certification body.** Check sector competence and relevant accreditation. Agree the scope, initial audit process, findings process, surveillance programme and renewal dates. [ISO certification guidance](https://www.iso.org/certification.html)
 5. **Complete external audits and actions.** Prepare for the certification body's document and readiness review and audit of implementation. Track assigned findings, responses, evidence and the issuer's decisions.

@@ -21,6 +21,7 @@ Every control marked *CI* is checked on every commit by the end-to-end security 
 | SQL injection through column names or values | Identifiers double-quote-escaped, literals single-quote-escaped, constants passed as literals | *CI*: id `X-001'); DROP TABLE vehicles; --` is stored literally and the table survives |
 | Data exfiltration by injected code | CSP `connect-src` allows this site, the optional NHTSA VIN decoder, and exactly one Supabase project when Team cases is configured. The database engine runs in a **blob worker**, which inherits the page's policy (a URL-loaded worker would get none on GitHub Pages) | *CI*: every request from every page, worker included, goes to the app's own origin |
 | Cross-team access and lost concurrent edits | The database restricts shared rows to verified active members, inbox rows to the account receiving them, and mutations to authenticated case roles. Updates check the saved revision. | `supabase/tests/shared_cases.sql` |
+| Unauthorized ISO evidence access or incomplete export | A private team bucket permits authenticated reads only. Upload reservations are scoped to an ISO record and uploader and finished files are immutable in FleetOps. Audit ZIPs require an accountable manager or team administrator and verify each attachment’s size and SHA-256 before download. | `supabase/tests/iso_evidence.sql`, `web/e2e/iso-evidence.e2e.ts` |
 | Code loaded from third parties at runtime | Everything is self-hosted, including DuckDB's parquet and json extensions, which are downloaded at build time, **checked against pinned SHA-256 hashes**, and served from this site | *CI*: same-origin check above; the build fails on a hash mismatch |
 | Clickjacking (another site framing the app) | Pages cannot send `frame-ancestors`, so a hashed bootstrap script hides any page framed by another origin and tries to break out | *CI*: a page on another origin framing the app sees it hidden; the app's own pages are unaffected |
 | Malformed or hostile input reaching parsers | **Property-based fuzzing** (fast-check) of Markdown rendering, CSV export to the engine, header detection, VIN and OCR text parsing, spreadsheet-formula escaping and encryption round-trips | `web/src/lib/fuzz.test.ts`, every CI run |
@@ -57,7 +58,7 @@ Without a passphrase, fleet inputs and documents are stored on the device unencr
 as shared access. **With** a passphrase, sheets, documents, scans, garage records and SOP review notes are encrypted (notes
 that older versions kept in local storage are moved into the encrypted workspace and deleted on first load). Passphrase protection guards data at rest: while the fleet is unlocked in
 a tab, anyone using that tab can see it; close or reload the tab to lock it. A forgotten passphrase cannot be recovered,
-by design. "Delete my fleet data" removes everything, including SOP notes; exported reviews must be managed separately.
+by design. "Delete my fleet data" clears the device workspace, including SOP notes. Teams manage hosted records and exported packs through their retention policy.
 
 ## No back doors
 

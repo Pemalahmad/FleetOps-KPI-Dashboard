@@ -9,6 +9,8 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 - SOP-10 joins Doctrine & SOPs with the full fleet procedure, a 12-step operating checklist, escalation decisions and certification lifecycle.
 - Signed-in teams can track certificate verification and expiry, initial and surveillance audit dates, audit findings, evidence and independent closure. The team inbox receives renewal and audit reminders and escalations for overdue findings.
 
+- Teams can upload private certificate, audit and finding evidence. Accountable managers and administrators can download a ZIP with the linked certificate, findings, independent closure records, event history and verified evidence files.
+
 ### Shared EHS and compliance cases
 
 - Signed-in teams share an EHS and overdue compliance register with individual assignments, shared follow-up, an audit trail and a notification inbox.
