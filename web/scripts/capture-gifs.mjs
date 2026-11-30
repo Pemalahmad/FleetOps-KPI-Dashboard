@@ -103,9 +103,13 @@ const SCENES = {
       const audit = process.env.FLEETOPS_ISO_GIF_AUDIT;
       const openAudit = audit ? audits.getByRole('button', { name: 'Open ' + audit, exact: true }) : audits.getByRole('button').first();
       await openAudit.click();
-      await page.getByRole('button', { name: 'Download audit pack', exact: true }).waitFor();
-      await page.getByRole('list', { name: 'Evidence files', exact: true }).waitFor();
+      const readiness = page.getByRole('region', { name: 'Audit readiness checklist' });
+      await readiness.getByRole('list', { name: 'Audit readiness checks' }).waitFor();
+      await readiness.scrollIntoViewIfNeeded();
       await frame(12);
+      await page.getByRole('list', { name: 'Evidence files', exact: true }).waitFor();
+      await page.getByRole('button', { name: 'Download audit pack', exact: true }).scrollIntoViewIfNeeded();
+      await frame(8);
       await page.getByRole('button', { name: 'Back to register', exact: true }).click();
       await page.getByRole('button', { name: 'Findings', exact: true }).click();
       const findings = page.getByRole('list', { name: 'Findings', exact: true });
