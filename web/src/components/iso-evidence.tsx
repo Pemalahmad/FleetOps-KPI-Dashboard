@@ -15,7 +15,9 @@ async function readIsoEvidence(file: IsoFile, signal: AbortSignal) {
   return data;
 }
 
-export function IsoEvidence({ item, canEdit, canExport }: { item: IsoRecord; canEdit: boolean; canExport: boolean }) {
+export function IsoEvidence({ item, canEdit, canExport, onUploaded }: {
+  item: IsoRecord; canEdit: boolean; canExport: boolean; onUploaded: () => void;
+}) {
   const [files, setFiles] = useState<IsoFile[] | null>(null);
   const [loadingError, setLoadingError] = useState("");
   const [error, setError] = useState("");
@@ -107,6 +109,7 @@ export function IsoEvidence({ item, canEdit, canExport }: { item: IsoRecord; can
         form.reset();
         setRefresh((current) => current + 1);
         setNotice("Evidence uploaded.");
+        onUploaded();
       }
     }).finally(() => setRefresh((current) => current + 1));
   };
@@ -130,7 +133,7 @@ export function IsoEvidence({ item, canEdit, canExport }: { item: IsoRecord; can
     setNotice("Audit pack downloaded.");
   });
 
-  return <section className="my-5 border-y border-border py-4" aria-label={title}>
+  return <section className="my-5 border-y border-border py-4" aria-label={title} id="iso-record-evidence" tabIndex={-1}>
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
         <h3 className="font-semibold">{title}</h3>

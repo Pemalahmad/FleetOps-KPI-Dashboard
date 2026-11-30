@@ -61,12 +61,12 @@ async function reserve(client: SupabaseClient, team: string, record: string, nam
   }));
 }
 
-test("ISO uploads and the manager audit pack work with private shared evidence", async ({ browser }) => {
+test("ISO audit readiness, uploads and the audit pack work with private shared evidence", async ({ browser }) => {
   test.skip(!endpoint || !key || roles.some((role) => !account(role).email || !account(role).password),
     "Four synthetic accounts are required for the shared ISO evidence workflow.");
   test.setTimeout(180_000);
   const [admin, owner, manager, outsider] = await Promise.all(roles.map(auth));
-  const teamName = "Synthetic ISO evidence " + Date.now();
+  const teamName = "Synthetic ISO readiness " + Date.now();
   const team = result(await admin.client.rpc("fleet_create_team", { p_name: teamName }));
   for (const [role, member] of [["owner", owner], ["manager", manager]] as const) {
     const code = result(await admin.client.rpc("fleet_invite_member", { p_team: team, p_email: account(role).email }));
@@ -75,6 +75,7 @@ test("ISO uploads and the manager audit pack work with private shared evidence",
 
   const assignment = { owner_id: owner.user, manager_id: manager.user };
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Dubai", dateStyle: "short" }).format(new Date());
+  const date = (offset: number) => new Date(Date.parse(today) + offset * 86_400_000).toISOString().slice(0, 10);
   const create = async (record: object) => result(await admin.client.rpc("fleet_save_iso", {
     p_team: team, p_id: null, p_revision: null, p_record: { ...assignment, ...record },
   }));
@@ -82,15 +83,16 @@ test("ISO uploads and the manager audit pack work with private shared evidence",
   const auditTitle = "Depot surveillance audit";
   const findingTitle = "Brake checklist corrective action";
   const certificate = await create({
-    kind: "certificate", title: certificateTitle, status: "planned", standard: "ISO 39001:2012",
-    entity: "Synthetic Fleet", scope: "Rental fleet maintenance",
+    kind: "certificate", title: certificateTitle, status: "verified", standard: "ISO 39001:2012",
+    entity: "Synthetic Fleet", scope: "Rental fleet maintenance", issuer: "Synthetic Certification",
+    certificate_number: "TEST-42", issue_on: date(-60), due_on: date(160), evidence: "Issuer verification TEST-42",
   });
-  const auditFields = { kind: "audit", status: "scheduled", certificate_id: certificate, audit_type: "surveillance", due_on: today };
+  const auditFields = { kind: "audit", status: "scheduled", certificate_id: certificate, audit_type: "surveillance", due_on: date(7) };
   const audit = await create({ ...auditFields, title: auditTitle });
   const unrelated = await create({ ...auditFields, title: "Unrelated audit" });
   const finding = await create({
     kind: "finding", title: findingTitle, status: "open", certificate_id: certificate, audit_id: audit,
-    severity: "major", due_on: today, notes: "Update and resample the brake inspection checklists.",
+    severity: "major", due_on: date(-1), notes: "Update and resample the brake inspection checklists.",
   });
   const unrelatedBytes = bytes("Unrelated audit sample.");
   const unrelatedFile = await reserve(admin.client, team, unrelated, "unrelated.txt", unrelatedBytes);
@@ -108,10 +110,27 @@ test("ISO uploads and the manager audit pack work with private shared evidence",
   const managerBrowser = await browserAccount(browser, "manager", team);
   const operator = ownerBrowser.page;
   const reviewer = managerBrowser.page;
+  const readiness = reviewer.getByRole("region", { name: "Audit readiness checklist" });
   try {
     const certificateBytes = bytes("%PDF-1.4\n% Synthetic certificate fixture\n%%EOF\n");
     const auditBytes = bytes("Sampled 12 pre-release checklists. Retest required on three vehicles.");
     const closureBytes = bytes("Retest passed on all three vehicles. Evidence QA-42.");
+    await open(reviewer, "Audits", auditTitle);
+    await expect(readiness.getByRole("status")).toContainText("Missing evidence 3");
+    await expect(readiness.getByRole("status")).toContainText("Open findings 1");
+    await expect(readiness.getByRole("status")).toContainText("Overdue 1");
+    const repair = readiness.getByRole("listitem").filter({ hasText: findingTitle });
+    await expect(repair).toContainText(account("owner").email);
+    await expect(repair.locator(`time[datetime="${date(-1)}"]`)).toHaveCount(1);
+    const planning = readiness.getByRole("listitem").filter({ hasText: "Audit preparation evidence" });
+    await expect(planning.locator(`time[datetime="${date(6)}"]`)).toHaveCount(1);
+    await planning.getByRole("button", { name: "Open evidence" }).click();
+    await expect(reviewer.getByRole("region", { name: "Audit evidence", exact: true })).toBeFocused();
+    await repair.getByRole("button", { name: /Open Brake checklist/ }).click();
+    await expect(reviewer.getByRole("heading", { name: findingTitle, exact: true })).toBeVisible();
+    await reviewer.getByRole("button", { name: "Back to audit readiness" }).click();
+    await expect(readiness.getByRole("status")).toContainText("Missing evidence 3");
+
     await open(operator, "Certificates", certificateTitle);
     await operator.getByLabel("Evidence file", { exact: true }).setInputFiles({
       name: "wrong.pdf", mimeType: "application/pdf", buffer: bytes("plain text"),
@@ -122,13 +141,16 @@ test("ISO uploads and the manager audit pack work with private shared evidence",
     await attach(operator, "certificate.pdf", certificateBytes, "application/pdf");
     await expect(operator.getByRole("button", { name: "Download certificate.pdf", exact: true })).toHaveCount(1);
 
+    await expect(readiness.getByRole("status")).toContainText("Missing evidence 2", { timeout: 25_000 });
     await open(reviewer, "Certificates", certificateTitle);
     const downloadCertificate = reviewer.waitForEvent("download", { timeout: 15_000 });
     await reviewer.getByRole("button", { name: "Download certificate.pdf", exact: true }).click();
     expect(await readFile((await (await downloadCertificate).path())!)).toEqual(certificateBytes);
 
     await open(reviewer, "Audits", auditTitle);
+    await expect(readiness.getByRole("status")).toContainText("Missing evidence 2");
     await attach(reviewer, "audit-report.txt", auditBytes);
+    await expect(readiness.getByRole("status")).toContainText("Missing evidence 1");
     await open(operator, "Audits", auditTitle);
     await expect(operator.getByRole("button", { name: "Download audit-report.txt", exact: true })).toBeVisible();
     await expect(operator.getByRole("button", { name: "Download audit pack", exact: true })).toHaveCount(0);
@@ -156,6 +178,9 @@ test("ISO uploads and the manager audit pack work with private shared evidence",
     })).error).toBeTruthy();
 
     await open(reviewer, "Audits", auditTitle);
+    await expect(readiness.getByRole("status")).toContainText("Checklist complete");
+    await readiness.getByLabel("Show completed checks").check();
+    await expect(readiness.getByRole("listitem")).toHaveCount(4);
     await reviewer.setViewportSize({ width: 360, height: 800 });
     expect(await reviewer.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
     const evidenceRequest = `**/storage/v1/object/**/${finished.id}`;
