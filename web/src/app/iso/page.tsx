@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { IsoEvidence } from "@/components/iso-evidence";
 import { useTeam } from "@/components/team-provider";
 import { Card, Skeleton } from "@/components/ui";
 import { teamClient, type TeamMember } from "@/lib/team-cases";
@@ -153,8 +154,8 @@ function RecordForm({ kind, item, records, members, user, teamId, onSave, onCanc
   </form>;
 }
 
-function RecordDetail({ item, records, members, canEdit, onEdit, onBack }: {
-  item: IsoRecord; records: IsoRecord[]; members: TeamMember[]; canEdit: boolean; onEdit: () => void; onBack: () => void;
+function RecordDetail({ item, records, members, canEdit, canExport, onEdit, onBack }: {
+  item: IsoRecord; records: IsoRecord[]; members: TeamMember[]; canEdit: boolean; canExport: boolean; onEdit: () => void; onBack: () => void;
 }) {
   const [events, setEvents] = useState<IsoEvent[]>([]);
   const [error, setError] = useState("");
@@ -187,6 +188,7 @@ function RecordDetail({ item, records, members, canEdit, onEdit, onBack }: {
     <dl className="my-4 grid gap-3 sm:grid-cols-2">{labels.filter(([,value]) => value).map(([label,value]) =>
       <div className="min-w-0 break-words text-sm" key={label}><dt className="text-muted">{label}</dt><dd>{value}</dd></div>)}</dl>
     {item.notes && <p className="mb-4 whitespace-pre-wrap break-words text-sm">{item.notes}</p>}
+    <IsoEvidence item={item} canEdit={canEdit} canExport={canExport} />
     <h3 className="font-semibold">Record history</h3>
     {error && <p role="alert" className="text-sm text-bad">{error}</p>}
     <ol className="mt-2 divide-y divide-border" aria-label="ISO record history">{events.map((event) => <li className="break-words py-2 text-sm" key={event.id}>
@@ -218,6 +220,8 @@ export default function IsoPage() {
   const today = dubaiToday();
   const actor = team.members.find((member) => member.user_id === user);
   const canEdit = Boolean(item && (actor?.role === "admin" || [item.owner_id,item.manager_id,item.created_by].includes(user)));
+  const canExport = Boolean(item?.kind === "audit" && actor && (actor.role === "admin" || item.manager_id === user ||
+    records.some((row) => row.id === item.certificate_id && row.manager_id === user)));
   const visible = records.filter((row) => row.kind === active &&
     (!attention || ["warn","bad"].includes(isoStatus(row,today).tone) || row.status === "pending_verification") &&
     [row.title,row.entity,row.standard,row.certificate_number].some((field) => field?.toLowerCase().includes(search.trim().toLowerCase())));
@@ -252,7 +256,7 @@ export default function IsoPage() {
         {loading ? <Skeleton height={300} /> : <Card>
           {form ? <RecordForm key={item?.id ?? active} kind={active} item={form === "edit" ? item : undefined} records={records}
             members={team.members} user={user} teamId={team.teamId} onSave={onSave} onCancel={() => setForm(null)} />
-            : item ? <RecordDetail key={item.id} item={item} members={team.members} records={records} canEdit={canEdit} onEdit={() => setForm("edit")} onBack={() => { setKind(item.kind); view(""); }} />
+            : item ? <RecordDetail key={scope + "/" + item.id} item={item} members={team.members} records={records} canEdit={canEdit} canExport={canExport} onEdit={() => setForm("edit")} onBack={() => { setKind(item.kind); view(""); }} />
             : <>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div aria-label="ISO register views" role="group" className="flex flex-wrap gap-2">
