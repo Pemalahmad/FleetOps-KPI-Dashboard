@@ -217,3 +217,71 @@ test("ISO audit readiness, uploads and the audit pack work with private shared e
     await Promise.allSettled([ownerBrowser.context.close(), managerBrowser.context.close()]);
   }
 });
+
+test("Daily Command shows ISO reminders and manager escalations until the action is cleared", async ({ browser }) => {
+  const saved = process.env.FLEETOPS_ISO_ACTIONS_TEST_TEAM;
+  test.skip(!saved || !endpoint || !key || roles.some((role) => !account(role).email || !account(role).password),
+    "A seeded synthetic audit team with scheduler receipts is required.");
+  test.setTimeout(180_000);
+  const fixture = JSON.parse(saved!) as { team: string; prep: string; overdueDue: string };
+  const [ownerContext, managerContext, outsider] = await Promise.all([
+    browserAccount(browser,"owner",fixture.team),browserAccount(browser,"manager",fixture.team),auth("outsider"),
+  ]);
+  const owner = ownerContext.page;
+  const manager = managerContext.page;
+  const auditTitle = "Readiness surveillance audit";
+  const overdueTitle = "Overdue workshop finding";
+  const nav = (page: Page, label: string) => page.getByRole("navigation", { name: "Main navigation" })
+    .getByRole("link", { name: label, exact: true }).click();
+  const queue = manager.getByRole("region",{ name: "ISO audit actions" });
+  const row = (title: string) => queue.getByRole("listitem").filter({ hasText: title });
+  const inbox = (page: Page) => page.getByRole("list",{ name: "Team notifications" });
+  try {
+    expect(result(await outsider.client.from("fleet_iso_readiness").select("record_id").eq("team_id",fixture.team))).toEqual([]);
+    await nav(manager,"Daily command");
+    await expect(row(overdueTitle)).toContainText("Overdue workshop finding");
+    await expect(row(overdueTitle)).toContainText("Open finding · Missing evidence");
+    await expect(row(overdueTitle)).toContainText(account("owner").email);
+    await expect(row(overdueTitle)).toContainText(account("manager").email);
+    await expect(row(overdueTitle).locator(`time[datetime="${fixture.overdueDue}"]`)).toHaveCount(1);
+    await expect(row("Upcoming sample finding").locator(`time[datetime="${fixture.prep}"]`)).toHaveCount(1);
+    await expect(queue.getByRole("status")).toContainText("Overdue 1");
+    await manager.setViewportSize({ width:360,height:800 });
+    expect(await manager.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    await manager.setViewportSize({ width:1280,height:900 });
+
+    await nav(manager,"Team cases");
+    const escalation = inbox(manager).getByRole("listitem").filter({ hasText: "Overdue audit action escalated" }).filter({ hasText: overdueTitle });
+    await expect(escalation).toHaveCount(1);
+    await expect(escalation).toContainText(fixture.overdueDue);
+    await nav(manager,"Daily command");
+
+    await nav(owner,"Team cases");
+    const reminders = inbox(owner).getByRole("listitem").filter({ hasText: "Audit action reminder" });
+    const report = reminders.filter({ hasText: "Missing audit evidence" });
+    await expect(report).toHaveCount(1);
+    await expect(report).toContainText(fixture.prep);
+    await expect(reminders.filter({ hasText: "Upcoming sample finding" })).toHaveCount(1);
+    await report.getByRole("link",{ name: "Open ISO record" }).click();
+    await expect(owner.getByRole("heading",{ name: auditTitle,exact: true })).toBeVisible();
+    await attach(owner,"audit-preparation.txt",bytes("Synthetic audit plan and qualified samples"));
+    await expect(row("Audit preparation evidence")).toHaveCount(0,{ timeout:25_000 });
+
+    await open(owner,"Findings",overdueTitle);
+    await attach(owner,"finding-effectiveness.txt",bytes("Synthetic effectiveness proof QA-84"));
+    await row(overdueTitle).getByRole("link",{ name: /Open Readiness surveillance audit/ }).click();
+    const readiness = manager.getByRole("region",{ name: "Audit readiness checklist" });
+    await readiness.getByRole("button",{ name: /Open Overdue workshop finding/ }).click();
+    await manager.getByRole("button",{ name: "Edit finding",exact: true }).click();
+    await manager.getByRole("combobox",{ name: "Status",exact: true }).selectOption("resolved");
+    await manager.getByLabel("Corrective action and effectiveness evidence").fill("QA-84 verified independently.");
+    await manager.getByRole("button",{ name: "Save finding",exact: true }).click();
+    await expect(manager.getByRole("list",{ name: "ISO record history" })).toContainText("Finding resolved");
+    await nav(manager,"Daily command");
+    await expect(row("Upcoming sample finding")).toBeVisible();
+    await expect(row(overdueTitle)).toHaveCount(0);
+    await expect(queue.getByRole("status")).toContainText("Overdue 0");
+  } finally {
+    await Promise.allSettled([ownerContext.context.close(),managerContext.context.close()]);
+  }
+});
