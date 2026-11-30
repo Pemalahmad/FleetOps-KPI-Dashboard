@@ -37,6 +37,7 @@ export interface TeamNotification {
 export const NOTICE_LABELS = {
   assigned: "Case assigned to you", overdue: "Case overdue", iso_assigned: "ISO record assigned to you",
   iso_renewal: "Certificate renewal reminder", iso_audit: "Audit date reminder", iso_finding: "Overdue finding escalated",
+  iso_readiness_reminder: "Audit action reminder", iso_readiness_overdue: "Overdue audit action escalated",
 } as const;
 export const teamCaseLabels = { ehs: "EHS incident", inspection: "Technical inspection", registration: "Registration renewal" };
 

@@ -193,7 +193,7 @@ function RecordDetail({ item, records, members, canEdit, canExport, recordsFaile
     {item.notes && <p className="mb-4 whitespace-pre-wrap break-words text-sm">{item.notes}</p>}
     {item.kind === "audit" && item.status === "scheduled" && item.due_on && (recordsFailed
       ? <p className="my-4 text-sm text-bad">Refresh the ISO register to confirm audit readiness.</p>
-      : <IsoReadiness audit={item} records={records} members={members} evidenceRevision={evidenceRevision} onOpen={onReadinessRecord} />)}
+      : <IsoReadiness audit={item} members={members} evidenceRevision={evidenceRevision} onOpen={onReadinessRecord} />)}
     <IsoEvidence item={item} canEdit={canEdit} canExport={canExport} onUploaded={() => setEvidenceRevision((n) => n + 1)} />
     <h3 className="font-semibold">Record history</h3>
     {error && <p role="alert" className="text-sm text-bad">{error}</p>}
