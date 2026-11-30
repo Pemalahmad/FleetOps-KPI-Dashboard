@@ -4,6 +4,10 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+### ISO audit readiness
+
+- Scheduled audits show missing uploads, certificate validity and linked findings in a checklist. Each action shows its owner and preparation deadline, with overdue work first.
+
 ### ISO certification and full fleet SOP
 
 - SOP-10 joins Doctrine & SOPs with the full fleet procedure, a 12-step operating checklist, escalation decisions and certification lifecycle.
