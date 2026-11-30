@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { IsoEvidence } from "@/components/iso-evidence";
+import { IsoReadiness } from "@/components/iso-readiness";
 import { useTeam } from "@/components/team-provider";
 import { Card, Skeleton } from "@/components/ui";
 import { teamClient, type TeamMember } from "@/lib/team-cases";
@@ -154,9 +155,11 @@ function RecordForm({ kind, item, records, members, user, teamId, onSave, onCanc
   </form>;
 }
 
-function RecordDetail({ item, records, members, canEdit, canExport, onEdit, onBack }: {
-  item: IsoRecord; records: IsoRecord[]; members: TeamMember[]; canEdit: boolean; canExport: boolean; onEdit: () => void; onBack: () => void;
+function RecordDetail({ item, records, members, canEdit, canExport, recordsFailed, returnToAudit, onReadinessRecord, onEdit, onBack }: {
+  item: IsoRecord; records: IsoRecord[]; members: TeamMember[]; canEdit: boolean; canExport: boolean; recordsFailed: boolean;
+  returnToAudit: boolean; onReadinessRecord: (id: string) => void; onEdit: () => void; onBack: () => void;
 }) {
+  const [evidenceRevision, setEvidenceRevision] = useState(0);
   const [events, setEvents] = useState<IsoEvent[]>([]);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -183,12 +186,15 @@ function RecordDetail({ item, records, members, canEdit, canExport, onEdit, onBa
       <h2 className="text-lg font-semibold">{item.title}</h2><p className={COLOR[status.tone]}>{status.label}</p>
     </div><div className="flex flex-wrap gap-2">
       {canEdit && <button className="ops-button" onClick={onEdit}>Edit {SINGULAR[item.kind]}</button>}
-      <button className="ops-button" onClick={onBack}>Back to register</button>
+      <button className="ops-button" onClick={onBack}>{returnToAudit ? "Back to audit readiness" : "Back to register"}</button>
     </div></div>
     <dl className="my-4 grid gap-3 sm:grid-cols-2">{labels.filter(([,value]) => value).map(([label,value]) =>
       <div className="min-w-0 break-words text-sm" key={label}><dt className="text-muted">{label}</dt><dd>{value}</dd></div>)}</dl>
     {item.notes && <p className="mb-4 whitespace-pre-wrap break-words text-sm">{item.notes}</p>}
-    <IsoEvidence item={item} canEdit={canEdit} canExport={canExport} />
+    {item.kind === "audit" && item.status === "scheduled" && item.due_on && (recordsFailed
+      ? <p className="my-4 text-sm text-bad">Refresh the ISO register to confirm audit readiness.</p>
+      : <IsoReadiness audit={item} records={records} members={members} evidenceRevision={evidenceRevision} onOpen={onReadinessRecord} />)}
+    <IsoEvidence item={item} canEdit={canEdit} canExport={canExport} onUploaded={() => setEvidenceRevision((n) => n + 1)} />
     <h3 className="font-semibold">Record history</h3>
     {error && <p role="alert" className="text-sm text-bad">{error}</p>}
     <ol className="mt-2 divide-y divide-border" aria-label="ISO record history">{events.map((event) => <li className="break-words py-2 text-sm" key={event.id}>
@@ -205,12 +211,13 @@ export default function IsoPage() {
   const { records, error, loading, refresh } = useIsoRecords(scope,team.teamId);
   const [kind, setKind] = useState<IsoKind>("certificate");
   const [selected, setSelected] = useState("");
+  const [readinessAudit, setReadinessAudit] = useState("");
   const [form, setForm] = useState<"create" | "edit" | null>(null);
   const [search, setSearch] = useState("");
   const [attention, setAttention] = useState(false);
   const [saved, setSaved] = useState("");
   useEffect(() => {
-    const read = () => setSelected(window.location.hash.slice(1));
+    const read = () => { setSelected(window.location.hash.slice(1)); setReadinessAudit(""); };
     const timer = setTimeout(read,0);
     window.addEventListener("hashchange",read);
     return () => { clearTimeout(timer); window.removeEventListener("hashchange",read); };
@@ -246,7 +253,7 @@ export default function IsoPage() {
       </Card>
       : <>
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <label className={LABEL}>Team<select className={FIELD} value={team.teamId} onChange={(event) => { view(""); team.selectTeam(event.target.value); }}>
+          <label className={LABEL}>Team<select className={FIELD} value={team.teamId} onChange={(event) => { view(""); setReadinessAudit(""); team.selectTeam(event.target.value); }}>
             {team.teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select></label>
           <Link href="/team-cases/#inbox" className="ops-button">Team notifications</Link>
@@ -256,7 +263,10 @@ export default function IsoPage() {
         {loading ? <Skeleton height={300} /> : <Card>
           {form ? <RecordForm key={item?.id ?? active} kind={active} item={form === "edit" ? item : undefined} records={records}
             members={team.members} user={user} teamId={team.teamId} onSave={onSave} onCancel={() => setForm(null)} />
-            : item ? <RecordDetail key={scope + "/" + item.id} item={item} members={team.members} records={records} canEdit={canEdit} canExport={canExport} onEdit={() => setForm("edit")} onBack={() => { setKind(item.kind); view(""); }} />
+            : item ? <RecordDetail key={scope + "/" + item.id} item={item} members={team.members} records={records}
+              canEdit={canEdit} canExport={canExport} recordsFailed={Boolean(error)} returnToAudit={Boolean(readinessAudit)}
+              onReadinessRecord={(id) => { setReadinessAudit(item.id); view(id); }} onEdit={() => setForm("edit")}
+              onBack={() => { setKind(item.kind); view(readinessAudit); setReadinessAudit(""); }} />
             : <>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div aria-label="ISO register views" role="group" className="flex flex-wrap gap-2">

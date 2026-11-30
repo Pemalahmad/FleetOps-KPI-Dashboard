@@ -47,7 +47,7 @@ The first pilot is designed for a Dubai rental depot with 20–100 vehicles, usi
 | **Which dispatch rule should we run?** | The Dispatch lab runs the same simulated day through shortest-distance, highest-margin, least-deadhead and earliest-deadline dispatch for vans, buses or trucks, and compares on-time delivery, empty-mile ratio, driver utilisation, turnaround and margin with 95% confidence intervals ([model](docs/DISPATCH_LAB.md)). |
 | **Is each vehicle legal in its GCC country?** | Every active vehicle is checked against the published registration, insurance, inspection and operating-card rules of the UAE, Saudi Arabia, Qatar, Kuwait, Bahrain or Oman, with the reason, the authority and a dated source. A check of your records, never a certification ([rules](docs/GCC_COMPLIANCE.md)). |
 | **Who owns an overdue GCC inspection or renewal?** | Daily Command records the case owner, manager and follow-up. A confirmed upload that passes the applicable check closes the case and preserves the evidence. |
-| **How do we manage ISO certification?** | The shared tracker records certificate verification, audit dates and findings. Attach private evidence to records, then export a ZIP with files, findings and closure history. Renewal reminders and escalations go to the team inbox. [Full fleet SOP](fleetkpi/sops/SOP-10-fleet-iso-certification.md) |
+| **How do we manage ISO certification?** | The shared tracker records certificate verification, audit dates and findings. Review audit readiness by owner and deadline, attach private evidence, and export the audit pack. Renewal reminders and escalations go to the team inbox. [Full fleet SOP](fleetkpi/sops/SOP-10-fleet-iso-certification.md) |
 | **Can managers share a case and see their notifications on another device?** | Team cases gives invited managers a shared EHS and compliance register, assignments, a case history and overdue notifications. [Team cases setup](docs/TEAM_CASES.md) |
 | **How are safety and environmental incidents handled?** | The EHS workspace provides standards, an incident SOP, severity-based escalation, an assigned case owner and independent closure review. |
 | **What happens when a vehicle is damaged?** | A damage case holds the vehicle off the road and walks it through severity, safety, evidence, notifications and deadlines, estimate, authorization, repair and quality check, with overdue alerts and an audit trail, before handover is allowed (SOP-09). |
@@ -67,9 +67,9 @@ The first pilot is designed for a Dubai rental depot with 20–100 vehicles, usi
 
 ![An overdue compliance case with a named owner, accountable manager, deadline and case history](docs/web-compliance-escalations.gif)
 
-**ISO certification.** Attach certificate files and audit evidence. Review finding closure history and download the complete audit pack from the audit record.
+**ISO certification.** See missing evidence, open findings and deadlines before an audit. Attach certificate files and audit evidence. Review finding closure history and download the complete audit pack from the audit record.
 
-![A synthetic fleet's ISO register, audit evidence, audit pack export and finding closure](docs/web-iso-certification.gif)
+![A synthetic fleet's audit readiness checklist, evidence, audit pack export and finding closure](docs/web-iso-certification.gif)
 
 **Team cases.** The shared register gives signed-in managers a case owner, follow-up, history and a personal inbox.
 
