@@ -25,7 +25,7 @@ A change that breaks one of these is rejected, whatever it adds.
 4. **Local fleet data stays sealed.** The local fleet is saved through `web/src/lib/workspace.ts`, which seals it
    with the vault key when a passphrase is set. Never write owner data to `localStorage`, cookies or a new store;
    never store the passphrase or key; never write plaintext over sealed data. Demo actions live in tab memory only.
-   An explicitly linked fleet shares case metadata with its authenticated team. Keep fleet files and raw document bytes local.
+   An explicitly linked fleet shares case metadata with its authenticated team. Keep fleet files and vehicle document bytes local. Files explicitly attached to an ISO record go only to the configured private team bucket.
 5. **Safety gates cannot be bought.** Garage XP, missions and badges never waive an expired document, an open repair,
    an unknown evidence gap or a missing reviewer (`web/src/lib/garage.ts`).
 6. **Supply chain stays pinned.** GitHub Actions by commit SHA; least-privilege `permissions` per job; `npm ci
