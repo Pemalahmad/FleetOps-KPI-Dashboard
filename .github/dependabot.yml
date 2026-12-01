@@ -4,6 +4,11 @@ updates:
     directory: /web
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    ignore:
+      # typescript-eslint (via eslint-config-next) does not support TS 7 yet:
+      # https://github.com/typescript-eslint/typescript-eslint/issues/10940
+      - dependency-name: typescript
+        versions: [">=7"]
   # uv.lock; after an update run the two `uv export` commands in requirements/README.md (CI checks they match)
   - package-ecosystem: uv
     directory: /
@@ -14,3 +19,7 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    groups:
+      # init, analyze and upload-sarif must stay on the same CodeQL version
+      codeql:
+        patterns: ["github/codeql-action*"]
