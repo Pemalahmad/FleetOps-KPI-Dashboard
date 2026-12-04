@@ -202,7 +202,7 @@ export function EngineProvider({ children }: { children: ReactNode }) {
     if (!current) throw new Error("Load and unlock your fleet before saving car shapes.");
     const carStyles = { ...current.carStyles };
     if (style && isBodyStyle(style)) carStyles[key] = style; else delete carStyles[key];
-    const next = withActivity({ ...current, carStyles }, "settings", `Car shape for ${key.replace("|", " ").trim() || "a model"} set to ${style ?? "auto"}`);
+    const next = withActivity({ ...current, carStyles }, "settings", `Car shape for ${key.replaceAll("|", " ").trim() || "a model"} set to ${style ?? "auto"}`);
     await saveWorkspace(next);
     workspaceRef.current = next;
     setWorkspace(next);
