@@ -22,13 +22,14 @@ export function fileFor(urlPath, root = appRoot) {
   if (rel.includes("\0")) return null;
   let realRoot;
   try { realRoot = realpathSync(root); } catch { return null; }
-  const inside = (p) => p === realRoot || p.startsWith(realRoot + sep);
+  const prefix = realRoot + sep;
   const path = resolve(realRoot, "." + sep + rel);
-  if (!inside(path)) return null;
+  if (path !== realRoot && !path.startsWith(prefix)) return null;
   for (const candidate of [path, resolve(path, "index.html"), path + ".html"]) {
     let real;
     try { real = realpathSync(candidate); } catch { continue; }
-    if (!inside(real)) continue;
+    // A served file is always strictly below the root; the check is written inline so static analysis can follow it.
+    if (!real.startsWith(prefix)) continue;
     try { if (statSync(real).isFile()) return real; } catch { /* try the next form */ }
   }
   return null;
