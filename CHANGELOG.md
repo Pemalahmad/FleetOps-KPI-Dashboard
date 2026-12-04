@@ -4,6 +4,11 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+### Security
+
+- The offline app's local server re-checks every file it serves after resolving links, so neither `../` paths nor a link inside the app folder can reach other files on the computer.
+- Button labels whose text looks like markup (such as `<>`) are no longer mistaken for icon-only buttons.
+
 ### ISO audit readiness
 
 - Owners get reminders seven days and one day before an open action is due. Overdue actions appear in Daily Command and go to the accountable managers’ shared inboxes. Finished evidence and independently closed findings clear the active list when all checks pass.
