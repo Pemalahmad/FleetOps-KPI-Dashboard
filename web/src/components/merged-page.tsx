@@ -26,7 +26,17 @@ const onHash = (notify: () => void) => {
   window.addEventListener("hashchange", notify);
   return () => window.removeEventListener("hashchange", notify);
 };
-const readHash = () => decodeURIComponent(window.location.hash.slice(1));
+/** Anchors that belong to the app shell, not to a tab: following them must not switch tabs. */
+export const SHELL_ANCHORS = new Set(["main-content"]);
+// The last hash that chose a tab on this page, so a shell anchor such as the skip link keeps the open tab.
+let chosen = { path: "", hash: "" };
+const readHash = () => {
+  const hash = decodeURIComponent(window.location.hash.slice(1));
+  const path = window.location.pathname;
+  if (SHELL_ANCHORS.has(hash)) return chosen.path === path ? chosen.hash : "";
+  chosen = { path, hash };
+  return hash;
+};
 
 export function MergedPage({ tabs, label, fallback }: { tabs: MergedTab[]; label: string; fallback?: string }) {
   const hash = useSyncExternalStore(onHash, readHash, () => "");

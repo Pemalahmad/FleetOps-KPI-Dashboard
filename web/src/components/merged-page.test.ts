@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { tabForHash, type MergedTab } from "./merged-page";
+import { SHELL_ANCHORS, tabForHash, type MergedTab } from "./merged-page";
 
 const View = () => null;
 const tabs: MergedTab[] = [
@@ -20,4 +20,5 @@ describe("tabForHash", () => {
     expect(tabForHash(tabs, "8f2c-record", "iso")).toBe("iso");
     expect(tabForHash(tabs, "8f2c-record")).toBe("ehs");
   });
+  it("treats the skip link as a shell anchor, not a tab anchor", () => expect(SHELL_ANCHORS.has("main-content")).toBe(true));
 });
