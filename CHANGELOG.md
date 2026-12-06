@@ -4,9 +4,20 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+### A quieter Daily command
+
+A design audit of Daily command against Dieter Rams' ten principles scored it 15 of 30; this release acts on its main findings ([docs/design-audit-2026-12-06](docs/design-audit-2026-12-06/03-verdict.md)).
+
+- GCC reminders and overdue escalations are now counts in the "today" strip, beside held vehicles and damage deadlines, instead of separate buttons. Each still filters the vehicle queue.
+- The release desk keeps one button, Download shift handoff. GCC rules, Shared cases, Damage SOP-09 and Practice a damage case move into a More menu.
+- The EHS and Analytics buttons above the desk are gone; the sidebar already links both.
+- The 3D garage floor loads only when it scrolls into view, so the vehicle queue is usable sooner.
+- The garage styles use five text sizes instead of ten.
+
 ### Fewer pages in the sidebar
 
 - EHS, Team cases and ISO certification are now one page with three tabs; so are Analytics and the Metric network, and System design and Doctrine & SOPs. The sidebar drops from 20 links to 17.
+- Import, Documents and Plan & offline are now one page, "Import, documents & plan", with three tabs. The sidebar drops to 15 links. `/documents/` and `/plan/` forward to their tabs.
 - The tab lives in the address (`/ehs/#iso`, `/system/#SOP-09`), so links, bookmarks and the back button keep working. Old addresses such as `/team-cases/`, `/iso/`, `/network/` and `/doctrine/` forward to the right tab, keeping any anchor.
 - Tabs follow the keyboard: arrow keys move between them, Home and End jump to the first and last.
 - Daily command no longer opens with an empty band under its title: the header kept 250 px for an illustration it does not show.

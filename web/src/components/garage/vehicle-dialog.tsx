@@ -103,7 +103,7 @@ export function VehicleDialog({ vehicle, state, context, now, change, saving, er
             {gate.status !== "pass" && <label className="garage-field mt-3 text-xs">Renewal progress<select value={draft.paperwork[kind]} disabled={saving} onChange={(e) => setDraft({ ...draft, paperwork: { ...draft.paperwork, [kind]: e.target.value as PaperworkStage } })} className="ops-input mt-1 text-xs">
               <option value="not_started">Not started</option><option value="submitted">Renewal submitted</option><option value="received">Renewed document received</option>
             </select></label>}
-            <Link href="/documents/" className="mt-3 inline-block text-xs font-medium text-accent-ink hover:underline">Open document vault</Link>
+            <Link href="/import/#documents" className="mt-3 inline-block text-xs font-medium text-accent-ink hover:underline">Open document vault</Link>
           </div>;
         })}</div>
         <p className="mt-2 text-xs text-muted">Renewal progress tracks the task. Confirmed source expiry dates determine whether a document is current.</p>
