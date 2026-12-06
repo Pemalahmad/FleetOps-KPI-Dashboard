@@ -171,7 +171,7 @@ export function DailyIsoActions() {
                     <dd className="inline">{memberName(team.members,check.audit_manager_id)}</dd></div>}
                   <ActionDue check={check} today={today} />
                 </dl>
-                <Link className="ops-button justify-self-start" href={`/iso/#${check.audit_id}`} aria-label={`Open ${check.audit_title} for ${readinessTitle(check)}`}>Open audit</Link>
+                <Link className="ops-button justify-self-start" href={`/ehs/#${check.audit_id}`} aria-label={`Open ${check.audit_title} for ${readinessTitle(check)}`}>Open audit</Link>
               </li>)}
           </ul>
           {checks.length > visible && <button className="ops-button mt-3" onClick={() => setVisible((count) => count + COMMAND_PAGE)}>Show more audit actions</button>}

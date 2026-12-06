@@ -32,7 +32,7 @@ export const SOP_PAGES: Record<string, { href: string; label: string }> = {
   "SOP-07": { href: "/licence/", label: "Review renewals" },
   "SOP-08": { href: "/customer/", label: "Review customer evidence" },
   "SOP-09": { href: "/", label: "Open Garage" },
-  "SOP-10": { href: "/iso/", label: "Open ISO certification" },
+  "SOP-10": { href: "/ehs/#iso", label: "Open ISO certification" },
 };
 
 export interface SopSignal { state: "active" | "routine" | "unknown"; reason: string }

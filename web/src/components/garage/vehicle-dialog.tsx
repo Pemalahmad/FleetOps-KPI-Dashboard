@@ -140,7 +140,7 @@ export function VehicleDialog({ vehicle, state, context, now, change, saving, er
           <button disabled={saving || blockers.length > 0 || vehicle.released} onClick={() => void handover()} className="garage-primary">{vehicle.released ? "Handover recorded" : context.demo ? "Practice handover" : "Record handover"}</button></div>
       </div>
       <div className="mt-4 flex flex-wrap justify-between gap-3 text-xs">
-        <span className="flex gap-3"><Link href="/doctrine/#SOP-03" className="text-accent-ink hover:underline">Open recovery procedure</Link>{vehicle.incident && <Link href="/doctrine/#SOP-09" className="text-accent-ink hover:underline">Open damage escalation SOP</Link>}</span>
+        <span className="flex gap-3"><Link href="/system/#SOP-03" className="text-accent-ink hover:underline">Open recovery procedure</Link>{vehicle.incident && <Link href="/system/#SOP-09" className="text-accent-ink hover:underline">Open damage escalation SOP</Link>}</span>
         {!vehicle.incident && <button disabled={saving} onClick={onIncident} className="font-medium text-bad">Report accident for this vehicle</button>}
       </div>
       {handovers.length > 0 && <section className="mt-5 border-t border-border pt-4"><h3 className="text-sm font-semibold">Recent recorded handovers</h3>{handovers.map((h) => <div key={h.id} className="mt-3 rounded-lg border border-border p-3 text-xs text-muted">
