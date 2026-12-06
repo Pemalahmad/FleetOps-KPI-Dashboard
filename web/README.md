@@ -22,6 +22,8 @@ npm run build      # static site in out/ (set NEXT_PUBLIC_BASE_PATH for a sub-pa
 | `src/lib/workspace.ts` | The owner's fleet in IndexedDB: sheets, mappings, documents and their files, VIN decodes |
 | `src/lib/stats.ts` | OLS, multiple OLS, logistic regression (damped IRLS), risk ratio, Welch t, LMDI decomposition, distributions |
 | `src/lib/metrics.ts` | The metric network: nodes, identities, regression models, aggregation, what-if propagation |
-| `src/app/` | One folder per page |
+| `src/lib/deal-desk/` | The last-mile deal desk model: fleet mix, failed-delivery cost, routing, seasons, sourced GCC rules, steering memo |
+| `src/app/` | One folder per page; pages that hold several views use `MergedPage` tabs |
+| `src/components/views/` | The views those tabs show (EHS, Team cases, ISO, Analytics, Metric network, System design, Doctrine, Dispatch lab, Deal desk) |
 | `src/components/` | Engine provider, chart wrapper, shell, UI kit |
 | `scripts/` | Build-time copies of self-hosted assets (DuckDB-WASM, Tesseract, pdf.js), the doctrine and SOPs |

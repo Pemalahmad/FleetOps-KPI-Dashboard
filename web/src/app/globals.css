@@ -312,7 +312,8 @@ button:disabled { cursor: not-allowed; }
   .page-head-art { position: relative; padding-inline-end: min(40%, 380px); min-height: 230px; }
   .page-head-art > .page-art { position: absolute; inset-inline-end: var(--gutter); top: 50%; width: 320px; max-width: none; margin: 0; transform: translateY(-50%); }
   .garage-header { position: relative; }
-  .garage-header { min-height: 250px; }
+  /* Room for the illustration only when there is one: without it, the space left an empty band above the release desk. */
+  .garage-header:has(> .page-art) { min-height: 250px; }
   .garage-header > .page-art { position: absolute; inset-inline-end: var(--gutter); bottom: 8px; width: 250px; max-width: none; margin: 0; pointer-events: none; }
 }
 @media (min-width: 1024px) and (max-width: 1399px) { .garage-header > .page-art { display: none; } }

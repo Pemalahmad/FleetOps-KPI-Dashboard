@@ -79,7 +79,7 @@ export function TeamCaseLink({ source, teamId }: { source: string; teamId: strin
   const team = useTeam();
   if (!teamId) return null;
   const shared = team.teamId === teamId ? team.cases.find((item) => item.source_key === source) : null;
-  return <Link href={shared ? `/team-cases/#case-${shared.id}` : "/team-cases/"} className="ops-button mt-3 inline-flex">
+  return <Link href={shared ? `/ehs/#case-${shared.id}` : "/ehs/#team-cases"} className="ops-button mt-3 inline-flex">
     {shared ? "Open shared case" : "Open team cases"}
   </Link>;
 }
