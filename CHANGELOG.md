@@ -4,6 +4,12 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+### Dependencies
+
+- Python: filelock 4.3.3 (fixes the filelock advisories published on 6 December), certifi 2026.11.20, packaging 26.4, PyYAML 6.0.4, cyclonedx-python-lib 11.14.0 and uv 0.13.13, with `uv.lock` and both hash-locked requirement files regenerated together (the separate update requests changed only the requirement files, so the CI lock check refused them).
+- Web: TypeScript 6.0, Vitest 5.1.2, fast-check 4.11.0, marked 18.4 and the React type definitions 19.3.3.
+- Docker base image `python:3.15-slim` moved to its latest digest; the CI test-report upload uses actions/upload-artifact 7.0.2.
+
 ### Security
 
 - The offline app's local server re-checks every file it serves after resolving links, so neither `../` paths nor a link inside the app folder can reach other files on the computer.
