@@ -46,7 +46,7 @@ export function WorkTree({ log }: { log: PipelineLog }) {
     { id: "garage", x: CANVAS_X + 736, y: 70, title: "Garage", kind: "Output", glyph: "◫", tint: "#e0e7ff", input: "Next moves", outputs: [], href: "/" },
     { id: "reg", x: CANVAS_X + 736, y: 180, title: "Fleet register", kind: "Output", glyph: "≡", tint: "#e0e7ff", input: "Identity, licence", outputs: [], href: "/fleet/" },
     { id: "kpi", x: CANVAS_X + 736, y: 290, title: "Analytics", kind: "Output", glyph: "◔", tint: "#e0e7ff", input: "30 KPIs", outputs: [], href: "/overview/" },
-    { id: "net", x: CANVAS_X + 736, y: 400, title: "Metric network", kind: "Output", glyph: "⋈", tint: "#e0e7ff", input: "KPI links", outputs: [], href: "/network/" },
+    { id: "net", x: CANVAS_X + 736, y: 400, title: "Metric network", kind: "Output", glyph: "⋈", tint: "#e0e7ff", input: "KPI links", outputs: [], href: "/overview/#network" },
   ];
   const nodes = [files, check, sql, tests, ...outs];
 

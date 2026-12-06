@@ -146,7 +146,8 @@ test("passphrase protection: nothing readable at rest, wrong passphrase refused,
   await expect(page.getByText(/Protected\. Your fleet data is now encrypted/)).toBeVisible({ timeout: 30_000 });
 
   // procedure review notes are saved inside the encrypted workspace, never in plain localStorage
-  await page.getByRole("link", { name: /Doctrine & SOPs/ }).first().click();   // in-app navigation keeps the tab unlocked
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "System design & SOPs", exact: true }).click();   // in-app navigation keeps the tab unlocked
+  await page.getByRole("tab", { name: "Doctrine & SOPs", exact: true }).click();
   await expect(page.getByText(/My fleet: \d+ SQL models/)).toBeVisible({ timeout: 90_000 });
   await page.getByLabel("Evidence and handoff notes").fill("Driver statement ROUTE-7781 for FJ-001");
   await expect(page.getByText(/Saved with this fleet in this browser/)).toBeVisible({ timeout: 30_000 });

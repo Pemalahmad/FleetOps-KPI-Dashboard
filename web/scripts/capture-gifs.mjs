@@ -82,7 +82,7 @@ const SCENES = {
     await dialog.getByRole('button', { name: 'Mark awaiting document' }).waitFor();
     await frame(16);
   }),
-  iso: () => record('web-iso-certification', '/team-cases/', async (page, frame) => {
+  iso: () => record('web-iso-certification', '/ehs/#team-cases', async (page, frame) => {
     const email = process.env.FLEETOPS_TEAM_GIF_EMAIL;
     const password = process.env.FLEETOPS_TEAM_GIF_PASSWORD;
     const team = process.env.FLEETOPS_TEAM_GIF_TEAM;
@@ -98,7 +98,8 @@ const SCENES = {
       await actions.scrollIntoViewIfNeeded();
       await frame(12);
     }
-    await nav.getByRole('link', { name: 'ISO certification', exact: true }).click();
+    await nav.getByRole('link', { name: 'EHS, cases & ISO', exact: true }).click();
+    await page.getByRole('tab', { name: 'ISO certification', exact: true }).click();
     await page.getByRole('heading', { name: 'ISO certification', exact: true }).waitFor();
     if (email && password && team) {
       await page.getByRole('list', { name: 'Certificates', exact: true }).waitFor();
@@ -124,7 +125,7 @@ const SCENES = {
       await frame(12);
     }
   }),
-  teams: () => record('web-team-cases', '/team-cases/', async (page, frame) => {
+  teams: () => record('web-team-cases', '/ehs/#team-cases', async (page, frame) => {
     const email = process.env.FLEETOPS_TEAM_GIF_EMAIL;
     const password = process.env.FLEETOPS_TEAM_GIF_PASSWORD;
     const demoTeam = process.env.FLEETOPS_TEAM_GIF_TEAM;
@@ -229,7 +230,21 @@ const SCENES = {
     await page.waitForTimeout(300);
     await frame(16);
   }),
-  network: () => record('web-metric-network', '/network/', async (page, frame) => {
+  dealdesk: () => record('web-deal-desk', '/dispatch/#deal-desk', async (page, frame) => {
+    await frame(12);
+    // Move the proposed captive share and watch the saving and the cost curve answer, then walk the sections.
+    const share = page.locator('#dd-mix-proposed');
+    await share.scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollBy(0, -120));
+    await frame(4);
+    for (const v of [0.75, 0.8, 0.85, 0.9, 0.7]) { await share.fill(String(v)); await page.waitForTimeout(250); await frame(3); }
+    for (const id of ['Failed deliveries', 'Route optimisation', 'Ramadan and the midday ban', 'Design constraints']) {
+      await page.getByText(id, { exact: true }).first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 70));
+      await page.waitForTimeout(1200);
+      await frame(10);
+    }
+  }),
+  network: () => record('web-metric-network', '/overview/#network', async (page, frame) => {
     await frame(10);
     const select = page.getByRole('combobox', { name: /Inspect metric/ }).first();
     const options = await select.locator('option').evaluateAll((o) => o.map((x) => x.value)).catch(() => []);
