@@ -318,7 +318,7 @@ export function countryReleaseGates(row: GarageRow, date: string): ReadinessGate
   });
   if (row.inspection_failed) {
     const failedOn = row.inspection_failed_on?.slice(0, 10);
-    gates.push(inspectionGate("blocked", `Technical inspection failed${failedOn ? " on " + failedOn : ""}. Record a passing reinspection before release.`, "/documents/"));
+    gates.push(inspectionGate("blocked", `Technical inspection failed${failedOn ? " on " + failedOn : ""}. Record a passing reinspection before release.`, "/import/#documents"));
   }
   const inRenewalWindow = row.inspection_review_from !== null && row.inspection_review_from.slice(0, 10) <= date;
   if (row.gcc_country_code === "BH") {
@@ -337,7 +337,7 @@ export function countryReleaseGates(row: GarageRow, date: string): ReadinessGate
         const reason = row.inspection_required_by_authority ? "Bahrain Traffic requires inspection." : "Inspection is due for renewal.";
         gates.push(gate("gcc-inspection", inspection, current ? "pass" : "unknown",
           current ? `${reason} Evidence valid through ${row.inspection_expiry?.slice(0, 10)}.`
-            : `${reason} Add current technical inspection evidence before release.`, "/documents/"));
+            : `${reason} Add current technical inspection evidence before release.`, "/import/#documents"));
       } else if (group === "private" && !threshold) {
         gates.push(gate("gcc-inspection", inspection, "unknown",
           "Add the actual manufacture date to determine the Private inspection exemption.", "/import/"));
@@ -372,13 +372,13 @@ export function countryReleaseGates(row: GarageRow, date: string): ReadinessGate
     if (row.inspection_rule_until && date > row.inspection_rule_until.slice(0, 10)) {
       gates.push(inspectionGate("unknown", "Refresh the fleet report to apply the inspection rule in force on the handover date.", "/import/"));
     } else if (current) {
-      gates.push(inspectionGate("pass", `Evidence valid through ${row.inspection_expiry?.slice(0, 10)}.`, "/documents/"));
+      gates.push(inspectionGate("pass", `Evidence valid through ${row.inspection_expiry?.slice(0, 10)}.`, "/import/#documents"));
     } else if (row.inspection_required_by_authority) {
-      gates.push(inspectionGate("unknown", `${reason} ${evidenceNeeded}`, "/documents/"));
+      gates.push(inspectionGate("unknown", `${reason} ${evidenceNeeded}`, "/import/#documents"));
     } else if (row.inspection_applicability_gap) {
       gates.push(inspectionGate("unknown", row.inspection_applicability_gap + ".", "/import/"));
     } else if (due) {
-      gates.push(inspectionGate("unknown", `${reason} ${evidenceNeeded}`, "/documents/"));
+      gates.push(inspectionGate("unknown", `${reason} ${evidenceNeeded}`, "/import/#documents"));
     } else {
       gates.push(inspectionGate("pass", startsOn && date < startsOn
         ? `Inspection requirement starts on ${startsOn}.${reference}`
@@ -397,7 +397,7 @@ export function sourceGates(row: GarageRow, context: GarageContext): ReadinessGa
   const document = (id: string, title: string, expiry: string | null): ReadinessGate => {
     const valid = documentCurrent(expiry, date);
     return { id, label: title, status: valid === null ? "unknown" : valid ? "pass" : "blocked",
-      detail: expiry ? "Expires " + expiry.slice(0, 10) + " · checked " + date : "Expiry date is not recorded", href: "/documents/" };
+      detail: expiry ? "Expires " + expiry.slice(0, 10) + " · checked " + date : "Expiry date is not recorded", href: "/import/#documents" };
   };
   const gates: ReadinessGate[] = [
     document("registration", "Registration current", row.registration_expiry),

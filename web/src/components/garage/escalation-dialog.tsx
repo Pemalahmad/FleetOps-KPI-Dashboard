@@ -60,7 +60,7 @@ export function EscalationDialog({ item, owners, onClose, change, saving, error,
             <p className="mt-2 text-xs text-muted">Owner {caseOwner(item, owners) || "Unassigned"} · Manager {item.manager || "Unassigned"}</p>
           </section> : shared ? <div className="mt-4">
             <p className="text-sm text-muted">{sharedClosed ? "The team has a verified document reference." : "The team case holds the assignments and follow-up."}</p>
-            {!sharedClosed && <Link href="/documents/" className="ops-button mt-2 inline-flex gap-2"><FileText size={16} aria-hidden="true" /> Upload updated document</Link>}
+            {!sharedClosed && <Link href="/import/#documents" className="ops-button mt-2 inline-flex gap-2"><FileText size={16} aria-hidden="true" /> Upload updated document</Link>}
           </div> : <>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <label className="garage-field">Case owner<input className="ops-input" maxLength={120} value={owner} onChange={(e) => setOwner(e.target.value)} disabled={saving} /></label>
@@ -80,7 +80,7 @@ export function EscalationDialog({ item, owners, onClose, change, saving, error,
                 onClick={() => void save("awaiting_document")}>Mark awaiting document</button>}
             </div>
             <p className="mt-4 text-xs text-muted">The case stays open until a confirmed, current document matches this vehicle.</p>
-            <Link href="/documents/" className="ops-button mt-2 inline-flex gap-2"><FileText size={16} aria-hidden="true" /> Upload updated document</Link>
+            <Link href="/import/#documents" className="ops-button mt-2 inline-flex gap-2"><FileText size={16} aria-hidden="true" /> Upload updated document</Link>
           </>}
           <TeamCaseLink source={escalationSource(item)} teamId={linked} />
           {error && <p role="alert" className="mt-3 text-sm text-bad">{error}</p>}

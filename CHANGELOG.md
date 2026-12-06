@@ -17,6 +17,7 @@ A design audit of Daily command against Dieter Rams' ten principles scored it 15
 ### Fewer pages in the sidebar
 
 - EHS, Team cases and ISO certification are now one page with three tabs; so are Analytics and the Metric network, and System design and Doctrine & SOPs. The sidebar drops from 20 links to 17.
+- Import, Documents and Plan & offline are now one page, "Import, documents & plan", with three tabs. The sidebar drops to 15 links. `/documents/` and `/plan/` forward to their tabs.
 - The tab lives in the address (`/ehs/#iso`, `/system/#SOP-09`), so links, bookmarks and the back button keep working. Old addresses such as `/team-cases/`, `/iso/`, `/network/` and `/doctrine/` forward to the right tab, keeping any anchor.
 - Tabs follow the keyboard: arrow keys move between them, Home and End jump to the first and last.
 - Daily command no longer opens with an empty band under its title: the header kept 250 px for an illustration it does not show.
