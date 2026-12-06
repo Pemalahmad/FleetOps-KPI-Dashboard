@@ -4,6 +4,19 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+### Fewer pages in the sidebar
+
+- EHS, Team cases and ISO certification are now one page with three tabs; so are Analytics and the Metric network, and System design and Doctrine & SOPs. The sidebar drops from 20 links to 17.
+- The tab lives in the address (`/ehs/#iso`, `/system/#SOP-09`), so links, bookmarks and the back button keep working. Old addresses such as `/team-cases/`, `/iso/`, `/network/` and `/doctrine/` forward to the right tab, keeping any anchor.
+- Tabs follow the keyboard: arrow keys move between them, Home and End jump to the first and last.
+
+### Last-mile deal desk
+
+- New tab beside the Dispatch lab: the business case for an enterprise delivery operation in Saudi Arabia and the GCC. It covers fleet mix (captive against third-party carriers, with shift-paid drivers, Saudi and expatriate on-costs, utilisation and payback), the full cost of a failed delivery, route-optimisation payback by network size, and Ramadan and summer midday-ban capacity by hour.
+- Nine Saudi and UAE rules (midday work ban, licensed-carrier rules for non-Saudi drivers, Nitaqat wage thresholds, GOSI, PDPL, National Address, cash on delivery, Ramadan demand, VAT), each linked to its source and marked official, reported or to confirm.
+- A steering memo that leads with the answer, to copy or download as Markdown. Inputs stay in the browser.
+- The model and its 15 tests moved here from the separate last-mile-deal-desk repository.
+
 ### Dependencies
 
 - Python: filelock 4.3.3 (fixes the filelock advisories published on 6 December), certifi 2026.11.20, packaging 26.4, PyYAML 6.0.4, cyclonedx-python-lib 11.14.0 and uv 0.13.13, with `uv.lock` and both hash-locked requirement files regenerated together (the separate update requests changed only the requirement files, so the CI lock check refused them).

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import {
-  BookOpenText, Car, Certificate, ChartPieSlice, CircleNotch, FileArrowUp, Garage, Graph, IdentificationCard, Moon, ShieldCheck, Smiley, Sun,
+  Car, ChartPieSlice, CircleNotch, FileArrowUp, Garage, IdentificationCard, Moon, ShieldCheck, Smiley, Sun,
   HardDrives, Scales, TreeStructure, WifiSlash, Wrench,
   SteeringWheel, Truck, ClipboardText,
 } from "@phosphor-icons/react";
@@ -19,12 +19,9 @@ import { UnlockBanner } from "./vault";
 const NAV = [
   { group: "Operate", items: [
     { href: "/", label: "Daily command", icon: Garage },
-    { href: "/ehs/", label: "EHS", icon: ShieldCheck },
-    { href: "/team-cases/", label: "Team cases", icon: ClipboardText },
-    { href: "/iso/", label: "ISO certification", icon: Certificate },
-    { href: "/overview/", label: "Analytics", icon: ChartPieSlice },
-    { href: "/network/", label: "Metric network", icon: Graph },
-    { href: "/dispatch/", label: "Dispatch lab", icon: Truck },
+    { href: "/ehs/", label: "EHS, cases & ISO", icon: ShieldCheck },
+    { href: "/overview/", label: "Analytics & network", icon: ChartPieSlice },
+    { href: "/dispatch/", label: "Dispatch & deal desk", icon: Truck },
     { href: "/customer/", label: "Customer clock", icon: Smiley },
     { href: "/service/", label: "Service board", icon: ClipboardText },
     { href: "/workshop/", label: "Workshop", icon: Wrench },
@@ -41,8 +38,7 @@ const NAV = [
   ] },
   { group: "Govern", items: [
     { href: "/pipeline/", label: "Pipeline & your data", icon: TreeStructure },
-    { href: "/system/", label: "System design", icon: HardDrives },
-    { href: "/doctrine/", label: "Doctrine & SOPs", icon: BookOpenText },
+    { href: "/system/", label: "System design & SOPs", icon: HardDrives },
   ] },
 ];
 
@@ -170,7 +166,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="flex items-center justify-between gap-4">
             <Status />
             <div className="flex items-center gap-2">
-              {team.session && <Link href="/team-cases/#inbox" className="ops-button text-xs" aria-label={`Team notifications, ${unread} unread`}>Team alerts {unread || ""}</Link>}
+              {team.session && <Link href="/ehs/#inbox" className="ops-button text-xs" aria-label={`Team notifications, ${unread} unread`}>Team alerts {unread || ""}</Link>}
               <ThemeToggle />
             </div>
           </div>
