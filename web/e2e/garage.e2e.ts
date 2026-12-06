@@ -11,9 +11,10 @@ test("garage has real queues and retains analytical access", async ({ page }) =>
   await ready(page);
   await expect(page.getByRole("heading", { name: "Daily command", exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Daily fleet command" })).toBeVisible();
+  await page.locator("summary", { hasText: "More" }).click();   // less-used desk links sit in the More menu
   await expect(page.getByRole("link", { name: "Damage SOP-09" })).toBeVisible();
   await expect(page.getByRole("region", { name: "Road ready queue" })).toBeVisible();
-  await page.getByRole("main").getByRole("link", { name: "Analytics", exact: true }).click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Analytics & network", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Fleet operations, as one system" })).toBeVisible();
 });
 test("mobile garage contains the wide queue without horizontal page overflow", async ({ page }) => {
@@ -51,6 +52,7 @@ test("Daily Command shows both Bahrain deadlines based on the demo report date",
 });
 test("an incomplete damage intake immediately places a hold and exports no release", async ({ page }) => {
   await ready(page);
+  await page.locator("summary", { hasText: "More" }).click();
   await page.getByRole("button", { name: "Practice a damage case" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("textbox", { name: "Recovery owner" }).fill("Shift lead");
@@ -63,6 +65,7 @@ test("an incomplete damage intake immediately places a hold and exports no relea
 });
 test("accident recovery holds a vehicle and requires the complete handover workflow", async ({ page }) => {
   await ready(page);
+  await page.locator("summary", { hasText: "More" }).click();
   await page.getByRole("button", { name: "Practice a damage case" }).click();
   const report = page.getByRole("dialog");
   await report.getByRole("textbox", { name: "Recovery owner" }).fill("Garage test reviewer");

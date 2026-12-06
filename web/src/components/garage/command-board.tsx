@@ -195,16 +195,15 @@ export function DailyCommandBoard({
           <p>Review holds, assign the next action and document vehicle handovers.</p>
         </div>
         <div className="garage-command-links">
-          <Link href="/licence/"><ShieldCheck size={16} /> GCC rules and evidence</Link>
-          <button className="ops-button" onClick={() => jumpToQueue("GCC reminders")} aria-pressed={filter === "GCC reminders"}>
-            <BellRinging size={16} aria-hidden="true" /> GCC reminders <span className="garage-count">{NUM.format(reminders.length)}</span>
-          </button>
-          <button className="ops-button" onClick={() => jumpToQueue("Overdue escalations")} aria-pressed={filter === "Overdue escalations"}>
-            <Siren size={16} aria-hidden="true" /> Overdue escalations <span className="garage-count">{NUM.format(openEscalations)}</span>
-          </button>
-          <Link href="/ehs/#team-cases"><ClipboardText size={16} /> Shared cases</Link>
-          <Link href="/system/#SOP-09"><ClipboardText size={16} /> Damage SOP-09</Link>
-          {onPractice && <button className="ops-button" onClick={onPractice}>Practice a damage case</button>}
+          <details className="garage-more">
+            <summary className="ops-button">More</summary>
+            <div className="garage-more-menu">
+              <Link href="/licence/"><ShieldCheck size={16} /> GCC rules and evidence</Link>
+              <Link href="/ehs/#team-cases"><ClipboardText size={16} /> Shared cases</Link>
+              <Link href="/system/#SOP-09"><ClipboardText size={16} /> Damage SOP-09</Link>
+              {onPractice && <button className="ops-button" onClick={onPractice}>Practice a damage case</button>}
+            </div>
+          </details>
           <button className="ops-button" disabled={!actions.length && !reminders.length && !openEscalations && !summary.handoversToday}
             onClick={() => {
               const at = Date.now();
@@ -220,6 +219,10 @@ export function DailyCommandBoard({
           tone={index === 0 ? "bad" : index === 1 ? "warn" : "ink"} pressed={filter === status} onClick={() => jumpToQueue(status)} />)}
         <CommandMetric value={summary.overdueDamage} label="Damage deadlines overdue" tone={summary.overdueDamage ? "bad" : "good"}
           pressed={filter === "Overdue damage"} onClick={() => jumpToQueue("Overdue damage")} />
+        <CommandMetric value={reminders.length} label="GCC reminders" tone={reminders.length ? "warn" : "good"}
+          pressed={filter === "GCC reminders"} onClick={() => jumpToQueue("GCC reminders")} />
+        <CommandMetric value={openEscalations} label="Overdue escalations" tone={openEscalations ? "bad" : "good"}
+          pressed={filter === "Overdue escalations"} onClick={() => jumpToQueue("Overdue escalations")} />
         <CommandMetric value={summary.incidentHolds} label="Accident intake" tone="ink" onClick={() => onFilter("incident")} />
         <CommandMetric value={summary.handoversToday} label="Handovers recorded today" tone="good" />
       </div>
