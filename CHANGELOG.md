@@ -4,6 +4,10 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+### Maintenance
+
+- minimatch 11.0.9 → 11.0.10 (low-severity advisory), a build-time dependency.
+
 ### A quieter Daily command
 
 A design audit of Daily command against Dieter Rams' ten principles scored it 15 of 30; this release acts on its main findings ([docs/design-audit-2026-12-06](docs/design-audit-2026-12-06/03-verdict.md)).
