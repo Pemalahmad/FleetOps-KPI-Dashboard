@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { DailyIsoActions } from "@/components/iso-readiness";
 import * as Dialog from "@radix-ui/react-dialog";
-import { useEffect, useMemo, useState } from "react";
-import { Bell, ChartPieSlice, CheckCircle, Flag, MagnifyingGlass, ShieldCheck, Trophy, Warning, X } from "@phosphor-icons/react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Bell, CheckCircle, Flag, MagnifyingGlass, ShieldCheck, Trophy, Warning, X } from "@phosphor-icons/react";
 import { useEngine, useSql } from "../engine-provider";
 import { AsOf, Card, Skeleton } from "../ui";
 import { buildAlerts, deriveVehicle, LANES, localDate, vehicleLabel, type GarageAlert, type GarageContext, type GarageLane, type GarageRow, type GarageVehicle } from "@/lib/garage";
@@ -22,7 +22,9 @@ function useGarageClock() {
   }, []);
   return now;
 }
-import { Garage3D } from "./garage-3d";
+import dynamic from "next/dynamic";
+// The 3D floor is the heaviest part of the page: load it only when it scrolls into view.
+const Garage3D = dynamic(() => import("./garage-3d").then((m) => m.Garage3D), { ssr: false, loading: () => <div className="garage-3d-placeholder" aria-hidden="true" /> });
 import { useCarStyles } from "./use-car-styles";
 import { IncidentDialog } from "./incident-dialog";
 import { VehicleDialog } from "./vehicle-dialog";
@@ -123,8 +125,6 @@ export function GaragePage() {
     <header className="garage-header">
       <div><h1 className="text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[38px]">Daily command</h1><AsOf /></div>
       <div className="flex flex-wrap gap-2">
-        <Link className="ops-button" href="/ehs/"><ShieldCheck size={17} aria-hidden="true" /> EHS{operations.state.ehsCases?.some((item) => item.stage !== "closed") && <span className="garage-count">{operations.state.ehsCases.filter((item) => item.stage !== "closed").length}</span>}</Link>
-        <Link className="ops-button" href="/overview/"><ChartPieSlice size={17} /> Analytics</Link>
         <button className="ops-button" disabled={!ready} onClick={() => setNotifications(true)}><Bell size={17} /> Alerts <span className="garage-count">{unread > 99 ? "99+" : unread}</span></button>
         <Button className="arc-accent" size="lg" disabled={!ready || !vehicles.length} onClick={() => setIncidentFor(null)}><Warning size={17} /> Report accident</Button>
       </div>
@@ -153,7 +153,7 @@ export function GaragePage() {
       <section className="garage-floor" aria-label="Visual fleet garage">
         <div className="garage-floor-header"><div><h2 className="text-lg font-semibold">The garage floor</h2><p className="mt-1 text-xs text-muted">{NUM.format(vehicles.length)} vehicles across six work zones. Accident holds flash; repair bays lift the car.</p></div>
           <div className="flex items-center gap-2"><Link href="/fleet/#car-shapes" className="garage-report-badge hover:text-accent-ink">Match car shapes</Link><span className="garage-report-badge">Live from the loaded report</span></div></div>
-        <Garage3D groups={groups} onOpen={openVehicle} styleFor={carStyles.styleFor} />
+        <WhenVisible><Garage3D groups={groups} onOpen={openVehicle} styleFor={carStyles.styleFor} /></WhenVisible>
         <div className="garage-zones">{LANES.map((lane) => <section key={lane.id} className="garage-zone" aria-label={lane.label + " queue"}>
           <header className="flex items-baseline justify-between gap-2"><h3 className="flex items-center gap-2 text-[13px] font-semibold"><span className="h-2 w-2 rounded-full" style={{ background: lane.color }} />{lane.label}</h3>
             <span className="tnum text-lg font-semibold" style={{ color: lane.color }}>{NUM.format(groups[lane.id].length)}</span></header>
@@ -251,3 +251,17 @@ function crewLevel(handovers: number) {
     pct: nxt ? Math.round((100 * (handovers - cur.at)) / (nxt.at - cur.at)) : 100 };
 }
 
+
+/** Mounts its children once they come within 400 px of the viewport. */
+function WhenVisible({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen) return;
+    const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { setSeen(true); io.disconnect(); } }, { rootMargin: "400px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [seen]);
+  return <div ref={ref}>{seen ? children : <div className="garage-3d-placeholder" aria-hidden="true" />}</div>;
+}
