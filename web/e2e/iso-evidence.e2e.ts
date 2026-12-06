@@ -36,7 +36,8 @@ async function browserAccount(browser: Browser, role: Role, team: string) {
   await page.getByLabel("Password", { exact: true }).fill(account(role).password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("combobox", { name: "Team", exact: true }).selectOption(team);
-  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "ISO certification", exact: true }).click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "EHS, cases & ISO", exact: true }).click();
+  await page.getByRole("tab", { name: "ISO certification", exact: true }).click();
   return { context, page };
 }
 

@@ -566,13 +566,13 @@ test("EHS is available across navigation and preserves incident escalation throu
   test.setTimeout(180_000);
   page.setDefaultTimeout(15_000);
   const { plate, day } = await importIncidentFleet(page);
-  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "EHS", exact: true }).click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "EHS, cases & ISO", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Environment, health & safety" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Incident response SOP" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Escalation method" })).toBeVisible();
   await expect(page.getByRole("link", { name: /ISO 45001/ })).toHaveAttribute("href", "https://www.iso.org/standard/45001");
   await page.setViewportSize({ width: 360, height: 800 });
-  await expect(page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "EHS", exact: true })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("navigation", { name: "Mobile navigation" }).getByRole("link", { name: "EHS, cases & ISO", exact: true })).toHaveAttribute("aria-current", "page");
   await page.getByRole("button", { name: "Report EHS incident" }).click();
   const report = page.getByRole("form", { name: "Report EHS incident" });
   await report.getByLabel("Country").selectOption("Saudi Arabia");
