@@ -84,7 +84,8 @@ export function Chart({
     const c = echarts.init(ref.current, undefined, { renderer: "canvas" });
     inst.current = c;
     c.on("click", (p) => click.current?.(p));
-    const ro = new ResizeObserver(() => c.resize());
+    // A layout shift (the garage floor loading, say) can deliver a resize after the page has moved on and the chart is gone.
+    const ro = new ResizeObserver(() => { if (!c.isDisposed()) c.resize(); });
     ro.observe(ref.current);
     return () => {
       ro.disconnect();

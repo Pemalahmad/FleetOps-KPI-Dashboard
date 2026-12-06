@@ -402,7 +402,7 @@ function VehicleDrawer({ row, onClose }: { row: RegistryRow | null; onClose: () 
               <h3 className="mb-1 mt-5 text-[13px] font-semibold">Documents on file</h3>
               {docs.data?.length ? docs.data.map((d, i) => (
                 <F key={i} k={`${d.doc_type}${d.issuer ? ` · ${d.issuer}` : ""}`} v={<span style={{ color: STATUS_COLOR[d.status] }}>{d.expiry_date ?? "no expiry"} · {d.status}</span>} />
-              )) : <p className="text-[13px] text-muted">None. <Link href="/documents/" className="text-accent-ink hover:underline">Scan the registration card</Link>.</p>}
+              )) : <p className="text-[13px] text-muted">None. <Link href="/import/#documents" className="text-accent-ink hover:underline">Scan the registration card</Link>.</p>}
               <h3 className="mb-1 mt-5 text-[13px] font-semibold">Service history · {row.visits} visits · ${Math.round(row.service_spend).toLocaleString()}</h3>
               {wo.data?.length ? wo.data.map((w) => (
                 <F key={w.work_order_id} k={`${w.key_in_ts?.slice(0, 10)} · ${w.job_type}`} v={`${w.issue_category ?? ""}${w.key_to_key_h ? ` · ${w.key_to_key_h.toFixed(0)} h` : ""}${w.total_cost ? ` · $${Math.round(w.total_cost)}` : ""}`} />

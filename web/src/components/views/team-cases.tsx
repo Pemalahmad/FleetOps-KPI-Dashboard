@@ -190,7 +190,7 @@ function CaseDetails({ item, onBack, run, pending }: { item: TeamCase; onBack: (
       </div>
     </form>}
     {item.kind !== "ehs" && item.stage !== "closed" && <p className="mt-3 text-sm text-muted">
-      Confirm the updated evidence in <Link href="/documents/" className="text-accent-ink underline">Documents</Link> on a device linked to the fleet workspace, then open <Link href="/" className="text-accent-ink underline">Daily Command</Link> to reconcile it.
+      Confirm the updated evidence in <Link href="/import/#documents" className="text-accent-ink underline">Documents</Link> on a device linked to the fleet workspace, then open <Link href="/" className="text-accent-ink underline">Daily Command</Link> to reconcile it.
     </p>}
     <h3 className="mt-5 font-semibold">Case history</h3>
     {historyError && <p role="alert" className="text-sm text-bad">{historyError}</p>}

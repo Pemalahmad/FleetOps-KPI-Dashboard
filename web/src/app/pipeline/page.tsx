@@ -48,7 +48,7 @@ export default function PipelinePage() {
             <Pull block><Link href="/import/" className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-[14px] font-medium text-white transition hover:opacity-90 active:scale-[0.98]">
               <UploadSimple size={18} /> Import your fleet (Excel, CSV)
             </Link></Pull>
-            <Link href="/documents/" className="inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-[13.5px] text-muted transition hover:text-text">
+            <Link href="/import/#documents" className="inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-[13.5px] text-muted transition hover:text-text">
               Scan registration cards and policies
             </Link>
             <div className="mt-1 flex gap-2">

@@ -525,7 +525,7 @@ test("overdue GCC cases retain manager history and require separate confirmed do
   expect(await readFile((await (await download).path())!, "utf8")).toContain(`Case owner: Renewals lead | Manager: Fleet manager | Follow-up: ${day(3)}`);
 
   const upload = async (kind: "Registration" | "Inspection", name: string) => {
-    await page.goto("/documents/");
+    await page.goto("/import/#documents");
     await expect(page.getByText(/My fleet: \d+ SQL models/)).toBeVisible({ timeout: 90_000 });
     await page.setInputFiles("input[type=file]", { name, mimeType: "text/plain", buffer: Buffer.from(`Synthetic ${kind} evidence for ${plate}`) });
     await page.getByLabel("Vehicle (plate, VIN or fleet number)").fill(plate);

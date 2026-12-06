@@ -139,7 +139,7 @@ test("passphrase protection: nothing readable at rest, wrong passphrase refused,
   const PASS = "blue lorry midnight harbour";
   await importWorkbook(page, SAMPLE);
 
-  await page.goto("/plan/");
+  await page.goto("/import/#plan");
   await page.getByLabel("New passphrase").fill(PASS);
   await page.getByLabel("Repeat passphrase").fill(PASS);
   await page.getByRole("button", { name: "Protect" }).click();
@@ -180,7 +180,8 @@ test("passphrase protection: nothing readable at rest, wrong passphrase refused,
   await page.getByRole("button", { name: "Unlock" }).click();
   await expect(page.getByText("FJ-001").first()).toBeVisible({ timeout: 90_000 });
 
-  await page.getByRole("link", { name: /Plan & offline/ }).first().click();
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Import, documents & plan", exact: true }).click();
+  await page.getByRole("tab", { name: "Plan & offline", exact: true }).click();
   await page.getByRole("button", { name: "Remove protection" }).click();
   await expect(page.getByText(/Protection removed/)).toBeVisible({ timeout: 30_000 });
   await page.reload();
@@ -191,7 +192,7 @@ test("passphrase protection: nothing readable at rest, wrong passphrase refused,
 test("the document reader works under the strict CSP and stays on this site", async ({ page, baseURL }) => {
   const seen = await watch(page);
   await importWorkbook(page, SAMPLE);
-  await page.goto("/documents/");
+  await page.goto("/import/#documents");
   await page.setInputFiles("input[type=file]", path.resolve(__dirname, "../../samples/registration-card-sample.png"));
   await expect(page.getByText(/Matches FJ-002/)).toBeVisible({ timeout: 120_000 });
   expect(await cspViolations(page)).toEqual([]);
