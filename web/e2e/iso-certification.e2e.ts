@@ -24,7 +24,11 @@ async function signIn(context: BrowserContext, account: typeof admin) {
   await expect(page.getByRole("button", { name: "Sign out", exact: true })).toBeVisible({ timeout: 30_000 });
   return page;
 }
-const isoNav = (page: Page) => page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "ISO certification", exact: true });
+// ISO certification is a tab of the "EHS, cases & ISO" page.
+const isoNav = (page: Page) => ({ click: async () => {
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "EHS, cases & ISO", exact: true }).click();
+  await page.getByRole("tab", { name: "ISO certification", exact: true }).click();
+} });
 
 test("shared ISO records notify owners and independently resolve overdue findings", async ({ browser }) => {
   test.skip(!admin.email || !admin.password || !owner.email || !owner.password, "Two synthetic accounts are required for the live ISO workflow.");
