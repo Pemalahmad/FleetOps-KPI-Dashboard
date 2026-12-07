@@ -1,14 +1,9 @@
 "use client";
 
-import { MergedPage, type MergedTab } from "@/components/merged-page";
-import DispatchLabPage from "@/components/views/dispatch";
-import DealDesk from "@/components/views/deal-desk";
-
-const TABS: MergedTab[] = [
-  { id: "dispatch", label: "Dispatch lab", View: DispatchLabPage },
-  { id: "deal-desk", label: "Last-mile deal desk", View: DealDesk },
-];
+// One GTM page: the GCC markets, entry routes, what has to change and next steps, with the deal desk and the
+// dispatch lab as drill-downs. Old links to #deal-desk and #dispatch open the matching drill-down.
+import MarketEntry from "@/components/views/market-entry";
 
 export default function Page() {
-  return <MergedPage tabs={TABS} label="Dispatch and delivery" />;
+  return <MarketEntry />;
 }

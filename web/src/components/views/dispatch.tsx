@@ -72,7 +72,8 @@ function Segmented<T extends string | number>({ value, options, onChange, name }
   );
 }
 
-export default function DispatchLabPage() {
+/** embedded: inside the market-entry page, which shows its own title. */
+export default function DispatchLabPage({ embedded = false }: { embedded?: boolean } = {}) {
   const [kind, setKind] = useState<FleetKind>("van");
   const [vehicles, setVehicles] = useState(40);
   const [demand, setDemand] = useState(1.3);
@@ -97,9 +98,9 @@ export default function DispatchLabPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Dispatch lab" title="Which dispatch rule wins, and at what cost">
+      {!embedded && <PageHeader eyebrow="Dispatch lab" title="Which dispatch rule wins, and at what cost">
         Compare four dispatch rules on delivery performance, empty miles and margin using the same simulated jobs.
-      </PageHeader>
+      </PageHeader>}
       <p className="as-of">Simulated · {DAYS} operating days per rule · seed {seed} · the same jobs for every rule</p>
 
       <Card className="mt-6">

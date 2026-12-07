@@ -69,6 +69,7 @@ The Overview starts with off-road hours, KPI trends, and the fleet activity char
 | **What needs action today?** | The Daily command board puts critical holds, overdue damage deadlines, renewals, dispatch review, handovers, owners and direct vehicle actions in one operating surface. |
 | **Can this vehicle legally and safely drive?** | Registration, insurance, licence class, preventive maintenance, recalls, repair gates, and source freshness resolve to one next action. |
 | **Where is each car in the workshop, and what was done to it?** | The Service board follows each repair order from booking to delivery, with the job sheet, hours, parts, invoice and the vehicle's service history ([how it works](docs/SERVICE_BOARD.md)). |
+| **Where in the GCC should a delivery platform enter, and how?** | GCC market entry compares the six markets on rules, summer ban hours and market size, scores three entry routes (carriers, hybrid, own fleet) with a printed formula, and ranks what has to change. |
 | **Which dispatch rule should we run?** | The Dispatch lab runs one simulated day through four dispatch rules and compares on-time delivery, empty miles, utilisation and margin ([model](docs/DISPATCH_LAB.md)). |
 | **Is a delivery operation in Saudi Arabia or the GCC worth fixing?** | The Last-mile deal desk builds the business case for a retailer: own fleet versus third-party carriers, the real cost of a failed delivery, and Ramadan and midday-ban capacity. |
 | **Once the deal is signed, how does it launch and stay healthy?** | The same desk carries it on: integration design and a pilot with pass marks, a launch in waves until the operation runs without manual intervention, and a book of accounts scored on adoption, delivery and platform health. |
@@ -109,6 +110,10 @@ The Overview starts with off-road hours, KPI trends, and the fleet activity char
 **Service board.** Repair orders from booking to delivery, with the check-in, tyres, work lines, hours, parts and invoice on one job sheet:
 
 ![The service board: a stage-by-stage board of repair orders and a job sheet with check-in condition, tyres, work lines, invoice and vehicle history](docs/web-service-board.gif)
+
+**GCC market entry.** One page for go-to-market. The six GCC markets side by side (VAT, the midday ban and the rider hours it takes a year, population, online sales, and each rulebook marked official, reported or to confirm, with sources), three ways into a market scored on cost per order, payback, asset use, rules confirmed and hiring, the changes ranked by value a year and the steps from discovery to steady state. The business case and the dispatch lab below are drill-downs of this page.
+
+![GCC market entry: the six markets compared, the Qatar rulebook, three entry routes scored, and what has to change ranked by value](docs/web-market-entry.gif)
 
 **Dispatch lab.** The same simulated day run through four dispatch rules, for vans, buses or trucks, with 95% confidence intervals. A live replay at the top plays one shift with all four rules racing:
 
