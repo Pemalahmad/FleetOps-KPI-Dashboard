@@ -2,6 +2,7 @@
 
 import "./system.css";
 import { useEffect, useState } from "react";
+import { useReducedMotion } from "@/components/bits/fleetops-bits";
 import { Chart, tokens } from "@/components/chart";
 import { Card, PageHeader, SectionTitle } from "@/components/ui";
 import Button from "@/components/arc/button";
@@ -43,12 +44,28 @@ const LINKS: [string, (b: Box) => [number, number], string, (b: Box) => [number,
 ];
 
 function Architecture() {
+  const reducedMotion = useReducedMotion();
+  const [trace, setTrace] = useState(0);
   return (
     <div className="sys-diagram">
-      <svg viewBox="0 0 1170 310" role="img" aria-label="Architecture of a hosted fleet platform: browsers and vehicles reach DNS, a CDN and a load balancer, then API services, a cache, a queue with workers, a primary SQL database with read replicas and shards, and a time-series store.">
+      {!reducedMotion && <div className="mb-2 flex justify-end">
+        <button type="button" className="ops-chip" onClick={() => setTrace((run) => run + 1)}>Trace data flow</button>
+      </div>}
+      <svg key={trace} viewBox="0 0 1170 310" role="img" aria-label="Architecture of a hosted fleet platform: browsers and vehicles reach DNS, a CDN and a load balancer, then API services, a cache, a queue with workers, a primary SQL database with read replicas and shards, and a time-series store.">
         {LINKS.map(([from, fromPoint, to, toPoint]) => (
           <path key={`${from}-${to}`} d={curve(fromPoint(at(from)), toPoint(at(to)))} className="sys-wire" />
         ))}
+        {!reducedMotion && trace > 0 && (
+          <g aria-hidden="true">
+            {LINKS.map(([from, fromPoint, to, toPoint], index) => {
+              const begin = `${index * 0.08}s`;
+              return <circle key={`${from}-${to}`} r={4} opacity={0} className="sys-trace">
+                <animateMotion path={curve(fromPoint(at(from)), toPoint(at(to)))} begin={begin} dur="0.85s" />
+                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.8;1" begin={begin} dur="0.85s" />
+              </circle>;
+            })}
+          </g>
+        )}
         {BOXES.map((b) => (
           <g key={b.id} className={b.hot ? "sys-node sys-node-hot" : "sys-node"}>
             <rect x={b.x} y={b.y} width={W} height={H} rx={10} />
@@ -228,7 +245,7 @@ export default function SystemPage() {
       <SectionTitle sub="Fourteen building blocks. Green is in FleetOps now; amber is done the browser's way; grey belongs to a hosted version.">Building blocks</SectionTitle>
       <div className="sys-grid">
         {TOPICS.map((t) => (
-          <article key={t.id} id={t.id} className="sys-topic">
+          <article key={t.id} id={t.id} className="sys-topic" data-swarm-target>
             <header className="flex items-center gap-2.5">
               <h3 className="text-[15px] font-semibold">{t.title}</h3>
               <span className="sys-status ms-auto" data-status={t.status}>{STATUS_TEXT[t.status]}</span>

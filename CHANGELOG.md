@@ -22,6 +22,10 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 - README rewritten to say why FleetOps exists and what it does not do yet, with shorter answers.
 - The security rules every change must keep now live in SECURITY.md. Internal tooling notes are no longer in the repository.
 
+### System design and procedures
+
+- Added a switchable swarm pointer on both tabs, a replayable architecture trace, and animated procedure progress. Reduced-motion and touch layouts keep the content accessible.
+
 ### Shared dashboard design
 
 - A FleetOps brand mark and denser, chart-led layouts bring core KPIs, dispatch comparisons, service workload, and pipeline timings closer to the top. Architecture and pipeline diagrams use static, labelled connections.
