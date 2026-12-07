@@ -1,7 +1,7 @@
 "use client";
 
 import "./system.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/components/bits/fleetops-bits";
 import { Chart, tokens } from "@/components/chart";
 import { Card, PageHeader, SectionTitle } from "@/components/ui";
@@ -10,24 +10,33 @@ import { CircuitBreaker, MessageQueue, RateLimiter, type BreakerState } from "@/
 import { STATUS_TEXT, TOPICS, type TopicStatus } from "./system-topics";
 
 /* ----------------------------------------------------------------------------------------------- architecture diagram */
-interface Box { id: string; x: number; y: number; t: string; s: string; w?: number; hot?: boolean }
+const ARCHITECTURE_PROCEDURES = {
+  "SOP-01": "Data onboarding & monthly refresh",
+  "SOP-02": "Weekly operations review",
+  "SOP-05": "Preventive-maintenance compliance",
+  "SOP-09": "Vehicle damage escalation and controlled return",
+} as const;
+interface Box {
+  id: string; x: number; y: number; t: string; s: string;
+  sop: keyof typeof ARCHITECTURE_PROCEDURES;
+}
 const BOXES: Box[] = [
-  { id: "browser", x: 20, y: 70, t: "Owner's browser", s: "dashboards, garage" },
-  { id: "vehicles", x: 20, y: 250, t: "Vehicles", s: "telematics pings" },
-  { id: "dns", x: 190, y: 70, t: "DNS", s: "name → region" },
-  { id: "cdn", x: 350, y: 10, t: "CDN", s: "app, engine, assets" },
-  { id: "lb", x: 350, y: 160, t: "Load balancer", s: "health checks" },
-  { id: "rl", x: 190, y: 250, t: "Rate limiter", s: "per key, per vehicle" },
-  { id: "api1", x: 520, y: 100, t: "Garage API", s: "job cards" },
-  { id: "api2", x: 520, y: 160, t: "Ingest API", s: "telematics" },
-  { id: "api3", x: 520, y: 220, t: "Reports API", s: "KPIs" },
-  { id: "cache", x: 690, y: 10, t: "Cache", s: "KPI tiles" },
-  { id: "queue", x: 690, y: 250, t: "Queue", s: "events, pings" },
-  { id: "workers", x: 850, y: 250, t: "Workers", s: "ack after store" },
-  { id: "primary", x: 690, y: 100, t: "Primary SQL", s: "writes, consistent", hot: true },
-  { id: "replica", x: 850, y: 60, t: "Read replicas", s: "dashboards" },
-  { id: "shards", x: 850, y: 140, t: "Shards", s: "trips by vehicle" },
-  { id: "ts", x: 1010, y: 250, t: "Time-series", s: "GPS, CAN-bus" },
+  { id: "browser", x: 20, y: 70, t: "Owner's browser", s: "dashboards, garage", sop: "SOP-02" },
+  { id: "vehicles", x: 20, y: 250, t: "Vehicles", s: "telematics pings", sop: "SOP-05" },
+  { id: "dns", x: 190, y: 70, t: "DNS", s: "name → region", sop: "SOP-01" },
+  { id: "cdn", x: 350, y: 10, t: "CDN", s: "app, engine, assets", sop: "SOP-01" },
+  { id: "lb", x: 350, y: 160, t: "Load balancer", s: "health checks", sop: "SOP-01" },
+  { id: "rl", x: 190, y: 250, t: "Rate limiter", s: "per key, per vehicle", sop: "SOP-01" },
+  { id: "api1", x: 520, y: 100, t: "Garage API", s: "job cards", sop: "SOP-09" },
+  { id: "api2", x: 520, y: 160, t: "Ingest API", s: "telematics", sop: "SOP-01" },
+  { id: "api3", x: 520, y: 220, t: "Reports API", s: "KPIs", sop: "SOP-02" },
+  { id: "cache", x: 690, y: 10, t: "Cache", s: "KPI tiles", sop: "SOP-02" },
+  { id: "queue", x: 690, y: 250, t: "Queue", s: "events, pings", sop: "SOP-01" },
+  { id: "workers", x: 850, y: 250, t: "Workers", s: "ack after store", sop: "SOP-01" },
+  { id: "primary", x: 690, y: 100, t: "Primary SQL", s: "writes, consistent", sop: "SOP-01" },
+  { id: "replica", x: 850, y: 60, t: "Read replicas", s: "dashboards", sop: "SOP-02" },
+  { id: "shards", x: 850, y: 140, t: "Shards", s: "trips by vehicle", sop: "SOP-01" },
+  { id: "ts", x: 1010, y: 250, t: "Time-series", s: "GPS, CAN-bus", sop: "SOP-05" },
 ];
 const W = 140, H = 46;
 const at = (id: string) => BOXES.find((b) => b.id === id)!;
@@ -43,39 +52,110 @@ const LINKS: [string, (b: Box) => [number, number], string, (b: Box) => [number,
   ["workers", right, "ts", left], ["workers", top, "shards", bottom], ["primary", right, "replica", left], ["primary", right, "shards", left],
 ];
 
+const CONNECTIONS = LINKS.map(([from, fromPoint, to, toPoint]) => ({
+  from, to, path: curve(fromPoint(at(from)), toPoint(at(to))),
+}));
+
 function Architecture() {
   const reducedMotion = useReducedMotion();
   const [trace, setTrace] = useState(0);
+  const [nodeId, setNodeId] = useState("");
+  const chooser = useRef<HTMLSelectElement>(null);
+  const diagram = useRef<SVGSVGElement>(null);
+  const selected = BOXES.find((box) => box.id === nodeId);
+  const incoming = CONNECTIONS.filter((edge) => edge.to === nodeId);
+  const outgoing = CONNECTIONS.filter((edge) => edge.from === nodeId);
+  const connected = new Set([...incoming.map((edge) => edge.from), ...outgoing.map((edge) => edge.to)]);
+  const traced = selected ? [...incoming, ...outgoing] : CONNECTIONS;
+
+  const inspectConnection = (id: string) => {
+    setNodeId(id);
+    diagram.current?.querySelector<SVGGElement>(`[data-node="${id}"]`)?.focus();
+  };
+
   return (
     <div className="sys-diagram">
-      {!reducedMotion && <div className="mb-2 flex justify-end">
-        <button type="button" className="ops-chip" onClick={() => setTrace((run) => run + 1)}>Trace data flow</button>
-      </div>}
-      <svg key={trace} viewBox="0 0 1170 310" role="img" aria-label="Architecture of a hosted fleet platform: browsers and vehicles reach DNS, a CDN and a load balancer, then API services, a cache, a queue with workers, a primary SQL database with read replicas and shards, and a time-series store.">
-        {LINKS.map(([from, fromPoint, to, toPoint]) => (
-          <path key={`${from}-${to}`} d={curve(fromPoint(at(from)), toPoint(at(to)))} className="sys-wire" />
-        ))}
-        {!reducedMotion && trace > 0 && (
-          <g aria-hidden="true">
-            {LINKS.map(([from, fromPoint, to, toPoint], index) => {
-              const begin = `${index * 0.08}s`;
-              return <circle key={`${from}-${to}`} r={4} opacity={0} className="sys-trace">
-                <animateMotion path={curve(fromPoint(at(from)), toPoint(at(to)))} begin={begin} dur="0.85s" />
-                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.8;1" begin={begin} dur="0.85s" />
-              </circle>;
-            })}
-          </g>
-        )}
-        {BOXES.map((b) => (
-          <g key={b.id} className={b.hot ? "sys-node sys-node-hot" : "sys-node"}>
-            <rect x={b.x} y={b.y} width={W} height={H} rx={10} />
-            <text x={b.x + 12} y={b.y + 20} className="sys-node-t">{b.t}</text>
-            <text x={b.x + 12} y={b.y + 35} className="sys-node-s">{b.s}</text>
-          </g>
-        ))}
-      </svg>
+      <div className="sys-diagram-controls">
+        <label>
+          <span className="sr-only">Architecture node</span>
+          <select ref={chooser} className="ops-input" value={nodeId} onChange={(event) => setNodeId(event.target.value)}>
+            <option value="">Select a node</option>
+            {BOXES.map((box) => <option key={box.id} value={box.id}>{box.t}</option>)}
+          </select>
+        </label>
+        {!reducedMotion && <button type="button" className="ops-chip" onClick={() => setTrace((run) => run + 1)}>Trace data flow</button>}
+      </div>
+      <div className="sys-diagram-scroll" role="region" aria-label="Scrollable architecture diagram" tabIndex={0}>
+        <svg ref={diagram} key={trace} viewBox="0 0 1170 310" role="group" aria-label="Architecture of a hosted fleet platform">
+          <defs>
+            {["incoming", "outgoing"].map((direction) => (
+              <marker key={direction} id={`sys-arrow-${direction}`} viewBox="0 0 8 8" markerWidth={9} markerHeight={9} markerUnits="userSpaceOnUse" refX={8} refY={4} orient="auto">
+                <path d="M0 0 L8 4 L0 8Z" className="sys-arrow" data-direction={direction} />
+              </marker>
+            ))}
+          </defs>
+          {CONNECTIONS.map(({ from, to, path }) => {
+            const direction = to === nodeId ? "incoming" : from === nodeId ? "outgoing" : undefined;
+            return <path key={`${from}-${to}`} d={path} className="sys-wire" aria-hidden="true"
+              data-direction={direction} data-muted={selected && !direction ? "true" : undefined}
+              markerEnd={direction ? `url(#sys-arrow-${direction})` : undefined} />;
+          })}
+          {!reducedMotion && trace > 0 && (
+            <g aria-hidden="true" className="sys-trace-layer">
+              {traced.map(({ from, to, path }, index) => {
+                const begin = `${index * 0.08}s`;
+                return <circle key={`${from}-${to}`} r={4} opacity={0} className="sys-trace">
+                  <animateMotion path={path} begin={begin} dur="0.85s" />
+                  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.8;1" begin={begin} dur="0.85s" />
+                </circle>;
+              })}
+            </g>
+          )}
+          {BOXES.map((box) => (
+            <g key={box.id} className="sys-node" role="button" tabIndex={0} aria-label={box.t}
+              aria-pressed={box.id === nodeId} aria-controls={selected ? "sys-node-details" : undefined}
+              data-node={box.id} data-connected={connected.has(box.id) || undefined} data-swarm-target
+              onClick={() => setNodeId(box.id)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  setNodeId(box.id);
+                }
+              }}>
+              <rect x={box.x} y={box.y} width={W} height={H} rx={10} />
+              <text x={box.x + 12} y={box.y + 20} className="sys-node-t">{box.t}</text>
+              <text x={box.x + 12} y={box.y + 35} className="sys-node-s">{box.s}</text>
+            </g>
+          ))}
+        </svg>
+      </div>
+      {selected && (
+        <section id="sys-node-details" className="sys-node-details" aria-label="Selected node connections">
+          <div className="sys-node-summary">
+            <div><h3 aria-live="polite">{selected.t}</h3><p>{selected.s}</p></div>
+            <button className="ops-chip" type="button" onClick={() => { setNodeId(""); chooser.current?.focus(); }}>Clear selection</button>
+          </div>
+          <div className="sys-connection-grid">
+            <Connections heading="Incoming" ids={incoming.map((edge) => edge.from)} onSelect={inspectConnection} />
+            <Connections heading="Outgoing" ids={outgoing.map((edge) => edge.to)} onSelect={inspectConnection} />
+            <div>
+              <h4>Related FleetOps procedure</h4>
+              <a className="sys-sop-link" href={`#${selected.sop}`}>{selected.sop} · {ARCHITECTURE_PROCEDURES[selected.sop]}</a>
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
+}
+
+function Connections({ heading, ids, onSelect }: { heading: "Incoming" | "Outgoing"; ids: string[]; onSelect: (id: string) => void }) {
+  return <div className="sys-connections" data-direction={heading.toLowerCase()}>
+    <h4>{heading}</h4>
+    {ids.length ? <ul>{ids.map((id) => <li key={id}>
+      <button type="button" className="ops-chip" onClick={() => onSelect(id)}>{at(id).t}</button>
+    </li>)}</ul> : <p>None in this diagram</p>}
+  </div>;
 }
 
 /* ----------------------------------------------------------------------------------------------- CAP and sharding */
@@ -239,7 +319,7 @@ export default function SystemPage() {
         }} />
       </Card>
 
-      <SectionTitle sub="How a hosted platform routes app requests and vehicle data.">Reference design</SectionTitle>
+      <SectionTitle sub="Select a node to see its direct connections and the related FleetOps procedure.">Reference design</SectionTitle>
       <Architecture />
 
       <SectionTitle sub="Fourteen building blocks. Green is in FleetOps now; amber is done the browser's way; grey belongs to a hosted version.">Building blocks</SectionTitle>

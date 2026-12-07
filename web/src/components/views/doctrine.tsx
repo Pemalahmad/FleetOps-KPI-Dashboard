@@ -161,7 +161,7 @@ function Procedure({ sop, signal, storageKey, scope }: { sop: Sop; signal: SopSi
   };
   const parts = sections(sop.guidance);
   const purpose = parts.find(([name]) => name === "Purpose")?.[1];
-  return <article className="sop-doc">
+  return <article id={sop.meta.id} className="sop-doc">
     <header>
       <p className="sop-no">{sop.meta.id}</p>
       <h2>{sop.meta.title}</h2>
