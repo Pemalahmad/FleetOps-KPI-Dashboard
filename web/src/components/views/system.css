@@ -2,6 +2,7 @@
 .sys-diagram { overflow-x: auto; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
 .sys-diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
 .sys-wire { fill: none; stroke: var(--accent); stroke-opacity: .38; stroke-width: 1.6; stroke-dasharray: 5 5; }
+.sys-trace { fill: var(--highlight); stroke: var(--panel); stroke-width: 1.5; }
 .sys-wire-faint { stroke-opacity: .18; }
 .sys-node rect { fill: var(--panel); stroke: var(--border); stroke-width: 1.2; }
 .sys-node-hot rect { stroke: var(--accent); stroke-width: 1.8; }

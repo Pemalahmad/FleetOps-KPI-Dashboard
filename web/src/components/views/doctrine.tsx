@@ -178,6 +178,10 @@ function Procedure({ sop, signal, storageKey, scope }: { sop: Sop; signal: SopSi
     {overdue && <p className="mt-3 text-sm text-bad">Review overdue. Confirm the next action with the owner.</p>}
     <section>
       <h3>Steps <span className="tnum">{done} of {sop.steps.length} done</span></h3>
+      {sop.steps.length > 0 && <div className="sop-progress" role="progressbar" aria-label="Procedure steps completed"
+        aria-valuemin={0} aria-valuemax={sop.steps.length} aria-valuenow={done}>
+        <span style={{ transform: `scaleX(${done / sop.steps.length})` }} />
+      </div>}
       <ol className="sop-steps">{sop.steps.map((step, i) => { const on = progress.checked.includes(i); return <li key={i} data-done={on || undefined}><label>
         <input type="checkbox" checked={on} onChange={(e) => update({ ...progress, checked: e.target.checked ? [...progress.checked, i] : progress.checked.filter((n) => n !== i) })} />
         <span dangerouslySetInnerHTML={{ __html: inlineMarkdown(step) }} /></label></li>; })}</ol>

@@ -11,7 +11,6 @@ import GlareHover from "./GlareHover";
 import LogoLoop from "./LogoLoop";
 import Magnet from "./Magnet";
 import SwarmCursor from "./SwarmCursor";
-import Button from "../arc/button";
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useSoftwareGL, useTheme } from "../use-theme";
@@ -67,13 +66,28 @@ export function Pull({ children, block = false }: { children: ReactNode; block?:
   return <Magnet padding={36} magnetStrength={4} maxOffset={6} disabled={reduced} wrapperClassName={block ? "block" : "inline-block"} innerClassName={block ? "block" : undefined}>{children}</Magnet>;
 }
 
+const finePointerQuery = "(any-pointer: fine) and (any-hover: hover)";
+function subscribeFinePointer(callback: () => void) {
+  const query = matchMedia(finePointerQuery);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+function useFinePointer() {
+  return useSyncExternalStore(subscribeFinePointer, () => matchMedia(finePointerQuery).matches, () => false);
+}
+
 const SWARM_KEY = "fleetops:swarm";
 const swarmSubs = new Set<() => void>();
-const readSwarm = () => { try { return localStorage.getItem(SWARM_KEY) !== "off"; } catch { return true; } };
+let swarmFallback = true;
+const readSwarm = () => { try { return localStorage.getItem(SWARM_KEY) !== "off"; } catch { return swarmFallback; } };
 /** Whether the swarm cursor is on (a per-browser display preference, like the theme). */
 export function useSwarmSetting(): [boolean, (on: boolean) => void] {
   const on = useSyncExternalStore((cb) => { swarmSubs.add(cb); return () => { swarmSubs.delete(cb); }; }, readSwarm, () => false);
-  const set = (v: boolean) => { try { localStorage.setItem(SWARM_KEY, v ? "on" : "off"); } catch { /* storage blocked: stays on for this view */ } swarmSubs.forEach((cb) => cb()); };
+  const set = (value: boolean) => {
+    swarmFallback = value;
+    try { localStorage.setItem(SWARM_KEY, value ? "on" : "off"); } catch { /* Keep the choice for this session. */ }
+    swarmSubs.forEach((listener) => listener());
+  };
   return [on, set];
 }
 
@@ -85,13 +99,14 @@ export function useSwarmSetting(): [boolean, (on: boolean) => void] {
 export function Swarm() {
   const dark = useTheme(), software = useSoftwareGL(), reduced = useReducedMotion();
   const [on] = useSwarmSetting();
-  if (software || reduced || !on || typeof document === "undefined") return null;
+  const finePointer = useFinePointer();
+  if (software || reduced || !finePointer || !on || typeof document === "undefined") return null;
   // portal to <body>: an animated ancestor would otherwise become the containing block of this fixed layer
   return createPortal(
     <div className="swarm-layer" aria-hidden="true">
-      <SwarmCursor key={dark ? "d" : "l"} count={260} size={2.2} shape="dot" color={dark ? "#4c82ff" : "#105bff"} accentColor={dark ? "#c6d8ff" : "#8cafff"}
+      <SwarmCursor key={dark ? "d" : "l"} count={170} size={2.2} shape="dot" color={dark ? "#4c82ff" : "#105bff"} accentColor={dark ? "#c6d8ff" : "#8cafff"}
         spread={1} speed={1} tail={0.6} trail={0.5} idle="hide" clickEffect="pulse" hideCursor={false} lightMode={!dark}
-        targets="a, button, .ov-metric, .kpi-row, .live-num, [data-swarm-target]" />
+        targets=".system-workspace :is(a, button, summary, label, [data-swarm-target])" />
     </div>,
     document.body,
   );
@@ -101,6 +116,7 @@ export function Swarm() {
 export function SwarmToggle() {
   const [on, set] = useSwarmSetting();
   const software = useSoftwareGL(), reduced = useReducedMotion();
-  if (software || reduced) return null;
-  return <Button variant="secondary" size="sm" aria-pressed={on} onClick={() => set(!on)}>{on ? "✨ Swarm cursor on" : "Swarm cursor off"}</Button>;
+  const finePointer = useFinePointer();
+  if (software || reduced || !finePointer) return null;
+  return <button type="button" className="ops-chip" aria-pressed={on} onClick={() => set(!on)}>Swarm pointer</button>;
 }
