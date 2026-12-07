@@ -192,9 +192,17 @@ test("passphrase protection: nothing readable at rest, wrong passphrase refused,
 test("the document reader works under the strict CSP and stays on this site", async ({ page, baseURL }) => {
   const seen = await watch(page);
   await importWorkbook(page, SAMPLE);
-  await page.goto("/import/#documents");
-  await page.setInputFiles("input[type=file]", path.resolve(__dirname, "../../samples/registration-card-sample.png"));
-  await expect(page.getByText(/Matches FJ-002/)).toBeVisible({ timeout: 120_000 });
+  // Import navigates to Fleet after committing; let it finish before opening Documents.
+  await page.waitForURL("**/fleet/");
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Import, documents & plan", exact: true }).click();
+  await page.getByRole("tab", { name: "Documents", exact: true }).click();
+  const documents = page.getByRole("tabpanel", { name: "Documents", exact: true });
+  await expect(documents).toBeVisible();
+  await expect(documents.getByRole("link", { name: "Import your vehicle list" })).toBeHidden();
+  await documents.getByLabel(/Drop photos or PDFs of documents/).setInputFiles(
+    path.resolve(__dirname, "../../samples/registration-card-sample.png"),
+  );
+  await expect(documents.getByText(/Matches FJ-002/)).toBeVisible({ timeout: 120_000 });
   expect(await cspViolations(page)).toEqual([]);
   expect(seen.errors).toEqual([]);
   expect([...seen.origins]).toEqual([new URL(baseURL!).origin]);
