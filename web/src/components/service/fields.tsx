@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 
 export const inputCls = "w-full rounded-lg border border-border bg-panel px-2.5 py-1.5 text-[13px] outline-none transition focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:opacity-60";
 export const buttonCls = "inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-3 text-[13px] text-muted transition hover:text-text active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 md:min-h-0 md:py-1.5";
-export const primaryCls = "inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-3.5 text-[13px] font-medium text-white transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 md:min-h-0 md:py-1.5";
+export const primaryCls = "inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-3.5 text-[13px] font-medium text-on-accent transition hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 md:min-h-0 md:py-1.5";
 
 export function Field({ label, children, hint, className = "" }: { label: string; children: ReactNode; hint?: string; className?: string }) {
   return (

@@ -8,7 +8,7 @@ import { Chart } from "@/components/chart";
 import { useEngine } from "@/components/engine-provider";
 import { Card, PageHeader, SectionTitle, Skeleton } from "@/components/ui";
 
-const LAYER_COLOR: Record<string, string> = { source: "#CBD5E1", staging: "#94A3B8", intermediate: "#A5B4FC", marts: "#6366F1" };
+const LAYER_COLOR: Record<string, string> = { source: "#CBD5E1", staging: "#94A3B8", intermediate: "#8CAFFF", marts: "#105BFF" };
 
 export default function PipelinePage() {
   const { log, runDemo, runMine, dataset, workspace, status } = useEngine();
@@ -16,7 +16,7 @@ export default function PipelinePage() {
 
   return (
     <>
-      <PageHeader art="pipeline" backdrop eyebrow="Govern" title="The pipeline, running in your browser">
+      <PageHeader eyebrow="Govern" title="The pipeline, running in your browser">
         The same SQL files as the Python package (<code>fleetkpi build</code>), executed by DuckDB-WASM on this page: ingest, settings,
         validation rules, staging → intermediate → marts, then data tests. Import your own fleet to run it on yours; nothing is uploaded anywhere.
       </PageHeader>
@@ -45,7 +45,7 @@ export default function PipelinePage() {
 
         <Card title="Run it on your fleet" sub="Import your vehicle list, registration cards and service history; the same pipeline runs on them here, in your browser.">
           <div className="flex flex-col gap-2">
-            <Pull block><Link href="/import/" className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-[14px] font-medium text-white transition hover:opacity-90 active:scale-[0.98]">
+            <Pull block><Link href="/import/" className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-[14px] font-medium text-on-accent transition hover:opacity-90 active:scale-[0.98]">
               <UploadSimple size={18} /> Import your fleet (Excel, CSV)
             </Link></Pull>
             <Link href="/import/#documents" className="inline-flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-[13.5px] text-muted transition hover:text-text">

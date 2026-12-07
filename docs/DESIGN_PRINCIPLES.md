@@ -4,7 +4,7 @@ How every FleetOps screen should look, read and move. The agents in `.agents/` (
 this file; `web/src/app/globals.css` holds the tokens it refers to. Where this file and `AGENTS.md` disagree,
 `AGENTS.md` wins.
 
-The direction: **quiet paper-like tiles, black ink, one purple accent that always means something, thin tabular
+The direction: **quiet paper-like tiles, black ink, one blue accent for selection, a small orange highlight for live state, tabular
 numerals, and motion that is choreographed from one clock.** It borrows the craft of a "widget board" motion
 piece (one surface style, one accent, a strict grid, every number a token) and adds what a working dashboard needs
 and a motion piece doesn't: honest data, every state, contrast that passes, keyboard use, dark mode and Arabic.
@@ -23,7 +23,11 @@ and a motion piece doesn't: honest data, every state, contrast that passes, keyb
   components. If a new value is needed, add a token with a comment saying what it is for.
 - **The page and the canvas are the same colour** so a scaled or centred area never shows an edge.
 
-## 2. Tile anatomy
+## 2. Page headers and tile anatomy
+
+Keep page headers compact, with a title, relevant context, and a divider. Keep explanatory diagrams alongside the
+data or workflow they explain. Use text for section labels and reserve icons for controls and meaningful indicators.
+
 
 Every KPI tile is built from the same parts, in this order, at the same insets:
 
@@ -31,7 +35,7 @@ Every KPI tile is built from the same parts, in this order, at the same insets:
 |---|---|---|
 | Label | accent dot + one or two words, top left | 13–14 px sans, muted, 6 px accent dot, 8 px gap |
 | Context | the comparison or range, top right | 13 px, muted, right-aligned at the tile padding |
-| Headline number | the one figure the tile exists for | display weight 300, tracking −0.04em, line height 1, tabular |
+| Headline number | the one figure the tile exists for | display weight 500, tracking −0.04em, line height 1, tabular |
 | Secondary line | what the number means: target, share, period | 13 px, muted |
 | Visual | one chart: bars, ring, arc, track or sparkline | ink for data, accent for "now/today/selected" |
 | Captions | times, units, day letters, axis ends | 10.5–11 px mono, muted |
@@ -46,25 +50,23 @@ Every KPI tile is built from the same parts, in this order, at the same insets:
 ## 3. Type
 
 - **One sans family and one mono family.** Hierarchy comes from size, weight and colour, never a third family.
-- **Thin display numerals** (weight 300, tracking −0.04em) for headline figures; regular 400 for everything else;
-  mono 500 only for chips and time columns.
+- **IBM Plex Mono at weight 500** for headline numbers, chips and time columns. Plus Jakarta Sans is used for UI text and chart labels.
 - **Tabular figures everywhere numbers sit in a column or change while you watch** (`font-variant-numeric:
   tabular-nums`). Remember that the `font` shorthand resets it: add it back where the shorthand is used.
 - **Fonts ship with the app.** The CSP allows `font-src 'self' data:` only, so no Google Fonts or font CDNs. FleetOps
-  uses Geist and Geist Mono from the `geist` npm package (SIL OFL, pinned), served from its own origin by `next/font`,
-  with the system stack as fallback; never a new network host.
+  uses pinned Fontsource packages for Plus Jakarta Sans and IBM Plex Mono (SIL OFL). The production build serves
+  the font files from its own origin, with the system stack as fallback.
 - **Numbers are formatted for the reader's locale** (`Intl.NumberFormat`), not hard-coded `en-US`, and dates use
   the owner's time zone.
 
 ## 4. Colour: one accent, used as meaning
 
-- **The accent is `#6366f1` (`--accent`)**: the label dots, "today", "now", the selected item, the active switch, the
-  live bar. If everything is purple, nothing is: an accent appears at most a few times per tile.
-- **Accent text uses `--accent-ink`.** `#6366f1` is 4.47:1 on white, just under WCAG AA for small text, so it stays
-  the fill, dot and icon colour while text uses `--accent-ink` (`#4f46e5`, 6.3:1; `text-accent-ink` in Tailwind).
-- **Every text colour passes AA (4.5:1) on the panel and the page, in both themes.** Light: `--muted` #5b6178,
-  `--faint` #6b7189, `--good` #047857, `--warn` #b45309, `--bad` #be123c. Dark: `--faint` #7c8299. (Before
-  2026-11-20 faint, good and warn were 2.6, 3.8 and 3.2:1.) Keep it that way when adding a colour.
+- **Blue selects.** Use `--accent` (#105bff light, #4c82ff dark) for focus and controls, `--accent-ink` for small
+  text, and `--on-accent` for text on a solid blue fill.
+- **Orange highlights live context.** Use `--highlight` for the live dot. Use the dedicated good, warning, and
+  bad tokens for compliance and operational status.
+- **Text passes AA (4.5:1)** on the canvas and panel in light and dark. The chart backdrop follows the
+  simulator’s plot surface (#ffffff light, #0f1318 dark), with quiet grids, line keys, and dashed hover guides.
 - **Status colours are for status only, and never alone.** Good, warn and bad always come with an icon or a word:
   `STATUS_WORD` in `ui.tsx` gives "On target", "Watch", "Off target"; tiles show the word for amber and red and give
   it to screen readers for green.

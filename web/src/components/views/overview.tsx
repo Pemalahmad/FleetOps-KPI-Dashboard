@@ -5,7 +5,7 @@ import {
   ArrowRight, ClockCountdown, CurrencyDollar, Pulse, RoadHorizon, ShieldCheck,
   SteeringWheel, Truck, Wrench,
 } from "@phosphor-icons/react";
-import { Chart } from "@/components/chart";
+import { Chart, tokens } from "@/components/chart";
 import { LivePanel } from "@/components/live";
 import { GaugeRow } from "@/components/gauges";
 import type { EChartsOption } from "echarts";
@@ -159,7 +159,7 @@ export default function Overview() {
 
   return (
     <>
-      <PageHeader asOf art="analytics" backdrop eyebrow={region ?? "Network"} title="Fleet operations, as one system">
+      <PageHeader asOf eyebrow={region ?? "Network"} title="Fleet operations, as one system">
         Every number below is computed in your browser by the same tested SQL pipeline, and every KPI is connected to the north
         star by exact algebra or a measured driver. Open the <Link href="/overview/#network" className="text-accent-ink underline-offset-2 hover:underline">metric network</Link> to see the maths.
       </PageHeader>
@@ -191,6 +191,8 @@ export default function Overview() {
             {p.ready ? (
               <Chart height={140} option={(dark): EChartsOption => {
                 const data = spark("offroad");
+                const latest = data.at(-1);
+                const theme = tokens(dark);
                 return {
                   grid: { left: 0, right: 6, top: 10, bottom: 0, containLabel: true },
                   tooltip: { trigger: "axis", valueFormatter: (v) => `${Number(v).toFixed(1)} h` },
@@ -198,9 +200,9 @@ export default function Overview() {
                     axisLine: { show: false }, axisLabel: { interval: Math.max(0, Math.ceil(data.length / 4) - 1), fontSize: 10.5, showMinLabel: false,
                       formatter: (m: string) => new Date(m + "-01T00:00:00").toLocaleDateString("en", { month: "short", year: "2-digit" }) } },
                   yAxis: { type: "value", scale: true, splitNumber: 2, axisLabel: { show: false }, splitLine: { lineStyle: { type: "dashed" } } },
-                  series: [{ type: "line", data, smooth: 0.3, symbol: "none", lineStyle: { width: 1.75, color: dark ? "#c9cde0" : "#2b3150" },
-                    markPoint: { symbol: "circle", symbolSize: 7, itemStyle: { color: dark ? "#c9cde0" : "#2b3150" }, label: { show: false },
-                      data: [{ name: "latest", coord: [data.length - 1, data.at(-1) ?? 0] }] } }],
+                  series: [{ type: "line", data, smooth: 0.3, symbol: "none", lineStyle: { width: 1.75, color: theme.text },
+                    markPoint: { symbol: "circle", symbolSize: 7, itemStyle: { color: theme.highlight }, label: { show: false },
+                      data: latest == null ? [] : [{ name: "latest", coord: [data.length - 1, latest] }] } }],
                 };
               }} />
             ) : <Skeleton height={140} />}
@@ -296,7 +298,7 @@ export default function Overview() {
             yAxis: { type: "category", data: lb.data!.map((r) => r.site_name) },
             series: [{ type: "bar", barWidth: 10, data: lb.data!.map((r) => ({
               value: r.ops_score,
-              itemStyle: { borderRadius: [0, 3, 3, 0], color: dark ? "#818cf8" : "#6366f1", opacity: 0.35 + 0.65 * (r.ops_score / 1000) },
+              itemStyle: { borderRadius: [0, 3, 3, 0], color: dark ? "#4c82ff" : "#105bff", opacity: 0.35 + 0.65 * (r.ops_score / 1000) },
             })), label: { show: true, position: "right", color: dark ? "#9097b0" : "#5b6178", fontSize: 11,
               formatter: (x) => `${x.value} · ${lb.data![x.dataIndex].tier}` } }],
           })} />

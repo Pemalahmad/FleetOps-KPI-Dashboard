@@ -5,10 +5,8 @@
  * software rendering.
  */
 import type { CSSProperties, ReactNode } from "react";
-import DotGrid from "./DotGrid";
 import SpotlightCard from "./SpotlightCard";
 import ClickSpark from "./ClickSpark";
-import ShinyText from "./ShinyText";
 import GlareHover from "./GlareHover";
 import LogoLoop from "./LogoLoop";
 import Magnet from "./Magnet";
@@ -18,27 +16,15 @@ import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useSoftwareGL, useTheme } from "../use-theme";
 
-/** Interactive dot field behind a page header; fades out towards the text. */
-export function HeaderDots() {
-  const dark = useTheme(), software = useSoftwareGL();
-  if (software) return null;
-  return (
-    <div className="page-dots" aria-hidden="true">
-      <DotGrid key={dark ? "d" : "l"} dotSize={3} gap={20} baseColor={dark ? "#262b40" : "#d9dcea"} activeColor={dark ? "#818cf8" : "#6366f1"}
-        proximity={130} strength={0.9} glow={0.35} clickShock={false} intro />
-    </div>
-  );
-}
-
 /** A card whose border and surface catch a soft light that follows the pointer. */
 export function SpotCard({ children, className = "", style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
   const dark = useTheme();
   const pad = /(^|\s)!?p-/.test(className) ? "" : "!p-5";
   return (
-    <SpotlightCard theme={dark ? "dark" : "light"} spotlightColor={dark ? "#818cf8" : "#6366f1"} intensity={dark ? 0.14 : 0.09}
+    <SpotlightCard theme={dark ? "dark" : "light"} spotlightColor={dark ? "#4c82ff" : "#105bff"} intensity={dark ? 0.14 : 0.09}
       spotlightSize={300} borderGlow={0.55} flare={false}
-      className={`card spot !rounded-[8px] ${pad} ${className}`}
-      style={{ ["--spotlight-card-surface" as string]: "var(--panel)", ["--spotlight-card-border" as string]: "var(--border)", ["--spotlight-card-shadow" as string]: "none", ...style }}>
+      className={`card spot !rounded-[var(--surface-radius)] ${pad} ${className}`}
+      style={{ ["--spotlight-card-surface" as string]: "var(--panel)", ["--spotlight-card-border" as string]: "var(--border)", ["--spotlight-card-shadow" as string]: "var(--shadow)", ...style }}>
       {children}
     </SpotlightCard>
   );
@@ -46,7 +32,7 @@ export function SpotCard({ children, className = "", style }: { children: ReactN
 
 /** Small accent sparks where the user clicks (the garage's game feel). */
 export function Sparks({ children }: { children: ReactNode }) {
-  return <ClickSpark sparkColor={["#6366f1", "#a5b4fc", "#34d399"]} sparkCount={9} sparkRadius={20} sparkSize={9} duration={420}>{children}</ClickSpark>;
+  return <ClickSpark sparkColor={["#105bff", "#8cafff", "#3ccb84"]} sparkCount={9} sparkRadius={20} sparkSize={9} duration={420}>{children}</ClickSpark>;
 }
 
 const reducedQuery = "(prefers-reduced-motion: reduce)";
@@ -56,17 +42,11 @@ export function useReducedMotion() {
   return useSyncExternalStore(subReduced, () => matchMedia(reducedQuery).matches, () => true);
 }
 
-/** A slow light sweep across quiet text (the grey half of a headline). */
-export function Shine({ children }: { children: string }) {
-  const dark = useTheme();
-  return <ShinyText text={children} color={dark ? "#5d6480" : "#9aa0b4"} shineColor={dark ? "#c7d2fe" : "#6366f1"} speed={2.6} delay={3.5} shineWidth={22} trigger="loop" />;
-}
-
 /** A glare that crosses a card when the pointer enters it. */
 export function Glare({ children }: { children: ReactNode }) {
   return (
     <GlareHover width="100%" height="100%" background="transparent" borderRadius="inherit" borderColor="transparent"
-      glareColor="#a5b4fc" glareOpacity={0.22} glareSize={260} variant="sheen" mode="hover" className="glare-fill">
+      glareColor="#8cafff" glareOpacity={0.22} glareSize={260} variant="sheen" mode="hover" className="glare-fill">
       {children}
     </GlareHover>
   );
@@ -76,7 +56,7 @@ export function Glare({ children }: { children: ReactNode }) {
 export function NameLoop({ names, label }: { names: string[]; label: string }) {
   const dark = useTheme();
   return (
-    <LogoLoop ariaLabel={label} speed={36} gap={44} logoHeight={20} pauseOnHover fadeOut fadeOutColor={dark ? "#11141f" : "#ffffff"}
+    <LogoLoop ariaLabel={label} speed={36} gap={44} logoHeight={20} pauseOnHover fadeOut fadeOutColor={dark ? "#17171c" : "#ffffff"}
       logos={names.map((n) => ({ node: <span className="whitespace-nowrap text-[14px] font-semibold tracking-[-0.01em] text-muted">{n}</span>, title: n }))} />
   );
 }
@@ -109,7 +89,7 @@ export function Swarm() {
   // portal to <body>: an animated ancestor would otherwise become the containing block of this fixed layer
   return createPortal(
     <div className="swarm-layer" aria-hidden="true">
-      <SwarmCursor key={dark ? "d" : "l"} count={260} size={2.2} shape="dot" color={dark ? "#818cf8" : "#6366f1"} accentColor={dark ? "#c7d2fe" : "#a5b4fc"}
+      <SwarmCursor key={dark ? "d" : "l"} count={260} size={2.2} shape="dot" color={dark ? "#4c82ff" : "#105bff"} accentColor={dark ? "#c6d8ff" : "#8cafff"}
         spread={1} speed={1} tail={0.6} trail={0.5} idle="hide" clickEffect="pulse" hideCursor={false} lightMode={!dark}
         targets="a, button, .ov-metric, .kpi-row, .live-num, [data-swarm-target]" />
     </div>,

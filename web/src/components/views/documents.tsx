@@ -80,7 +80,7 @@ export default function DocumentsPage() {
 
   return (
     <>
-      <PageHeader art="documents" eyebrow="Your fleet" title="Registration cards and policies">
+      <PageHeader eyebrow="Your fleet" title="Registration cards and policies">
         Photograph or scan registration cards (mulkiya, istimara, ruhsat, V5C), insurance policies, inspection certificates and permits.
         Each is read in this browser and matched by plate, VIN or fleet number. Confirm the expiry and, for inspections, the result
         on the report to update compliance.
@@ -259,7 +259,7 @@ function Review({ d, known, onPatch, onRemove }: {
             <button disabled={!f.vehicle_ref || (!match && !f.create_vehicle) || incompleteInspection}
               onClick={() => onPatch(d.id, { ...f, confirmed: true, create_vehicle: !match && !!f.create_vehicle,
                 plate: !match ? (f.plate ?? (f.vehicle_ref !== f.vin ? f.vehicle_ref : null)) : null }, true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-[12.5px] font-medium text-white transition active:scale-95 disabled:opacity-40">
+              className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-[12.5px] font-medium text-on-accent transition active:scale-95 disabled:opacity-40">
               <CheckCircle size={15} /> Confirm
             </button>
             <button onClick={() => onRemove(d.id)} className="rounded-lg border border-border px-3 py-1.5 text-[12.5px] text-muted hover:text-bad">Discard</button>

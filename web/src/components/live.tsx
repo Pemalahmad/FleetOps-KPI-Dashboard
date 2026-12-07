@@ -191,7 +191,7 @@ export function LivePanel({ focus = "fleet" }: { focus?: "fleet" | "drivers" | "
             xAxis: { type: "category", boundaryGap: false, data: s.series.map((p) => new Date(p.t).toLocaleTimeString("en-GB")), axisLabel: { show: false } },
             yAxis: [{ type: "value", scale: true, splitNumber: 2 }, { type: "value", splitNumber: 2, splitLine: { show: false } }],
             series: [
-              { name: focus === "garage" ? "In the workshop" : "On the road", type: "line", smooth: 0.3, symbol: "none", lineStyle: { width: 2, color: dark ? "#818cf8" : "#6366f1" }, itemStyle: { color: dark ? "#818cf8" : "#6366f1" },
+              { name: focus === "garage" ? "In the workshop" : "On the road", type: "line", smooth: 0.3, symbol: "none", lineStyle: { width: 2, color: dark ? "#4c82ff" : "#105bff" }, itemStyle: { color: dark ? "#4c82ff" : "#105bff" },
                 areaStyle: { color: dark ? "rgba(129,140,248,.10)" : "rgba(99,102,241,.07)" }, data: s.series.map((p) => (focus === "garage" ? p.inWorkshop : p.onRoad)) },
               { name: "Events / min", type: "bar", yAxisIndex: 1, barWidth: 3, itemStyle: { color: dark ? "#475569" : "#cbd5e1" }, data: s.series.map((p) => p.perMin) },
             ],

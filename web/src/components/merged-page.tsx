@@ -44,6 +44,17 @@ export function MergedPage({ tabs, label, fallback }: { tabs: MergedTab[]; label
   const anchor = tabs.some((t) => t.id === hash) ? "" : hash;
   const list = useRef<HTMLDivElement>(null);
 
+  // Scroll the tab rail without moving the page when a deep link opens an off-screen tab.
+  useEffect(() => {
+    const row = list.current;
+    const tab = row?.querySelector<HTMLButtonElement>('[aria-selected="true"]');
+    if (row && tab && row.scrollWidth > row.clientWidth) {
+      const rail = row.getBoundingClientRect();
+      const button = tab.getBoundingClientRect();
+      if (button.left < rail.left || button.right > rail.right) row.scrollLeft += button.left - rail.left - (rail.width - button.width) / 2;
+    }
+  }, [active]);
+
   // Views load their content after mount, so look for the anchor for a moment before giving up.
   useEffect(() => {
     if (!anchor) return;
@@ -63,7 +74,8 @@ export function MergedPage({ tabs, label, fallback }: { tabs: MergedTab[]; label
 
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
     const i = tabs.findIndex((t) => t.id === active);
-    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    const forward = getComputedStyle(e.currentTarget).direction === "rtl" ? -1 : 1;
+    const step = e.key === "ArrowRight" ? forward : e.key === "ArrowLeft" ? -forward : 0;
     const to = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : step ? (i + step + tabs.length) % tabs.length : -1;
     if (to < 0) return;
     e.preventDefault();
@@ -73,12 +85,12 @@ export function MergedPage({ tabs, label, fallback }: { tabs: MergedTab[]; label
 
   const View = tabs.find((t) => t.id === active)?.View ?? tabs[0].View;
   return <>
-    <div ref={list} role="tablist" aria-label={label} onKeyDown={keys} className="mb-5 flex flex-wrap gap-1.5">
+    <div ref={list} role="tablist" aria-label={label} onKeyDown={keys} className="workspace-tabs mb-5">
       {tabs.map((t) => {
         const on = t.id === active;
         return <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-selected={on} aria-controls={`panel-${t.id}`} tabIndex={on ? 0 : -1}
           onClick={() => choose(t.id)}
-          className={`rounded-full border px-3 py-1.5 text-[13px] transition active:scale-95 ${on ? "border-accent bg-accent-soft font-medium text-accent-ink" : "border-border text-muted hover:text-text"}`}>{t.label}</button>;
+          className="workspace-tab">{t.label}</button>;
       })}
     </div>
     <div role="tabpanel" id={`panel-${active}`} aria-labelledby={`tab-${active}`}><View key={active} /></div>

@@ -60,7 +60,7 @@ export default function DispatchLabPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Dispatch lab" title="Which dispatch rule wins, and at what cost" art="fleet">
+      <PageHeader eyebrow="Dispatch lab" title="Which dispatch rule wins, and at what cost">
         The same simulated jobs run through four dispatch rules so their trade-offs show side by side: on-time delivery, empty miles, driver
         utilisation, turnaround and margin. Change the fleet, its size and the demand to see where each rule holds up.
       </PageHeader>

@@ -7,12 +7,12 @@ tools: Read, Edit, Write, Grep, Glob, Bash
 The product is a working tool for fleet owners, playful in the garage and calm everywhere else.
 
 Read [`docs/DESIGN_PRINCIPLES.md`](../docs/DESIGN_PRINCIPLES.md) before any UI change and finish with its
-"Done when" checklist: one tile style on a cell grid, one accent used as meaning, thin tabular headline numbers,
+"Done when" checklist: one tile style on a cell grid, one accent used as meaning, tabular headline numbers,
 motion as a pure function of time, every data state, and contrast that passes.
 
 ## Rules
 
-- Keep the purple accent (`#6366f1`) and the existing tokens in `globals.css`; dark mode is first-class.
+- Use the shared blue accent and the existing light and dark tokens in `globals.css`.
 - Every interactive element has hover, active, focus-visible and disabled states; every data view has empty,
   loading, error and populated states.
 - Motion 150–250 ms, ease-out on enter, transform/opacity only, and none under `prefers-reduced-motion`.

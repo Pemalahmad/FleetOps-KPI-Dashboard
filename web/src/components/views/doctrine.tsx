@@ -68,8 +68,8 @@ export default function DoctrinePage() {
   const scope = [engine.dataset === "demo" ? "Demo fleet" : engine.workspace?.name ?? "My fleet", engine.region ?? "All regions", snapshot || "No snapshot"].join(" / ");
   const total = content?.sops.length ?? 0;
   return <div className="sop-page">
-    <header className="sop-head">
-      <h1>Procedures</h1>
+    <header className="page-head sop-head">
+      <h1 className="page-title">Procedures</h1>
       <p>{evidence && total ? <><strong>{active} of {total} need attention.</strong> </> : "Checking the evidence. "}
         {engine.dataset === "demo" ? "Demo fleet" : engine.workspace?.name ?? "My fleet"}, {(engine.region ?? "All regions").toLowerCase() === "all regions" ? "all regions" : engine.region}{snapshot ? <>, data to <time dateTime={snapshot}>{snapshot}</time></> : null}. <Link href="/overview/#network">See the metrics behind them</Link></p>
       <div className="mt-3 flex flex-wrap gap-2"><Link className="ops-button" href="/ehs/#ehs-procedure">EHS incident response SOP</Link>

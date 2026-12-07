@@ -27,7 +27,7 @@ export default function LedgerPage() {
 
   return (
     <>
-      <PageHeader asOf art="ledger" eyebrow="The ledger" title="What each vehicle costs, and who pays">
+      <PageHeader asOf eyebrow="The ledger" title="What each vehicle costs, and who pays">
         Service spend per vehicle, goodwill (the price of broken laws), cost against budget, and the cost per km of each powertrain:
         energy, maintenance and depreciation.
       </PageHeader>
@@ -73,7 +73,7 @@ export default function LedgerPage() {
           series: [
             { name: "Goodwill paid", type: "bar", barWidth: "55%", itemStyle: { color: dark ? "#475569" : "#CBD5E1", borderRadius: [3, 3, 0, 0] },
               data: gw.data!.map((r) => Math.round(r.goodwill)) },
-            { name: "% of service spend", type: "line", yAxisIndex: 1, smooth: true, symbolSize: 5, lineStyle: { width: 2, color: "#6366F1" }, itemStyle: { color: "#6366F1" },
+            { name: "% of service spend", type: "line", yAxisIndex: 1, smooth: true, symbolSize: 5, lineStyle: { width: 2, color: "#105BFF" }, itemStyle: { color: "#105BFF" },
               data: gw.data!.map((r) => Number(((100 * r.goodwill) / r.spend).toFixed(2))) }],
         })} /> : <Skeleton />}
       </Card>
