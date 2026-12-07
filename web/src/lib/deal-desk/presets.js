@@ -24,7 +24,7 @@ export const PRESETS = [
     id: 'grocery-riyadh',
     label: 'Grocery chain, 150 stores, Riyadh',
     op: {
-      currency: 'SAR', stores: 150, ordersPerStoreDay: 120, days: 360, basket: 220, kmPerOrder: 7,
+      currency: 'SAR', carriers: 2, stores: 150, ordersPerStoreDay: 120, days: 360, basket: 220, kmPerOrder: 7,
       thirdParty: { pricePerOrder: 19 },
       captive: { ...ksaCaptive },
       mix: { current: 0.4, proposed: 0.7 },
@@ -37,7 +37,7 @@ export const PRESETS = [
     id: 'qcommerce-jeddah',
     label: 'Quick commerce, 40 dark stores, Jeddah',
     op: {
-      currency: 'SAR', stores: 40, ordersPerStoreDay: 420, days: 360, basket: 85, kmPerOrder: 3.5,
+      currency: 'SAR', carriers: 2, stores: 40, ordersPerStoreDay: 420, days: 360, basket: 85, kmPerOrder: 3.5,
       thirdParty: { pricePerOrder: 14 },
       captive: { ...ksaCaptive, nationalShare: 0.25, ordersPerHour: 3.2, vehicleMonthly: 950, fuelPerKm: 0.1, dispatchPerOrder: 0.8, vehicleSetup: 1500 },
       mix: { current: 0.6, proposed: 0.9 },
@@ -50,7 +50,7 @@ export const PRESETS = [
     id: 'retail-dubai',
     label: 'Retailer on three carriers, Dubai',
     op: {
-      currency: 'AED', stores: 25, ordersPerStoreDay: 200, days: 360, basket: 350, kmPerOrder: 12,
+      currency: 'AED', carriers: 3, stores: 25, ordersPerStoreDay: 200, days: 360, basket: 350, kmPerOrder: 12,
       thirdParty: { pricePerOrder: 22 },
       // UAE: no Nitaqat; expatriate drivers carry no state pension contribution, so on-costs are set to zero.
       captive: { ...ksaCaptive, nationalShare: 0, nationalOnCost: 0, expatMonthly: 4200, expatOnCost: 0, ordersPerHour: 1.6, vehicleMonthly: 2400, fuelPerKm: 0.3 },
