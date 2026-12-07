@@ -4,6 +4,13 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+### Deal desk: from signature to steady state
+
+- **Discovery and design.** For the chosen operator: orders a day, the Ramadan peak and the status events a minute the integration must carry, the six systems to connect with the question each one raises, the architecture and data questions to settle before contract, the GCC rules that shape the design, and a pilot with written pass marks.
+- **Launch.** A plan from requirements to stabilisation with stores going live in waves, each trained the week before, and a live replay of the rollout. Manual touches per 1,000 orders spike at each go-live and fall; the launch is done when they stay under 2 for 3 weeks in a row.
+- **The book.** Three illustrative accounts at different stages with adoption, delivery performance and platform health, a health score whose formula is printed, flags raised on the evidence, the next workstream and the renewal. It states that the desk carries no quota: Sales owns expansion; the account lead owns the relationship, adoption and renewal.
+- **GCC operating model** (onboarding sequence, review rhythm, escalation path) and **requests to Product and Engineering** ranked by the orders a day they touch.
+
 ### Live replays on the Dispatch lab and the Deal desk
 
 - The Dispatch lab plays one shift with all four dispatch rules at once: jobs served, on-time delivery, empty miles and margin climb on a running clock, and the rule ahead on margin is marked. The shift ends on the 20-day averages in the comparison table.
