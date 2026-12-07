@@ -481,3 +481,11 @@ button:disabled { cursor: not-allowed; }
 }
 .dd-rules > summary { list-style: none; cursor: pointer; display: inline-flex; }
 .dd-rules > summary::-webkit-details-marker { display: none; }
+
+/* Market-entry drill-downs: land below the sticky header, and turn the marker when open. */
+.drill { scroll-margin-top: 96px; }
+.drill > summary { list-style: none; }
+.drill > summary::-webkit-details-marker { display: none; }
+.drill[open] .drill-mark { transform: rotate(180deg); }
+.drill-mark { transition: transform 160ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .drill-mark { transition: none; } }

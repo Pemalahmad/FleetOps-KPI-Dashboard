@@ -4,6 +4,14 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+### GCC market entry: one page for go-to-market
+
+- The Dispatch lab and the Last-mile deal desk are now one page, **GCC market entry**, led by the questions a go-to-market lead asks: where to enter, how, what has to change first, and what happens next. The business case and the dispatch lab sit underneath as drill-downs, and old links to `#deal-desk` and `#dispatch` open them.
+- **The GCC at a glance.** Saudi Arabia, the UAE, Qatar, Kuwait, Bahrain and Oman side by side: VAT, the summer midday ban and the rider hours it takes a year, population, online sales and each rulebook by how firmly it is established. Select a market to read its rules, what each means for the design and its sources. 35 new rules for Qatar, Kuwait, Bahrain and Oman, all reported by law firms, advisers or the press, or marked to confirm; none could be read on the issuing authority's own site. A fact nobody could source shows as "not sourced".
+- **Entry routes.** Third-party carriers only, a hybrid own fleet with carrier overflow, and an own fleet, run through the same cost, season and rules models and scored with a printed formula (40 cost per order, 20 payback, 15 asset use, 15 rules confirmed, 10 hiring).
+- **What has to change**, ranked by value a year with an owner for each, the rules to confirm before quoting, and **next steps** from discovery to steady state.
+- The operator and its inputs are shared across the page, and saved inputs from the deal desk carry over.
+
 ### Deal desk: from signature to steady state
 
 - **Discovery and design.** For the chosen operator: orders a day, the Ramadan peak and the status events a minute the integration must carry, the six systems to connect with the question each one raises, the architecture and data questions to settle before contract, the GCC rules that shape the design, and a pilot with written pass marks.
