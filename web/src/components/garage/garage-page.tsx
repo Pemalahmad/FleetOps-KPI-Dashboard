@@ -41,7 +41,18 @@ const EMPTY: GarageRow[] = [];
 const NO_UPLOADS: SavedDocument[] = [];
 const NO_ESCALATIONS: ComplianceEscalation[] = [];
 const NUM = new Intl.NumberFormat("en");
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 10;
+/** Select value for vehicles whose field is blank in the loaded report. */
+const NOT_RECORDED = "__not_recorded__";
+type FacetKey = "make" | "registration_class" | "gcc_country";
+/** Queue filters, each read from an existing GARAGE_SQL column. Vehicle type is the GCC registration-card class. */
+const FACETS: { key: FacetKey; label: string; all: string }[] = [
+  { key: "make", label: "Brand", all: "All brands" },
+  { key: "registration_class", label: "Vehicle type", all: "All vehicle types" },
+  { key: "gcc_country", label: "Country", all: "All countries" },
+];
+const NO_FACETS: Record<FacetKey, string> = { make: "", registration_class: "", gcc_country: "" };
+const facetValue = (v: GarageVehicle, key: FacetKey) => v.row[key]?.trim() || NOT_RECORDED;
 const PRIORITY: Record<GarageLane, number> = { incident: 0, renewal: 1, repair: 2, dispatch: 3, verify: 4, road: 5 };
 
 export function GaragePage() {
@@ -51,6 +62,7 @@ export function GaragePage() {
   const [selectedId, setSelectedId] = useState<string | null>(null), [incidentFor, setIncidentFor] = useState<string | null | undefined>(undefined);
   const [selectedCaseId, setSelectedCaseId] = useState<string | null>(null);
   const [notifications, setNotifications] = useState(false), [search, setSearch] = useState(""), [filter, setFilter] = useState<GarageLane | "all">("all"), [page, setPage] = useState(0);
+  const [facets, setFacets] = useState(NO_FACETS);
   const [alertKind, setAlertKind] = useState<GarageAlert["priority"] | "all">("all"), [alertPage, setAlertPage] = useState(0);
   const now = useGarageClock();
   const today = localDate(new Date(now));
@@ -89,12 +101,23 @@ export function GaragePage() {
   const alertPages = Math.max(1, Math.ceil(filteredAlerts.length / 50));
   const safeAlertPage = Math.min(alertPage, alertPages - 1);
   const visibleAlerts = filteredAlerts.slice(safeAlertPage * 50, (safeAlertPage + 1) * 50);
+  const facetOptions = useMemo(() => Object.fromEntries(FACETS.map(({ key }) => {
+    const values = [...new Set(vehicles.map((v) => facetValue(v, key)))];
+    return [key, values.filter((x) => x !== NOT_RECORDED).sort((a, b) => a.localeCompare(b)).concat(values.includes(NOT_RECORDED) ? [NOT_RECORDED] : [])];
+  })) as Record<FacetKey, string[]>, [vehicles]);
+  // A choice that no longer exists in this region counts as "All", so a region switch never empties the queue silently.
+  const activeFacets = useMemo(() => Object.fromEntries(FACETS.map(({ key }) =>
+    [key, facetOptions[key].includes(facets[key]) ? facets[key] : ""])) as Record<FacetKey, string>, [facetOptions, facets]);
+  const faceted = useMemo(() => vehicles.filter((v) => FACETS.every(({ key }) => !activeFacets[key] || facetValue(v, key) === activeFacets[key])),
+    [vehicles, activeFacets]);
+  const laneCounts = useMemo(() => Object.fromEntries(LANES.map((l) => [l.id, faceted.filter((v) => v.lane === l.id).length])) as Record<GarageLane, number>, [faceted]);
+  const facetsActive = FACETS.some(({ key }) => activeFacets[key]);
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return vehicles.filter((v) => (filter === "all" || v.lane === filter) &&
+    return faceted.filter((v) => (filter === "all" || v.lane === filter) &&
       (!q || [v.row.vehicle_id, v.row.plate_number, v.row.make, v.row.model, v.row.home_site_name].some((s) => s?.toLowerCase().includes(q))))
       .sort((a, b) => PRIORITY[a.lane] - PRIORITY[b.lane] || vehicleLabel(a.row).localeCompare(vehicleLabel(b.row)));
-  }, [vehicles, search, filter]);
+  }, [faceted, search, filter]);
   const safePage = Math.min(page, Math.max(0, Math.ceil(filtered.length / PAGE_SIZE) - 1));
   const visible = filtered.slice(safePage * PAGE_SIZE, (safePage + 1) * PAGE_SIZE);
   const selected = selectedId ? vehicles.find((v) => v.row.vehicle_id === selectedId) : null;
@@ -191,9 +214,17 @@ export function GaragePage() {
       <section id="garage-queue" className="garage-queue mt-7">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-xl font-semibold">Vehicle queue</h2><p className="mt-1 text-xs text-muted">Urgent holds first. Open any vehicle to work its next move.</p></div>
           <label className="garage-search"><MagnifyingGlass size={17} className="text-muted" /><input aria-label="Search garage vehicles" placeholder="Search plate, vehicle, model or site" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} /></label></div>
+        <div className="garage-queue-facets" role="group" aria-label="Vehicle queue filters">
+          {FACETS.map(({ key, label, all }) => <label key={key} className="garage-field">{label}
+            <select className="ops-input" value={activeFacets[key]} onChange={(e) => { setFacets((current) => ({ ...current, [key]: e.target.value })); setPage(0); }}>
+              <option value="">{all}</option>
+              {facetOptions[key].map((value) => <option key={value} value={value}>{value === NOT_RECORDED ? "Not recorded" : value}</option>)}
+            </select></label>)}
+          <button className="ops-button" disabled={!facetsActive} onClick={() => { setFacets(NO_FACETS); setPage(0); }}>Clear filters</button>
+        </div>
         <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Garage queue filters">
-          <button aria-pressed={filter === "all"} className={"ops-chip " + (filter === "all" ? "ops-chip-active" : "")} onClick={() => { setFilter("all"); setPage(0); }}>All vehicles <span className="ml-2">{NUM.format(vehicles.length)}</span></button>
-          {LANES.map((l) => <button key={l.id} aria-pressed={filter === l.id} className={"ops-chip " + (filter === l.id ? "ops-chip-active" : "")} onClick={() => { setFilter(l.id); setPage(0); }}>{l.label}<span className="ml-2">{NUM.format(groups[l.id].length)}</span></button>)}
+          <button aria-pressed={filter === "all"} className={"ops-chip " + (filter === "all" ? "ops-chip-active" : "")} onClick={() => { setFilter("all"); setPage(0); }}>All vehicles <span className="ml-2">{NUM.format(faceted.length)}</span></button>
+          {LANES.map((l) => <button key={l.id} aria-pressed={filter === l.id} className={"ops-chip " + (filter === l.id ? "ops-chip-active" : "")} onClick={() => { setFilter(l.id); setPage(0); }}>{l.label}<span className="ml-2">{NUM.format(laneCounts[l.id])}</span></button>)}
         </div>
         <div className="relative overflow-x-auto rounded-xl border border-border bg-panel">
           <table className="garage-table"><thead><tr><th>Vehicle</th><th>Garage stage</th><th>Source gates</th><th>Next move</th><th>Site</th><th><span className="sr-only">Action</span></th></tr></thead>
@@ -206,7 +237,7 @@ export function GaragePage() {
                 <td className="text-xs text-muted">{v.row.home_site_name ?? "Not recorded"}</td><td><button onClick={() => openVehicle(v.row.vehicle_id)} className="ops-button" aria-label={"Open vehicle " + vehicleLabel(v.row)}>Open</button></td></tr>;
             })}</tbody>
           </table>
-          {!filtered.length && <div className="py-12 text-center text-sm text-muted">No vehicles match. Clear the search or select another queue.</div>}
+          {!filtered.length && <div className="py-12 text-center text-sm text-muted">No vehicles match. Clear the search or filters, or select another queue.</div>}
         </div>
         <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted"><span>{filtered.length ? NUM.format(safePage * PAGE_SIZE + 1) + "–" + NUM.format(Math.min((safePage + 1) * PAGE_SIZE, filtered.length)) : "0"} of {NUM.format(filtered.length)} vehicles</span>
           <div className="flex gap-2"><button className="ops-button" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>Previous</button><button className="ops-button" disabled={(safePage + 1) * PAGE_SIZE >= filtered.length} onClick={() => setPage(safePage + 1)}>Next</button></div></div>

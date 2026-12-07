@@ -71,7 +71,8 @@ const extraSql = (region: string | null) => {
 };
 
 type WallItem = { node: string } | { label: string; key: keyof Extra; unit: string; decimals: number; better: "higher" | "lower"; target?: string; hint: string };
-const WALL: { title: string; sub: string; items: WallItem[] }[] = [
+/** Groups in reading order. A `wide` group spans the full row and lays its lines out in the same columns as the cards above it. */
+const WALL: { title: string; sub: string; wide?: boolean; items: WallItem[] }[] = [
   { title: "Fleet & uptime", sub: "Is the fleet on the road?", items: [
     { node: "availability" },
     { label: "Utilisation", key: "utilization", unit: "%", decimals: 1, better: "higher", target: "utilization_pct", hint: "Share of available vehicle time in use" },
@@ -98,13 +99,6 @@ const WALL: { title: string; sub: string; items: WallItem[] }[] = [
     { label: "Insurance valid", key: "ins_valid", unit: "%", decimals: 1, better: "higher", target: "insurance_valid_pct", hint: "Active vehicles with valid or expiring insurance" },
     { node: "fines" }, { node: "recalls" },
   ] },
-  { title: "Workshop", sub: "How fast and how well work gets done", items: [
-    { node: "per_visit" }, { node: "workshop" }, { node: "productivity" }, { node: "parts" },
-    { label: "First-time fix", key: "first_time_fix", unit: "%", decimals: 1, better: "higher", target: "first_time_fix_pct", hint: "Visits closed this month that did not come back" },
-    { node: "repeat_repair" }, { node: "repeat_share" },
-    { label: "Backlog", key: "backlog", unit: "days", decimals: 2, better: "lower", target: "backlog_days", hint: "Open jobs divided by average daily completions (last 28 days)" },
-    { label: "Open jobs older than 7 days", key: "aged7", unit: "", decimals: 0, better: "lower", hint: "Work orders still open after a week" },
-  ] },
   { title: "Customer clock", sub: "The driver's side of every visit", items: [
     { node: "key_to_key" }, { node: "customer_clock" }, { node: "pickup" }, { node: "back" }, { node: "open" }, { node: "csat" }, { node: "low_rating" },
   ] },
@@ -115,6 +109,13 @@ const WALL: { title: string; sub: string; items: WallItem[] }[] = [
     { label: "Fuel use", key: "fuel_l100", unit: "L/100 km", decimals: 1, better: "lower", hint: "Litres bought per 100 km driven by vehicles that refuel, last three months" },
     { label: "Electricity use", key: "kwh_100", unit: "kWh/100 km", decimals: 1, better: "lower", hint: "kWh charged per 100 km driven by vehicles that charge, last three months" },
     { label: "Unusual fuel months", key: "fuel_flags", unit: "", decimals: 0, better: "lower", hint: "Vehicle-months using over 1.5× the median litres per 100 km for their powertrain (possible leaks, theft or wrong fuel card), last three months" },
+  ] },
+  { title: "Workshop", wide: true, sub: "How fast and how well work gets done", items: [
+    { node: "per_visit" }, { node: "workshop" }, { node: "productivity" }, { node: "parts" },
+    { label: "First-time fix", key: "first_time_fix", unit: "%", decimals: 1, better: "higher", target: "first_time_fix_pct", hint: "Visits closed this month that did not come back" },
+    { node: "repeat_repair" }, { node: "repeat_share" },
+    { label: "Backlog", key: "backlog", unit: "days", decimals: 2, better: "lower", target: "backlog_days", hint: "Open jobs divided by average daily completions (last 28 days)" },
+    { label: "Open jobs older than 7 days", key: "aged7", unit: "", decimals: 0, better: "lower", hint: "Work orders still open after a week" },
   ] },
 ];
 
@@ -238,11 +239,13 @@ export default function Overview() {
       <SectionTitle sub={`${WALL.reduce((n, g) => n + g.items.length, 0)} indicators for ${region ?? "the network"}, report month. Values in amber or red are off target; the change is against last month.`}>Every KPI</SectionTitle>
       <div className="kpi-wall">
         {WALL.map((g) => (
-          <section key={g.title} className="kpi-group">
+          <section key={g.title} className="kpi-group" data-wide={g.wide || undefined}>
             <header>
               <span className="kpi-group-icon" aria-hidden="true"><GroupIcon title={g.title} /></span>
               <span className="min-w-0 flex-1"><h3 className="text-[14px] font-semibold">{g.title}</h3><span className="block text-[11.5px] text-muted">{g.sub}</span></span>
             </header>
+            {/* Scrolls inside the card when a group is longer than its row; focusable so the keyboard can scroll it too. */}
+            <div className="kpi-group-body" role="group" tabIndex={0} aria-label={`${g.title}: ${g.items.length} indicators`}>
             {g.items.map((it) => {
               if ("node" in it) {
                 const n = NODE[it.node], v = p.last?.v[it.node] ?? null, t = n.target ? p.targets[n.target] : undefined;
@@ -253,6 +256,7 @@ export default function Overview() {
               return <KpiRow key={it.label} label={it.label} value={v === null ? null : Number(v)} unit={it.unit} decimals={it.decimals} better={it.better}
                 status={rag(v === null ? null : Number(v), it.target ? p.targets[it.target] : undefined)} hint={it.hint} target={targetText(it.target)} />;
             })}
+            </div>
           </section>
         ))}
       </div>

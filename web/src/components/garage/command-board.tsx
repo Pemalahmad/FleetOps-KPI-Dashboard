@@ -240,6 +240,7 @@ export function DailyCommandBoard({
             <label className="garage-field">Find vehicle or owner<input className="ops-input" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} /></label>
           </div>
           {reminderView && <p className="command-scope-note">Reminders appear {reminderLeadDays} days ahead. Assign an owner for each task.</p>}
+          <div className="command-scroll">
           {count === 0 ? <div className="command-clear"><CheckCircle size={21} weight="fill" /><div><b>{escalationView ? "No matching escalations" : reminderView ? "No matching reminders" : "No matching actions"}</b><span>Choose another queue or clear the search.</span></div></div>
             : escalationView ? <ol aria-label="Compliance escalation results">{matchingEscalations.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map((item) =>
               <li key={item.id} aria-label={item.plate + " " + REMINDER_LABELS[item.kind]}>
@@ -267,6 +268,7 @@ export function DailyCommandBoard({
               </button>
             </li>;
           })}</ol>}
+          </div>
           <div className="command-tools command-pages">
             <span role="status">{NUM.format(count)} results · {filterLabel}</span>
             <div className="flex gap-2"><button className="ops-button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous actions</button>
@@ -276,22 +278,24 @@ export function DailyCommandBoard({
 
         <section className="command-recovery" aria-labelledby="recovery-pipeline-title">
           <header><div><Wrench size={18} weight="duotone" /><h3 id="recovery-pipeline-title">Damage recovery</h3></div><span>{NUM.format(summary.recoveryOpen)} tracked case{summary.recoveryOpen === 1 ? "" : "s"}</span></header>
-          <ol>{RECOVERY_STAGES.map((stage, index) => <li key={stage.id} className={summary.recovery[stage.id] ? "has-work" : ""}>
+          <div className="command-scroll"><ol>{RECOVERY_STAGES.map((stage, index) => <li key={stage.id} className={summary.recovery[stage.id] ? "has-work" : ""}>
             <button className="command-stage-action" aria-pressed={filter === stage.id} onClick={() => jumpToQueue(stage.id)}>
               <span className="command-stage-number" aria-hidden="true">{index + 1}</span><span><b>{stage.label}</b><small>{NUM.format(summary.recovery[stage.id])} cases</small></span>
             </button>
-          </li>)}</ol>
+          </li>)}</ol></div>
           <button className="command-section-action" onClick={() => jumpToQueue("Damage cases")}>Show all damage cases</button>
         </section>
 
         <section className="command-compliance" aria-labelledby="gcc-evidence-title">
           <header><div><ShieldCheck size={18} weight="duotone" /><h3 id="gcc-evidence-title">GCC release evidence</h3></div></header>
+          <div className="command-scroll" tabIndex={0} role="group" aria-labelledby="gcc-evidence-title">
           {regions.length ? <ul>{regions.slice(0, 7).map((item) => {
             const state = item.blocked ? "blocked" : item.unknown ? "unknown" : "ready";
             const word = item.blocked ? `${item.blocked} held` : item.unknown ? `${item.unknown} verify` : "Evidence clear";
             return <li key={item.region}><div><b>{item.region}</b><small>{NUM.format(item.ready)} of {NUM.format(item.total)} pass the applicable document checks</small></div><span className={`command-region-${state}`}>{word}{item.blocked && item.unknown ? ` / ${item.unknown} verify` : ""}</span></li>;
           })}</ul> : <div className="command-clear"><ShieldCheck size={21} /><div><b>No country evidence loaded</b><span>Import fleet regions and document dates to populate this review.</span></div></div>}
           {vehicles.some((vehicle) => !vehicle.row.gcc_country_code) && <p className="command-scope-note">Vehicles outside the GCC rule pack or with no region use the vehicle action queue.</p>}
+          </div>
           <Link className="command-section-action" href="/licence/">Review country rules and source confidence</Link>
         </section>
       </div>

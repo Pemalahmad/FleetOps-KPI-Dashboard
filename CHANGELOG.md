@@ -4,6 +4,17 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+### Layout pass: aligned widgets, filters and gates
+
+- **Daily command.** The three Vehicle release desk columns are equal width and height; each list scrolls inside its column and the paging stays in view. The Vehicle queue shows 10 vehicles a page and filters by brand, vehicle type (registration class) and country, alongside the stage chips, search and region.
+- **Analytics KPIs.** Every KPI group is a tile on one grid: equal columns, equal heights per row, values and changes on the same line in every row, and long groups scroll inside their tile. Workshop spans the full width.
+- **Service board.** Each headline number sits in the card with its chart or list (open orders by stage, what on-hold orders wait for, claim numbers due). Technician efficiency below the existing 85% target now shows in red as "Off target". Board columns are equal width and scroll inside.
+- **Replace or keep.** Filter by powertrain, make and model, region and age. The headline, fleet figures, the new chart of recommendations by powertrain and the list all follow the filters, and Download plan exports what the list shows. Each recommendation keeps one colour and shape across the page.
+- **Licence.** The page leads with what each gate holds (registration, insurance, preventive maintenance, GCC country rules) as counts, never a score. Long explanations moved into "How the gate works"; tables scroll inside their cards.
+- **Dispatch lab.** "How each rule chooses" is a one-line ticker that cycles through the four rules, with previous, next and pause, and stands still for reduced motion.
+- **Deal desk.** The steering memo is no longer shown.
+- Charts come before tables wherever a section has both.
+
 ### GCC market entry: one page for go-to-market
 
 - The Dispatch lab and the Last-mile deal desk are now one page, **GCC market entry**, led by the questions a go-to-market lead asks: where to enter, how, what has to change first, and what happens next. The business case and the dispatch lab sit underneath as drill-downs, and old links to `#deal-desk` and `#dispatch` open them.

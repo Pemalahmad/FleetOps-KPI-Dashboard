@@ -232,7 +232,7 @@ export default function MarketEntry() {
     </Card>
 
     <SectionTitle sub="The models behind the overview. Open a drill-down to change the operator's inputs or to watch a simulated day.">Drill-downs</SectionTitle>
-    <Drill id="deal-desk" title="Business case, launch and the book of accounts" sub="Fleet mix, failed deliveries, routing, seasons, rules, the steering memo, discovery, launch and account health">
+    <Drill id="deal-desk" title="Business case, launch and the book of accounts" sub="Fleet mix, failed deliveries, routing, seasons, rules, discovery, launch and account health">
       <DealDesk embedded />
     </Drill>
     <Drill id="dispatch" title="Dispatch lab" sub="Four dispatch rules raced on the same simulated jobs: on-time, empty miles and margin">

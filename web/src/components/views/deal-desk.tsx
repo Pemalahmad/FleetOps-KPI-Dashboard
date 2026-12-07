@@ -8,7 +8,7 @@ import { Card, PageHeader, SectionTitle } from "@/components/ui";
 import { fleetShift, failureCost, mixCurve, routingCase, routingCurve, seasonView, OPEN_HOURS } from "@/lib/deal-desk/lastmile";
 import { PRESETS, presetOp } from "@/lib/deal-desk/presets";
 import { CHECKED, CONSTRAINTS, FIGURES, SOURCES, STATUS_LABEL } from "@/lib/deal-desk/constraints";
-import { buildMemo, money, months, pct } from "@/lib/deal-desk/memo";
+import { money, months, pct } from "@/lib/deal-desk/memo";
 import { useOperator } from "@/lib/deal-desk/operator-store";
 import { clockAt, dealDayReplay, openWindow } from "@/lib/live-replay";
 import { LiveReplay } from "@/components/live-replay";
@@ -210,7 +210,6 @@ function ConstraintKpis({ op, m, p, isKsa }: { op: Op; m: (v: number) => string;
 export default function DealDesk({ embedded = false }: { embedded?: boolean } = {}) {
   const [state, setState] = useOperator();
   const [season, setSeason] = useState<Season>("ramadan");
-  const [copied, setCopied] = useState(false);
   const { op } = state;
   const base = useMemo(() => presetOp(state.preset), [state.preset]);
 
@@ -226,7 +225,6 @@ export default function DealDesk({ embedded = false }: { embedded?: boolean } = 
   const routes = useMemo(() => routingCase(op), [op]);
   const routeCurve = useMemo(() => routingCurve(op), [op]);
   const day = useMemo(() => seasonView(op, season), [op, season]);
-  const memo = useMemo(() => buildMemo(op), [op]);
   const at = (n: number) => routeCurve.find((r) => r.stores === n)!;
   const dayFrame = useCallback((x: number) => {
     const win = openWindow(day.rows);
@@ -241,12 +239,6 @@ export default function DealDesk({ embedded = false }: { embedded?: boolean } = 
   const slider = (path: string, label: string, min: number, max: number, step: number, show: (v: number) => string, hint?: string) =>
     <Slider key={path} op={op} base={base} path={path} label={label} min={min} max={max} step={step} show={show} hint={hint} set={set} />;
 
-  const copy = async () => { try { await navigator.clipboard.writeText(memo); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { /* clipboard blocked */ } };
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([memo], { type: "text/markdown" }));
-    Object.assign(document.createElement("a"), { href: url, download: "delivery-value-assessment.md" }).click();
-    URL.revokeObjectURL(url);
-  };
 
   return <>
     {!embedded && <>
@@ -451,11 +443,6 @@ export default function DealDesk({ embedded = false }: { embedded?: boolean } = 
       </Card>
     </details>
 
-    <SectionTitle sub="The answer first, then the numbers and what has to be true. It updates with every input above.">Steering memo</SectionTitle>
-    <Card right={<div className="flex gap-2"><button type="button" className="ops-button" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
-      <button type="button" className="ops-button" onClick={download}>Download .md</button></div>} title="Delivery operation: value assessment">
-      <pre className="max-h-[480px] overflow-auto whitespace-pre-wrap font-mono text-[12px] leading-relaxed">{memo}</pre>
-    </Card>
 
     <LaunchDesk op={op} />
   </>;

@@ -6,6 +6,7 @@ import { Card, PageHeader, SectionTitle, Skeleton } from "@/components/ui";
 import { FLEETS, RULES, compareRules, type DispatchRule, type FleetKind, type RuleResult } from "@/lib/dispatch-sim";
 import { clockAt, dispatchReplay, leader } from "@/lib/live-replay";
 import { LiveReplay } from "@/components/live-replay";
+import { RuleTicker } from "@/components/rule-ticker";
 
 const DAYS = 20;
 const KINDS: FleetKind[] = ["van", "bus", "truck"];
@@ -134,7 +135,10 @@ export default function DispatchLabPage({ embedded = false }: { embedded?: boole
 
       {results ? <ShiftReplay results={results} vehicles={vehicles} kind={kind} seed={seed} /> : <Skeleton height={230} />}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+      <RuleTicker label="How each rule chooses" items={RULES.map((r) => ({ id: r.id, title: r.label, tag: r.reference ? "reference" : undefined, text: r.detail }))}
+        footnote="Every minute, idle vehicles and waiting jobs are paired greedily by the rule. A vehicle takes a job only if it can deliver it and drive back to the depot before its shift ends; one load at a time. Model: docs/DISPATCH_LAB.md." />
+
+      <div className="mt-4 grid gap-4">
         <Card title="The trade-off" sub="On-time delivery against empty miles; bubble size is margin per vehicle-day">
           {results ? <Chart height={300} option={() => ({
             tooltip: { formatter: (p: unknown) => { const d = (p as { data: [number, number, number, string] }).data; return `${d[3]}<br/>On time ${d[1].toFixed(1)}% · empty miles ${d[0].toFixed(1)}%<br/>Margin $${d[2].toFixed(0)} per vehicle-day`; } },
@@ -149,17 +153,7 @@ export default function DispatchLabPage({ embedded = false }: { embedded?: boole
             })),
           })} /> : <Skeleton height={300} />}
         </Card>
-        <Card title="How each rule chooses" sub="Every minute, idle vehicles and waiting jobs are paired greedily by the rule">
-          <dl className="space-y-3 text-[13px]">
-            {RULES.map((r) => (
-              <div key={r.id}><dt className="font-medium">{r.label}{r.reference && <span className="text-faint"> · reference</span>}</dt><dd className="mt-0.5 text-muted">{r.detail}</dd></div>
-            ))}
-          </dl>
-          <p className="mt-4 text-[12px] leading-relaxed text-faint">
-            A vehicle takes a job only if it can deliver it and drive back to the depot before its shift ends. One load at a time and no booked
-            return loads, so long-haul trucks run about half their kilometres empty. Model and assumptions: docs/DISPATCH_LAB.md.
-          </p>
-        </Card>
+
       </div>
 
       <SectionTitle sub="Mean of 20 simulated days with its 95% confidence interval. Where intervals overlap, the difference may be noise.">Rule comparison</SectionTitle>
