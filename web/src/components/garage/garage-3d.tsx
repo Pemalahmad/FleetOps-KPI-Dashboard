@@ -65,7 +65,7 @@ export function Garage3D({ groups, onOpen, styleFor }: { groups: Record<GarageLa
 
       const c = {
         text: cssColor("--text", "#0f1222"), muted: cssColor("--muted", "#5b6178"), panel: cssColor("--panel", "#fff"),
-        lane: Object.fromEntries(LANES.map((l) => [l.id, cssColor(l.color.slice(4, -1), "#6366f1")])) as Record<GarageLane, string>,
+        lane: Object.fromEntries(LANES.map((l) => [l.id, cssColor(l.color.slice(4, -1), "#105bff")])) as Record<GarageLane, string>,
       };
       const floorTone = dark ? "#252a3b" : "#e7e9f0", slabTone = dark ? "#181c2a" : "#f4f5f9", lineTone = dark ? "#3a4159" : "#c3c8d6";
 
@@ -108,7 +108,7 @@ export function Garage3D({ groups, onOpen, styleFor }: { groups: Record<GarageLa
       scene.add(mesh(box(totalW + 3, 0.5, totalD + 7), mat(slabTone, { rough: 0.95 }), 0, -0.25, 1.8, false));
       const laneZ = totalD / 2 + 2.2;
       scene.add(mesh(box(totalW + 3, 0.02, 3.2), mat(dark ? "#10131d" : "#d9dce6", { rough: 1 }), 0, 0.01, laneZ, false));
-      const dash = box(1.4, 0.03, 0.14), dashM = mat(dark ? "#5d6480" : "#ffffff");
+      const dash = box(1.4, 0.03, 0.14), dashM = mat(dark ? "#9292a0" : "#ffffff");
       for (let x = -totalW / 2; x < totalW / 2; x += 2.6) scene.add(mesh(dash, dashM, x + 0.7, 0.03, laneZ, false));
 
       // car parts: one lofted body per style (curved sides, tapered nose and tail, glass house, wheel arches)
@@ -235,7 +235,7 @@ export function Garage3D({ groups, onOpen, styleFor }: { groups: Record<GarageLa
 
         // zone props that say what happens there
         if (lane === "repair") {
-          const postM = mat(dark ? "#3a4057" : "#9aa0b4", { metal: 0.5, rough: 0.4 });
+          const postM = mat(dark ? "#3a4057" : "#6c6c77", { metal: 0.5, rough: 0.4 });
           for (const b of [0, 1]) {
             const bx = -ZONE_W / 2 + 0.6 + 1.15 + b * 2.3;
             zone.add(mesh(box(0.18, 2.2, 0.18), postM, bx - 1.05, 1.1, -1.7 + 0.1), mesh(box(0.18, 2.2, 0.18), postM, bx + 1.05, 1.1, -1.7 + 0.1));

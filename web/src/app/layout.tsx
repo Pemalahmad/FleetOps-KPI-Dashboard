@@ -5,8 +5,9 @@ import "./globals.css";
 import { EngineProvider } from "@/components/engine-provider";
 import { TeamProvider } from "@/components/team-provider";
 import { Shell } from "@/components/shell";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource/ibm-plex-mono/latin-500.css";
+import "@fontsource/ibm-plex-mono/latin-600.css";
 
 
 export const metadata: Metadata = {
@@ -30,10 +31,10 @@ const frameGuard = `(function(){if(window.top===window.self)return;var ok=false;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`antialiased ${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className="antialiased" suppressHydrationWarning>
       <head>
         <meta name="referrer" content="no-referrer" />
-        <meta name="theme-color" content="#6366f1" />
+        <meta name="theme-color" content="#105bff" />
         <link rel="manifest" href={`${BASE}/manifest.webmanifest`} />
         <link rel="icon" href={`${BASE}/icons/icon-192.png`} />
         <link rel="apple-touch-icon" href={`${BASE}/icons/icon-192.png`} />

@@ -242,8 +242,8 @@ export default function IsoPage() {
   const owner = (id: string) => team.members.find((member) => member.user_id===id)?.email ?? "Former team member";
   const eligibleToCreate = active === "certificate" || records.some((row) => row.kind === (active === "audit" ? "certificate" : "audit"));
   return <div className="space-y-5">
-    <header className="flex flex-wrap items-start justify-between gap-3"><div>
-      <h1 className="text-[30px] font-semibold leading-tight tracking-tight md:text-[38px]">ISO certification</h1>
+    <header className="page-head flex flex-wrap items-start justify-between gap-3"><div>
+      <h1 className="page-title">ISO certification</h1>
       <p className="mt-2 text-sm text-muted">Track your team’s certificates, issuer audit dates and corrective actions.</p>
     </div><Link href="/system/#SOP-10" className="ops-button">Full fleet SOP</Link></header>
     {!teamClient ? <Card><p className="text-sm">The team tracker is unavailable in this build.</p></Card>

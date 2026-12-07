@@ -51,6 +51,7 @@ next-env.d.ts
 AGENTS.md
 /public/tesseract/
 /public/pdf/
+/public/font-licenses/
 /dist/
 
 /test-results/

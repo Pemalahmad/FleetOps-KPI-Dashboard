@@ -20,7 +20,7 @@ export default function CustomerPage() {
 
   return (
     <>
-      <PageHeader asOf art="customer" eyebrow="Customer clock" title="The hours the customer counts">
+      <PageHeader asOf eyebrow="Customer clock" title="The hours the customer counts">
         Law 1: the job card is the workshop&apos;s story; key-to-key is the customer&apos;s. Law 2: a vehicle is not fixed until it is earning,
         so the fleet clock adds the time from key back to earning again.
       </PageHeader>
@@ -83,7 +83,7 @@ export default function CustomerPage() {
               { name: "p90", type: "line", smooth: true, symbol: "none", data: k2k.data!.map((r) => r.p90),
                 lineStyle: { color: "#94A3B8", width: 1.5, type: "dashed" } },
               { name: "p50", type: "line", smooth: true, symbol: "none", data: k2k.data!.map((r) => r.p50),
-                lineStyle: { color: "#6366F1", width: 2 } }],
+                lineStyle: { color: "#105BFF", width: 2 } }],
           })} /> : <Skeleton />}
         </Card>
         <Card title="Key-to-key by job type" sub="Jobs per duration bucket">

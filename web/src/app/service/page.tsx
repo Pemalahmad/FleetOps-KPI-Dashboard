@@ -79,7 +79,7 @@ export default function ServicePage() {
 
   return (
     <>
-      <PageHeader eyebrow="Service board" title="Every vehicle in the workshop, stage by stage" art="workshop">
+      <PageHeader eyebrow="Service board" title="Every vehicle in the workshop, stage by stage">
         From booking to delivery: who has each car, what was found, which hours and parts went in, how it is paid (customer, warranty, recall or
         retrofit), and the condition, tyres and odometer when it came in and went out.
       </PageHeader>

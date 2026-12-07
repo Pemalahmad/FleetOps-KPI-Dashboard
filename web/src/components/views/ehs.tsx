@@ -137,8 +137,8 @@ export default function EhsPage() {
     [item.summary, item.vehicle, item.owner, item.manager, item.country, item.site].some((value) => value.toLowerCase().includes(query.trim().toLowerCase())))
     .sort((a, b) => priorityOrder.indexOf(a.priority) - priorityOrder.indexOf(b.priority) || a.due.localeCompare(b.due));
   return <div className="space-y-5">
-    <header className="flex flex-wrap items-start justify-between gap-4">
-      <div><h1 className="text-[30px] font-semibold leading-tight tracking-tight md:text-[38px]">Environment, health &amp; safety</h1>
+    <header className="page-head flex flex-wrap items-start justify-between gap-4">
+      <div><h1 className="page-title">Environment, health &amp; safety</h1>
         <p className="mt-2 text-sm text-muted">Fleet, workshop and site incidents across the GCC.</p>
       </div>
       <div className="flex flex-wrap gap-2"><Link href="/ehs/#team-cases" className="ops-button">Shared EHS cases</Link><a className="ops-button" href="#ehs-procedure">Incident SOP</a></div>

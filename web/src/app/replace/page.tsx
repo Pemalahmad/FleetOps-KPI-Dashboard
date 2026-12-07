@@ -155,8 +155,8 @@ export default function ReplacePage() {
   };
 
   return <div className="sop-page rp-page">
-    <header className="sop-head">
-      <h1>Replace or keep</h1>
+    <header className="page-head sop-head">
+      <h1 className="page-title">Replace or keep</h1>
       <p>{summary ? <><strong>{count.format(replaced)} of {count.format(summary.vehicles)} vehicles cost less to replace over {N} years.</strong> </> : "Working out each vehicle’s cost. "}
         {who}, {(region ?? "all regions").toLowerCase() === "all regions" ? "all regions" : region}{snapshot ? <>, data to <time dateTime={snapshot}>{snapshot}</time></> : null}.
         {" "}A planning estimate from your records and the assumptions on this page; confirm prices with a dealer before you buy. <a href="#rp-method">How this is calculated</a></p>

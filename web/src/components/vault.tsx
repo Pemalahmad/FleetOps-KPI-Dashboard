@@ -9,7 +9,7 @@ import { lockVault, protectWorkspace, unprotectWorkspace } from "@/lib/workspace
 import { passphraseProblem } from "@/lib/vault";
 
 const field = "w-full rounded-lg border border-border bg-transparent px-2.5 py-2 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-accent/50";
-const primary = "inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-[13px] font-medium text-white transition active:scale-95 disabled:opacity-40";
+const primary = "inline-flex items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-[13px] font-medium text-on-accent transition active:scale-95 disabled:opacity-40";
 const quiet = "rounded-lg border border-border px-3 py-2 text-[13px] text-muted transition hover:text-text active:scale-95 disabled:opacity-40";
 
 /** Shown on every page while a protected fleet is locked. */

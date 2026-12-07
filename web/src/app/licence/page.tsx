@@ -27,7 +27,7 @@ export default function LicencePage() {
 
   return (
     <>
-      <PageHeader asOf art="licence" eyebrow="The licence" title="A gate, not a score">
+      <PageHeader asOf eyebrow="The licence" title="A gate, not a score">
         Law 6: registration, insurance, preventive maintenance and recalls are not traded against speed or cost. An expired vehicle is
         grounded until it is renewed (SOP-07).
       </PageHeader>
@@ -135,8 +135,8 @@ export default function LicencePage() {
             series: [...keys.map((k) => ({ name: k, type: "line" as const, symbol: "none", z: 1, lineStyle: { width: 1, color: dark ? "#3a4159" : "#d3d7e2" },
               emphasis: { focus: "series" as const, lineStyle: { width: 2, color: dark ? "#c9cde0" : "#2b3150" } },
               data: recall.data!.filter((r) => `${r.campaign_id} · ${r.region}` === k).map((r) => [r.week_no, r.cumulative_completion_pct]) })),
-              { name: "Median campaign", type: "line" as const, symbol: "none", z: 3, lineStyle: { width: 2.25, color: dark ? "#818cf8" : "#6366f1" },
-                itemStyle: { color: dark ? "#818cf8" : "#6366f1" }, data: med }],
+              { name: "Median campaign", type: "line" as const, symbol: "none", z: 3, lineStyle: { width: 2.25, color: dark ? "#4c82ff" : "#105bff" },
+                itemStyle: { color: dark ? "#4c82ff" : "#105bff" }, data: med }],
           };
         }} /> : <Skeleton />}
       </Card>

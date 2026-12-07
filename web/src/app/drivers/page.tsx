@@ -6,7 +6,6 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { MagnifyingGlass, Warning, WarningCircle, Info, X } from "@phosphor-icons/react";
 import { Chart, PALETTE, STATUS } from "@/components/chart";
 import { DriverStatusBoard, LivePanel } from "@/components/live";
-import { Emoji, emojiFor } from "@/components/art";
 import { GaugeRow } from "@/components/gauges";
 import { regionWhere, useEngine, useSql } from "@/components/engine-provider";
 import { attention, Card, KpiRow, PageHeader, SectionTitle, Skeleton, StatStrip, type Rag, EmptyRow } from "@/components/ui";
@@ -133,7 +132,7 @@ export default function DriversPage() {
 
   return (
     <>
-      <PageHeader asOf art="drivers" backdrop eyebrow="Drivers & trips" title="Every driver, scored on the road">
+      <PageHeader asOf eyebrow="Drivers & trips" title="Every driver, scored on the road">
         Drivers and their licences, and how each one drives: speeding, harsh driving, idling and leaving the permitted zone, read
         from your telematics exports (Geotab, Webfleet, Samsara, Motive…) and checked against the limits in your settings.
       </PageHeader>
@@ -169,7 +168,7 @@ export default function DriversPage() {
       <SectionTitle sub="Compliance, safety, fines and tickets, and activity for every active driver. Trends are weekly; the change is against the week before.">Driver KPIs</SectionTitle>
       <div className="kpi-wall">
         <section className="kpi-group">
-          <header><h3 className="flex items-center gap-2 text-[14px] font-semibold"><Emoji e={emojiFor("Compliance")} />Compliance</h3><span className="text-[11.5px] text-muted">May they drive?</span></header>
+          <header><h3 className="text-[14px] font-semibold">Compliance</h3><span className="text-[11.5px] text-muted">May they drive?</span></header>
           <KpiRow label="Compliant" value={k.compliant} unit="%" decimals={1} better="higher" status={k.compliant === null ? null : k.compliant >= 98 ? null : k.compliant >= 90 ? "amber" : "red"} target="Target ≥ 98" />
           <KpiRow label="Not compliant" value={k.notCompliant} decimals={0} better="lower" status={k.notCompliant ? "red" : null} hint="Expired licence or a class that does not cover the vehicle" />
           <KpiRow label="Action needed" value={k.actionNeeded} decimals={0} better="lower" status={k.actionNeeded ? "amber" : null} hint="Licence expiring or not recorded, or unpaid fines over the limit" />
@@ -180,7 +179,7 @@ export default function DriversPage() {
           <KpiRow label="Licence class not recorded" value={k.noClass} decimals={0} better="lower" status={k.noClass ? "amber" : null} />
         </section>
         <section className="kpi-group">
-          <header><h3 className="flex items-center gap-2 text-[14px] font-semibold"><Emoji e={emojiFor("Safety")} />Safety</h3><span className="text-[11.5px] text-muted">How they drive</span></header>
+          <header><h3 className="text-[14px] font-semibold">Safety</h3><span className="text-[11.5px] text-muted">How they drive</span></header>
           <KpiRow label="Average safety score" value={k.score} decimals={0} better="higher" target="0-100" />
           <KpiRow label="Drivers in band D" value={k.bandD} decimals={0} better="lower" status={k.bandD ? "amber" : null} hint="Safety score below 55" />
           <KpiRow label="Speeding" value={lastW?.sp ?? null} prev={prevW?.sp ?? null} unit="/100 km" decimals={2} better="lower" spark={series((w) => w.sp)}
@@ -191,7 +190,7 @@ export default function DriversPage() {
           <KpiRow label="Highest top speed" value={k.topSpeed} unit="km/h" decimals={0} better="lower" />
         </section>
         <section className="kpi-group">
-          <header><h3 className="flex items-center gap-2 text-[14px] font-semibold"><Emoji e={emojiFor("Fines & tickets")} />Fines & tickets</h3><span className="text-[11.5px] text-muted">Last 12 months</span></header>
+          <header><h3 className="text-[14px] font-semibold">Fines & tickets</h3><span className="text-[11.5px] text-muted">Last 12 months</span></header>
           <KpiRow label="Fines per driver" value={k.fines12} decimals={2} better="lower" />
           <KpiRow label="Unpaid fines" value={k.unpaid} decimals={0} better="lower" status={k.unpaid ? "amber" : null} />
           <KpiRow label="Drivers with unpaid fines" value={k.withUnpaid} decimals={0} better="lower" />
@@ -202,7 +201,7 @@ export default function DriversPage() {
           <KpiRow label="Open tickets on drivers" value={k.openOn} decimals={0} better="lower" />
         </section>
         <section className="kpi-group">
-          <header><h3 className="flex items-center gap-2 text-[14px] font-semibold"><Emoji e={emojiFor("Activity")} />Activity</h3><span className="text-[11.5px] text-muted">From telematics</span></header>
+          <header><h3 className="text-[14px] font-semibold">Activity</h3><span className="text-[11.5px] text-muted">From telematics</span></header>
           <KpiRow label="Drivers with trips" value={k.withTrips} unit="%" decimals={1} better="higher" />
           <KpiRow label="Distance per driver per week" value={k.kmPerWeek} unit="km" decimals={0} better="higher" />
           <KpiRow label="Distance this week" value={lastW?.km ?? null} prev={prevW?.km ?? null} unit="km" decimals={0} better="higher" spark={series((w) => w.km)} />
@@ -220,7 +219,7 @@ export default function DriversPage() {
                 xAxis: { type: "category", data: wk.map((w) => w.wk.slice(5)) },
                 yAxis: [{ type: "value", name: "per 100 km" }, { type: "value", name: "idle %", splitLine: { show: false } }],
                 series: [
-                  { name: "Speeding", type: "line", symbol: "none", lineStyle: { width: 2, color: dark ? "#818cf8" : "#6366f1" }, itemStyle: { color: dark ? "#818cf8" : "#6366f1" }, data: series((w) => w.sp) },
+                  { name: "Speeding", type: "line", symbol: "none", lineStyle: { width: 2, color: dark ? "#4c82ff" : "#105bff" }, itemStyle: { color: dark ? "#4c82ff" : "#105bff" }, data: series((w) => w.sp) },
                   { name: "Harsh", type: "line", symbol: "none", lineStyle: { width: 2, color: PALETTE[1] }, itemStyle: { color: PALETTE[1] }, data: series((w) => w.ha) },
                   { name: "Idle %", type: "line", symbol: "none", yAxisIndex: 1, lineStyle: { width: 1.5, type: "dashed", color: STATUS.warn }, itemStyle: { color: STATUS.warn }, data: series((w) => w.idle) },
                 ],
@@ -314,7 +313,7 @@ export default function DriversPage() {
             grid: { left: 4, right: 40, top: 4, bottom: 4, containLabel: true },
             xAxis: { type: "value", min: 60, max: 100 }, yAxis: { type: "category", data: sites.data!.map((r) => r.site_name).reverse() },
             series: [{ type: "bar", barWidth: 10, label: { show: true, position: "right", fontSize: 10.5, color: dark ? "#9097b0" : "#5b6178", formatter: (x: unknown) => Number((x as { value: number }).value).toFixed(1) },
-              data: [...sites.data!].reverse().map((r) => ({ value: r.score, itemStyle: { borderRadius: [0, 3, 3, 0], color: r.score < 85 ? STATUS.bad : dark ? "#818cf8" : "#6366f1" } })) }],
+              data: [...sites.data!].reverse().map((r) => ({ value: r.score, itemStyle: { borderRadius: [0, 3, 3, 0], color: r.score < 85 ? STATUS.bad : dark ? "#4c82ff" : "#105bff" } })) }],
           })} /> : <Skeleton height={260} />}
         </Card>
       </div>
@@ -342,7 +341,7 @@ export default function DriversPage() {
                 xAxis: { type: "value", name: "speeding /100 km", nameLocation: "middle", nameGap: 22 }, yAxis: { type: "value", name: "harsh /100 km" },
                 series: [{ type: "scatter", symbolSize: 4, data: driven.map((r) => [r.speeding_per_100km ?? 0, r.harsh_per_100km ?? 0]),
                   itemStyle: { color: dark ? "rgba(129,140,248,.45)" : "rgba(99,102,241,.4)" },
-                  markLine: { silent: true, symbol: "none", lineStyle: { type: "dashed", color: dark ? "#5d6480" : "#9aa0b4", width: 1 }, label: { show: false },
+                  markLine: { silent: true, symbol: "none", lineStyle: { type: "dashed", color: dark ? "#9292a0" : "#6c6c77", width: 1 }, label: { show: false },
                     data: [{ xAxis: lim.alert_speeding_per_100km ?? 2 }, { yAxis: lim.alert_harsh_per_100km ?? 3 }] } }],
               })} />
             </Card>

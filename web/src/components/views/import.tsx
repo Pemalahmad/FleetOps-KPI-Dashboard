@@ -106,7 +106,7 @@ export default function ImportPage() {
 
   return (
     <>
-      <PageHeader art="import" eyebrow="Your fleet" title="Bring your fleet in">
+      <PageHeader eyebrow="Your fleet" title="Bring your fleet in">
         Drop the spreadsheets you already have: a vehicle list with VINs, plates, trims and configurations; a list of registration and
         insurance documents; service history if you have it. Every sheet is read, recognised and mapped for you to check. Your files
         stay in this browser.
@@ -161,7 +161,7 @@ export default function ImportPage() {
               {!willHaveWorkOrders && "Without work orders the fleet runs in registry mode: the register, documents and compliance."}
             </p>
             <button onClick={addToFleet} disabled={!ready.length || busy || !ready.some((r) => r.table === "vehicles") && !workspace?.inputs.some((i) => i.table === "vehicles")}
-              className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-[14px] font-medium text-white transition hover:opacity-90 active:scale-[0.98] disabled:opacity-40">
+              className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-[14px] font-medium text-on-accent transition hover:opacity-90 active:scale-[0.98] disabled:opacity-40">
               <UploadSimple size={17} /> Add to my fleet and build
             </button>
           </div>

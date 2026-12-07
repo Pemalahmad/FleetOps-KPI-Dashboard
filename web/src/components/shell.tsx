@@ -49,11 +49,11 @@ function MobileNav({ path }: { path: string }) {
     active?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest", inline: "center" });
   }, [path]);
   return (
-    <nav ref={nav} aria-label="Mobile navigation" className="mt-2 flex gap-1 overflow-x-auto lg:hidden">
+    <nav ref={nav} aria-label="Mobile navigation" className="workspace-tabs mobile-workspace-tabs mt-2">
       {NAV.flatMap((group) => group.items).map(({ href, label }) => {
         const active = isActive(href, path);
         return <Link key={href} href={href} aria-current={active ? "page" : undefined}
-          className={`shrink-0 rounded-full px-3 py-1 text-[12.5px] ${active ? "bg-accent-soft font-medium text-accent-ink" : "text-muted"}`}>
+          className="workspace-tab">
           {label}
         </Link>;
       })}
@@ -87,7 +87,7 @@ function Status() {
       ) : (
         <CircleNotch size={14} className="shrink-0 animate-spin" style={{ color }} />
       )}
-      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${dataset === "mine" ? "bg-accent text-white" : "bg-panel-2 text-muted"}`}>
+      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${dataset === "mine" ? "bg-accent text-on-accent" : "bg-panel-2 text-muted"}`}>
         {dataset === "mine" ? "My fleet" : "Demo"}
       </span>
       <span className="truncate" title={message}>{message}</span>
@@ -131,7 +131,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <OfflineRegistration />
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-panel px-3 py-5 lg:flex">
         <Link href="/" className="mb-6 flex items-center gap-2.5 px-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-[13px] font-bold text-white">F</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-[13px] font-bold text-on-accent">F</span>
           <span className="leading-tight">
             <span className="block text-[14px] font-semibold">FleetOps KPI</span>
             <span className="block text-[11px] text-muted">Three Clocks Doctrine</span>
@@ -161,7 +161,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
       <div className="min-w-0 flex-1">
         <div className="sticky top-0 z-10 border-b border-border bg-bg/85 px-4 py-3 backdrop-blur md:px-8">
-          <div className="flex items-center justify-between gap-4">
+          <div className="mx-auto flex max-w-[1416px] items-center justify-between gap-4">
             <Status />
             <div className="flex items-center gap-2">
               {team.session && <Link href="/ehs/#inbox" className="ops-button text-xs" aria-label={`Team notifications, ${unread} unread`}>Team alerts {unread || ""}</Link>}
@@ -169,7 +169,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </div>
           </div>
           <MobileNav path={path} />
-          <div className="mt-2.5"><Regions /></div>
+          <div className="mx-auto mt-2.5 max-w-[1416px]"><Regions /></div>
         </div>
         <main id="main-content" tabIndex={-1} className="app-frame w-full px-4 py-8 md:px-8"><UnlockBanner /><TeamCaseSync /><LiveDriver /><div key={path} className="route-in">{children}</div></main>
         <footer className="w-full px-4 pb-8 md:px-8 lg:hidden"><LegalLinks /></footer>

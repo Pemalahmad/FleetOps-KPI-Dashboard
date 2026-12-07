@@ -23,7 +23,7 @@ export default function PlanPage() {
 
   return (
     <>
-      <PageHeader art="plan" eyebrow="Your plan" title="Plan, licence and offline use">
+      <PageHeader eyebrow="Your plan" title="Plan, licence and offline use">
         Fleet analysis and document reading run on your device. Use FleetOps in the browser, install it as an app, or download the local edition.
       </PageHeader>
 
@@ -62,7 +62,7 @@ export default function PlanPage() {
               const r = await saveKey(key);
               setKeyMsg({ ok: r.ok, text: r.ok ? "Key verified and saved on this device." : r.reason ?? "Invalid key." });
               setEnt(await currentEntitlement());
-            }} className="rounded-lg bg-accent px-3 py-2 text-[13px] font-medium text-white transition active:scale-95 disabled:opacity-40">Check</button>
+            }} className="rounded-lg bg-accent px-3 py-2 text-[13px] font-medium text-on-accent transition active:scale-95 disabled:opacity-40">Check</button>
           </div>
           {keyMsg && <p className="mt-2 text-[12.5px]" style={{ color: keyMsg.ok ? "var(--good)" : "var(--bad)" }}>{keyMsg.text}</p>}
         </Card>
@@ -90,7 +90,7 @@ export default function PlanPage() {
         </Card>
         <Card title="Download the package" sub="A zip with Mac, Windows and Linux launchers. Runs on your computer at http://127.0.0.1:8765, reachable only from that computer.">
           <a href={RELEASES} target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-[13px] font-medium text-white transition hover:opacity-90 active:scale-95">
+            className="inline-flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-[13px] font-medium text-on-accent transition hover:opacity-90 active:scale-95">
             <DownloadSimple size={15} /> Latest release
           </a>
         </Card>

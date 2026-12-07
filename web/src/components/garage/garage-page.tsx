@@ -123,7 +123,7 @@ export function GaragePage() {
   };
   return <>
     <header className="garage-header">
-      <div><h1 className="text-[30px] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[38px]">Daily command</h1><AsOf /></div>
+      <div><h1 className="page-title">Daily command</h1><AsOf /></div>
       <div className="flex flex-wrap gap-2">
         <button className="ops-button" disabled={!ready} onClick={() => setNotifications(true)}><Bell size={17} /> Alerts <span className="garage-count">{unread > 99 ? "99+" : unread}</span></button>
         <Button className="arc-accent" size="lg" disabled={!ready || !vehicles.length} onClick={() => setIncidentFor(null)}><Warning size={17} /> Report accident</Button>

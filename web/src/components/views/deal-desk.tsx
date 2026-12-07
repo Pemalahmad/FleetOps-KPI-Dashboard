@@ -236,7 +236,7 @@ export default function DealDesk() {
   };
 
   return <>
-    <PageHeader eyebrow="Last-mile deal desk" title="What is a delivery operation worth fixing?" art="fleet">
+    <PageHeader eyebrow="Last-mile deal desk" title="What is a delivery operation worth fixing?">
       A discovery-workshop model for retailers, grocers and quick-commerce operators in Saudi Arabia and the GCC: fleet mix, the real cost of a failed delivery,
       route optimisation by network size, and Ramadan and summer capacity. The operators are illustrative; replace every input with the customer&apos;s numbers. Amounts are before VAT.
     </PageHeader>

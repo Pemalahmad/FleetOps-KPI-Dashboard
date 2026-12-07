@@ -7,44 +7,49 @@ import type { EChartsOption } from "echarts";
 export { useTheme } from "./use-theme";
 import { useTheme } from "./use-theme";
 
-export const PALETTE = ["#6366F1", "#94A3B8", "#A5B4FC", "#475569", "#C7D2FE", "#64748B", "#4338CA", "#CBD5E1"];
+export const PALETTE = ["#105BFF", "#8393AC", "#6089C3", "#42536D", "#7C73B2", "#657080", "#0A47D6", "#A9A9B3"];
 /** Status colours, used only where a mark means good, watch or bad. */
-export const STATUS = { good: "#34A37E", warn: "#E0A63A", bad: "#E05A6B", neutral: "#A3AAC0", goodSoft: "#9ED3BE", badSoft: "#F0A9B2" };
+export const STATUS = { good: "#16915A", warn: "#A66A12", bad: "#D93F44", neutral: "#A9A9B3", goodSoft: "#9FD1B7", badSoft: "#F1ABAD" };
 /** Ordered steps from fine to urgent (age buckets, ratings, heat). */
-export const RISK_SCALE = ["#CBD5E1", "#94A3B8", "#E0A63A", "#E05A6B"];
+export const RISK_SCALE = [PALETTE[7], PALETTE[1], STATUS.warn, STATUS.bad];
 
+// Quant Lab plot surfaces and marks, with a brighter blue on the dark chart.
 export function tokens(dark: boolean) {
   return dark
-    ? { text: "#e8eaf3", muted: "#9097b0", faint: "#5d6480", grid: "#232839", panel: "#11141f", good: "#34d399", warn: "#fbbf24", bad: "#fb7185", accent: "#818cf8" }
-    : { text: "#0f1222", muted: "#5b6178", faint: "#9aa0b4", grid: "#e9ecf3", panel: "#ffffff", good: "#059669", warn: "#d97706", bad: "#e11d48", accent: "#6366f1" };
+    ? { text: "#e8eaee", muted: "#939ba7", faint: "#657384", grid: "#1d232b", panel: "#0f1318", good: "#26a17b", warn: "#f0b43c", bad: "#e0525a", accent: "#4c82ff", highlight: "#ff9a2e" }
+    : { text: "#111114", muted: "#6c6c77", faint: "#858591", grid: "#ececf0", panel: "#ffffff", good: STATUS.good, warn: STATUS.warn, bad: STATUS.bad, accent: PALETTE[0], highlight: "#fe8500" };
 }
 
-/** House style applied under every option: transparent background, quiet axes, readable tooltips. */
+/** Quant Lab styling for every plot while letting each view describe its own data. */
 function base(dark: boolean): EChartsOption {
   const t = tokens(dark);
   const axis = {
     axisLine: { lineStyle: { color: t.grid } },
     axisTick: { show: false },
     axisLabel: { color: t.muted, fontSize: 11 },
-    splitLine: { lineStyle: { color: t.grid, type: "dashed" as const } },
+    splitLine: { lineStyle: { color: t.grid, type: "solid" as const } },
     nameTextStyle: { color: t.muted, fontSize: 11 },
   };
+  const fontFamily = getComputedStyle(document.body).fontFamily;
   return {
     backgroundColor: "transparent",
     // entrance: bars and points grow in with a short stagger, lines draw left to right
-    animationDuration: 850,
+    animation: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+    animationDuration: 250,
     animationEasing: "cubicOut",
-    animationDelay: (i: number) => Math.min(i * 16, 480),
-    animationDurationUpdate: 450,
-    color: PALETTE,
-    textStyle: { fontFamily: "var(--font-geist-sans), system-ui, sans-serif", color: t.text },
+    animationDelay: (i: number) => Math.min(i * 8, 120),
+    animationDurationUpdate: 180,
+    color: [t.accent, ...PALETTE.slice(1)],
+    textStyle: { fontFamily, color: t.text },
     grid: { left: 8, right: 16, top: 28, bottom: 8, containLabel: true },
-    legend: { textStyle: { color: t.muted, fontSize: 11 }, icon: "circle", itemWidth: 7, itemHeight: 7, itemGap: 14, top: 0, right: 0 },
+    legend: { textStyle: { color: t.muted, fontSize: 11 }, icon: "roundRect", itemWidth: 14, itemHeight: 4, itemGap: 14, top: 0, right: 0 },
     tooltip: {
       renderMode: "richText", // Draw imported labels on canvas; never interpret them as HTML.
-      backgroundColor: t.panel, borderColor: t.grid, textStyle: { color: t.text, fontSize: 12 },
+      backgroundColor: t.panel, borderColor: t.faint, textStyle: { fontFamily, color: t.text, fontSize: 12 },
+      axisPointer: { crossStyle: { type: "dashed", color: t.faint } },
       extraCssText: "border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);",
     },
+    axisPointer: { lineStyle: { type: "dashed", color: t.faint } },
     xAxis: axis as never,
     yAxis: axis as never,
   };
@@ -105,6 +110,6 @@ export function Chart({
     inst.current?.setOption(merge(b, opt) as EChartsOption, true);
   }, [option, dark]);
 
-  return <div ref={ref} style={{ height }} className={`w-full ${className}`} />;
+  return <div ref={ref} style={{ height, backgroundColor: tokens(dark).panel }} className={`fleet-plot w-full rounded-xl ${className}`} />;
 }
 

@@ -5,6 +5,7 @@
  *   public/duckdb/     DuckDB-WASM (exception-handling build, supported by every current browser)
  *   public/tesseract/  Tesseract.js worker, LSTM cores, English + Arabic models (registration cards)
  *   public/pdf/        pdf.js worker (PDF policies and cards)
+ *   public/font-licenses/  OFL notices for the fonts bundled by the CSS build
  *   public/duckdb/extensions/  DuckDB's parquet and json extensions, which DuckDB-WASM would otherwise download from
  *                      extensions.duckdb.org at runtime. Fetched once at build time and checked against pinned SHA-256
  *                      hashes; the engine is pointed at this copy (engine.ts) so the app never contacts DuckDB's servers.
@@ -30,6 +31,8 @@ const copies = [
   ["@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz", "tesseract/lang/eng.traineddata.gz"],
   ["@tesseract.js-data/ara/4.0.0_best_int/ara.traineddata.gz", "tesseract/lang/ara.traineddata.gz"],
   ["pdfjs-dist/build/pdf.worker.min.mjs", "pdf/pdf.worker.min.mjs"],
+  ["@fontsource-variable/plus-jakarta-sans/LICENSE", "font-licenses/plus-jakarta-sans.txt"],
+  ["@fontsource/ibm-plex-mono/LICENSE", "font-licenses/ibm-plex-mono.txt"],
 ];
 
 for (const [from, to] of copies) {
@@ -41,7 +44,7 @@ for (const [from, to] of copies) {
   mkdirSync(dirname(join(pub, to)), { recursive: true });
   copyFileSync(src, join(pub, to));
 }
-console.log(`Copied ${copies.length} self-hosted assets into public/ (DuckDB, Tesseract, pdf.js)`);
+console.log(`Copied ${copies.length} self-hosted assets into public/ (DuckDB, Tesseract, pdf.js, font notices)`);
 
 const DUCKDB_VERSION = "v1.5.4";
 const EXTENSIONS = {

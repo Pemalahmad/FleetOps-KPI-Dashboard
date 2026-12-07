@@ -4,6 +4,11 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+### Shared dashboard design
+
+- FleetOps uses the EBITDA Simulator’s blue and orange accents, locally bundled Plus Jakarta Sans and IBM Plex Mono, segmented tabs, and matching light and dark chart surfaces.
+- Page headers use a title, supporting text and a divider. The illustrated scenes, headline animation and decorative section badges are removed.
+
 ### Design constraints as KPIs
 
 - The deal desk's Design constraints section now leads with figures: six KPI tiles (midday-ban hours per rider, the Nitaqat pay floor to 2028, employer on-costs, e-payment share, the Ramadan first-day lift, how many rules are official) and six charts.

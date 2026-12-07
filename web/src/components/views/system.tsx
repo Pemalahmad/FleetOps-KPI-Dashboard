@@ -207,7 +207,7 @@ function QueueDemo() {
 export default function SystemPage() {
   return (
     <>
-      <PageHeader art="system" eyebrow="Architecture" title="System design, for a fleet that never stops">
+      <PageHeader eyebrow="Architecture" title="System design, for a fleet that never stops">
         How a fleet platform stays fast and up when thousands of vehicles report at once: DNS, CDNs, load balancing, caching, rate limiting, databases,
         indexing, replication, sharding, CAP, microservices, circuit breakers, messages and queues. Each card says what it is, how a hosted fleet
         platform would use it, and honestly where FleetOps stands, since FleetOps runs in your browser with no servers of its own.

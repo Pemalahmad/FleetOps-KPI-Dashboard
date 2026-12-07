@@ -27,7 +27,7 @@ export default function WorkshopPage() {
 
   return (
     <>
-      <PageHeader asOf art="workshop" eyebrow="Workshop clock" title="Key in to ready">
+      <PageHeader asOf eyebrow="Workshop clock" title="Key in to ready">
         Law 3: fix it once, or pay three times. Law 4: a parts ETA is a promise. INTERVENE flags a site whose weekly median
         turnaround runs far above the network and its own trend.
       </PageHeader>
@@ -45,8 +45,8 @@ export default function WorkshopPage() {
             yAxis: { type: "category", data: sites },
             visualMap: { min: 10, max: 50, dimension: 2, orient: "horizontal", left: "center", bottom: 0, itemHeight: 160, itemWidth: 10,
               textStyle: { color: dark ? "#9097b0" : "#5b6178" },
-              seriesIndex: 0, inRange: { color: dark ? ["#1a1e2e", "#2f3370", "#5b5fc7", "#a5b4fc"] : ["#f4f5fa", "#dfe3fb", "#a5b4fc", "#4f46e5"] } },
-            series: [{ type: "heatmap", itemStyle: { borderColor: dark ? "#11141f" : "#fff", borderWidth: 1 },
+              seriesIndex: 0, inRange: { color: dark ? ["#18202c", "#233d69", "#426db7", "#8cafff"] : ["#f6f6f7", "#dfebff", "#8cafff", "#0a47d6"] } },
+            series: [{ type: "heatmap", itemStyle: { borderColor: dark ? "#17171c" : "#fff", borderWidth: 1 },
               data: weekly.data!.map((r) => [wks.indexOf(r.wk), sites.indexOf(r.site_name), Number((r.p50_turnaround_h ?? 0).toFixed(1)), r.status]) },
               // INTERVENE weeks: a small dark dot in the cell, readable on any heat colour
               { type: "scatter", symbolSize: 5, silent: true, z: 3, itemStyle: { color: dark ? "#ffffff" : "#0f1222" },
@@ -67,9 +67,9 @@ export default function WorkshopPage() {
               label: { show: true, position: "right", fontSize: 11, color: dark ? "#9097b0" : "#5b6178", textBorderWidth: 0,
                 formatter: (x: { dataIndex: number; value: unknown }) => `${x.value}% · ${rep.data![x.dataIndex].repeat_repairs} comebacks` },
               data: rep.data!.map((r) => ({ value: Number((r.repeat_repair_pct ?? 0).toFixed(1)),
-                itemStyle: { borderRadius: [0, 3, 3, 0], color: r.repeat_repair_pct > 8 ? STATUS.bad : dark ? "#818cf8" : "#6366f1" } })),
+                itemStyle: { borderRadius: [0, 3, 3, 0], color: r.repeat_repair_pct > 8 ? STATUS.bad : dark ? "#4c82ff" : "#105bff" } })),
               markLine: { silent: true, symbol: "none", data: [{ xAxis: 5 }], label: { formatter: "5%", position: "end", fontSize: 10.5, color: dark ? "#9097b0" : "#5b6178" },
-                lineStyle: { type: "dashed", width: 1, color: dark ? "#5d6480" : "#9aa0b4" } } }],
+                lineStyle: { type: "dashed", width: 1, color: dark ? "#9292a0" : "#6c6c77" } } }],
           })} /> : <Skeleton />}
         </Card>
         <Card title="Common repair & issue categories" sub="Jobs by category, with the repeat-repair rate; red above 8%">
@@ -86,7 +86,7 @@ export default function WorkshopPage() {
               xAxis: { type: "value", splitNumber: 3 },
               yAxis: { type: "category", data: agg.map((a) => a.c), axisLine: { show: false } },
               series: [{ type: "bar", barWidth: 12, data: agg.map((a) => ({ value: a.jobs,
-                itemStyle: { borderRadius: [0, 3, 3, 0], color: a.rr > 8 ? STATUS.bad : dark ? "#818cf8" : "#6366f1" } })),
+                itemStyle: { borderRadius: [0, 3, 3, 0], color: a.rr > 8 ? STATUS.bad : dark ? "#4c82ff" : "#105bff" } })),
                 label: { show: true, position: "right", fontSize: 10.5, color: dark ? "#9097b0" : "#5b6178",
                   formatter: (x: unknown) => { const a = agg[(x as { dataIndex: number }).dataIndex]; return `${a.jobs.toLocaleString()} · ${a.rr.toFixed(1)}% repeat`; } } }],
             };

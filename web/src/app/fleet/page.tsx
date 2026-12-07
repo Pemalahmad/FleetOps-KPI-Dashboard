@@ -67,7 +67,7 @@ export default function FleetPage() {
 
   return (
     <>
-      <PageHeader asOf art="fleet" eyebrow={dataset === "mine" ? "My fleet" : "Demo fleet"} title="Fleet register">
+      <PageHeader asOf eyebrow={dataset === "mine" ? "My fleet" : "Demo fleet"} title="Fleet register">
         Every vehicle with its identity (VIN, plate, make, model, year, trim, configuration), its licence to drive (registration,
         insurance and the documents behind them) and its service record, with one next action per vehicle.
         {dataset === "demo" && <> <Link href="/import/" className="text-accent-ink hover:underline">Import your own fleet</Link> to see yours.</>}
@@ -123,7 +123,7 @@ export default function FleetPage() {
             return {
               grid: { left: 8, right: 50, top: 8, bottom: 8, containLabel: true }, tooltip: { trigger: "axis", axisPointer: { type: "none" } },
               xAxis: { type: "value" }, yAxis: { type: "category", data: top.map((t) => t[0]), axisLabel: { width: 220, overflow: "truncate" } },
-              series: [{ type: "bar", barWidth: "60%", itemStyle: { color: "#6366F1", borderRadius: [0, 3, 3, 0] },
+              series: [{ type: "bar", barWidth: "60%", itemStyle: { color: "#105BFF", borderRadius: [0, 3, 3, 0] },
                 label: { show: true, position: "right", color: dark ? "#9097b0" : "#5b6178", textBorderWidth: 0 }, data: top.map((t) => t[1]) }],
             };
           }} /> : <Skeleton height={280} />}

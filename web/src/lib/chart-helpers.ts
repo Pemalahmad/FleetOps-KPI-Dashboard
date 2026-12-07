@@ -33,8 +33,8 @@ export function contextLines<T extends { month_start: string }>(
 ) {
   const ms = months(rows);
   const groups = linesBy(rows, key, value, 1).map((s) => ({
-    ...s, smooth: false, lineStyle: { width: 1, color: dark ? "#3a4159" : "#d3d7e2" },
-    emphasis: { focus: "series" as const, lineStyle: { width: 2, color: dark ? "#c9cde0" : "#2b3150" } }, z: 1,
+    ...s, smooth: false, lineStyle: { width: 1, color: dark ? "#3b4654" : "#d0d0d8" },
+    emphasis: { focus: "series" as const, lineStyle: { width: 2, color: dark ? "#b9c3d1" : "#33435b" } }, z: 1,
   }));
   const mid = ms.map((_, i) => {
     const v = groups.map((g) => g.data[i]).filter((x): x is number => x !== null && Number.isFinite(x));
@@ -43,9 +43,9 @@ export function contextLines<T extends { month_start: string }>(
   return {
     legend: { data: [label] },
     series: [...groups, { name: label, type: "line" as const, smooth: false, symbol: "none", z: 3,
-      lineStyle: { width: 2.25, color: dark ? "#818cf8" : "#6366f1" }, itemStyle: { color: dark ? "#818cf8" : "#6366f1" }, data: mid,
+      lineStyle: { width: 2.25, color: dark ? "#4c82ff" : "#105bff" }, itemStyle: { color: dark ? "#4c82ff" : "#105bff" }, data: mid,
       ...(target ? { markLine: { silent: true, symbol: "none", data: [{ yAxis: target.value }],
-        label: { formatter: target.label, position: "insideStartTop" as const, color: dark ? "#9097b0" : "#5b6178", fontSize: 10.5 },
-        lineStyle: { type: "dashed" as const, color: dark ? "#5d6480" : "#9aa0b4", width: 1 } } } : {}) }],
+        label: { formatter: target.label, position: "insideStartTop" as const, color: dark ? "#939ba7" : "#6c6c77", fontSize: 10.5 },
+        lineStyle: { type: "dashed" as const, color: dark ? "#939ba7" : "#6c6c77", width: 1 } } } : {}) }],
   };
 }
