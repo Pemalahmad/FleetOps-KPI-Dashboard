@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Chart, PALETTE } from "@/components/chart";
 import { Card, PageHeader, SectionTitle, Skeleton } from "@/components/ui";
 import { FLEETS, RULES, compareRules, type DispatchRule, type FleetKind, type RuleResult } from "@/lib/dispatch-sim";
+import { clockAt, dispatchReplay, leader } from "@/lib/live-replay";
+import { LiveReplay } from "@/components/live-replay";
 
 const DAYS = 20;
 const KINDS: FleetKind[] = ["van", "bus", "truck"];
@@ -20,6 +22,41 @@ const METRICS: Metric[] = [
   { key: "served", label: "Jobs served per day", better: "high", fmt: (v) => v.toFixed(0), help: "Jobs completed before the shift ended, out of the day's demand." },
 ];
 const label = (r: DispatchRule) => RULES.find((x) => x.id === r)!.label;
+const money = (v: number) => `${v < 0 ? "−" : ""}$${Math.abs(v).toLocaleString("en", { maximumFractionDigits: 0 })}`;
+const SHIFT_START = 7 * 60;
+
+/** The four rules racing through one shift, paced from the 20-day results below. */
+function ShiftReplay({ results, vehicles, kind, seed }: { results: RuleResult[]; vehicles: number; kind: FleetKind; seed: number }) {
+  const f = FLEETS[kind];
+  const frame = useCallback((x: number) => {
+    const rows = dispatchReplay(results, vehicles, x, seed), text: Record<string, string> = {};
+    for (const r of rows) {
+      text[`${r.rule}-served`] = r.served.toLocaleString("en");
+      text[`${r.rule}-ontime`] = pct(r.onTimePct);
+      text[`${r.rule}-empty`] = pct(r.deadheadRatio);
+      text[`${r.rule}-margin`] = money(r.margin);
+    }
+    return { clock: clockAt(x, SHIFT_START, f.shiftMin), text, lead: x > 0.05 ? leader(rows) : undefined, done: x >= 1 };
+  }, [results, vehicles, seed, f.shiftMin]);
+
+  return (
+    <LiveReplay label={`One ${(f.shiftMin / 60).toFixed(0)}-hour shift, ${vehicles} ${f.label.toLowerCase()}, all four rules at once`} periodMs={45000} frame={frame}>
+      <div className="grid grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] gap-x-3 px-2 pb-1 text-[11.5px] text-muted">
+        <span>Rule</span><span className="text-right">Jobs served</span><span className="text-right">On time</span>
+        <span className="text-right">Empty miles</span><span className="text-right">Margin so far</span>
+      </div>
+      {results.map((r) => (
+        <div key={r.rule} data-row={r.rule} className="grid grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] items-baseline gap-x-3 rounded-lg px-2 py-2 text-[13px]">
+          <span className="truncate">{label(r.rule)} <span className="live-lead text-[11px] font-semibold text-accent-ink">ahead</span></span>
+          {(["served", "ontime", "empty", "margin"] as const).map((k) => (
+            <span key={k} data-live={`${r.rule}-${k}`} className="tile-figure text-right text-[15px]">–</span>
+          ))}
+        </div>
+      ))}
+      <p className="mt-2 px-2 text-[11.5px] text-faint">Paced from the {DAYS}-day averages below and ending on them; the swings on the way are illustrative, not a recorded day.</p>
+    </LiveReplay>
+  );
+}
 
 function Segmented<T extends string | number>({ value, options, onChange, name }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; name: string }) {
   return (
@@ -93,6 +130,8 @@ export default function DispatchLabPage() {
           </div>
         </div>
       </Card>
+
+      {results ? <ShiftReplay results={results} vehicles={vehicles} kind={kind} seed={seed} /> : <Skeleton height={230} />}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
         <Card title="The trade-off" sub="On-time delivery against empty miles; bubble size is margin per vehicle-day">

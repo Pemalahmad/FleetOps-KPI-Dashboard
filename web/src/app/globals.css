@@ -269,6 +269,12 @@ button:disabled { cursor: not-allowed; }
 .live-toggle { display: inline-flex; flex-shrink: 0; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 999px; color: var(--muted); }
 .live-toggle:hover { background: var(--panel-2); color: var(--text); }
 @media (pointer: coarse) { .live-toggle { width: 44px; height: 44px; } }
+.live-replay-track { display: block; height: 3px; overflow: hidden; border-radius: 999px; background: var(--panel-2); }
+.live-replay-track > span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.live-replay [data-row] { transition: background-color .25s ease-out; }
+.live-replay [data-row][data-lead] { background: var(--accent-soft); }
+.live-replay [data-row][data-lead] .live-lead { visibility: visible; }
+.live-replay .live-lead { visibility: hidden; }
 .live-panel { margin-block: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
 .live-grid { display: grid; gap: 14px; margin-top: 12px; align-items: start; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1100px) { .live-grid { grid-template-columns: 300px minmax(0, 1fr) 320px; } }

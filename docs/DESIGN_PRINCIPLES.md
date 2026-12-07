@@ -87,7 +87,9 @@ Every KPI tile is built from the same parts, in this order, at the same insets:
   A button press shows a dip (scale about 0.9–0.94) and a faint ink wash before the change it causes.
 - **Numbers count up once, then sit still.** A headline may count up on first reveal (under 1.5 s, ease-out). A
   number someone is reading or comparing never animates on refresh: it changes in place, with at most a short
-  highlight.
+  highlight. The one exception is a labelled replay (`web/src/components/live-replay.tsx`): a strip marked
+  "Simulated replay" may play a day on a clock, as long as it ends on the page's own figures and the tables beside
+  it stay still.
 - **Easing vocabulary:** ease-out (cubic) to enter, in-out to move on screen, a small back-out overshoot only for
   bars springing up. Durations 150–250 ms for UI; choreographed reveals up to about 1.5 s.
 - **Transform and opacity only.** Bars grow with `scaleY` from the bottom, progress with `width` inside a clipped

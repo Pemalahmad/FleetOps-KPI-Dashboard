@@ -2,13 +2,15 @@
 
 // Last-mile deal desk: the business case for an enterprise delivery operation in Saudi Arabia and the GCC.
 // The model is plain JavaScript in src/lib/deal-desk; this view only reads it and draws it.
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Chart, STATUS, tokens } from "@/components/chart";
 import { Card, PageHeader, SectionTitle } from "@/components/ui";
 import { fleetShift, failureCost, mixCurve, routingCase, routingCurve, seasonView, OPEN_HOURS } from "@/lib/deal-desk/lastmile";
 import { PRESETS, presetOp } from "@/lib/deal-desk/presets";
 import { CHECKED, CONSTRAINTS, FIGURES, SOURCES, STATUS_LABEL } from "@/lib/deal-desk/constraints";
 import { buildMemo, money, months, pct } from "@/lib/deal-desk/memo";
+import { clockAt, dealDayReplay, openWindow } from "@/lib/live-replay";
+import { LiveReplay } from "@/components/live-replay";
 
 type Op = ReturnType<typeof presetOp>;
 type Season = "normal" | "ramadan" | "summer";
@@ -56,6 +58,15 @@ function Figures({ items }: { items: { label: string; value: string; note?: stri
 }
 
 const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
+
+const DAY_ITEMS = [
+  { key: "orders", label: "Orders so far" },
+  { key: "captive", label: "Carried by your fleet" },
+  { key: "thirdParty", label: "Overflow to third parties" },
+  { key: "failed", label: "Failed deliveries" },
+  { key: "failureCost", label: "Cost of those failures" },
+  { key: "spend", label: "Delivery spend so far" },
+] as const;
 
 type SourceId = keyof typeof SOURCES;
 function Sources({ ids }: { ids: string[] }) {
@@ -225,6 +236,16 @@ export default function DealDesk() {
   const day = useMemo(() => seasonView(op, season), [op, season]);
   const memo = useMemo(() => buildMemo(op), [op]);
   const at = (n: number) => routeCurve.find((r) => r.stores === n)!;
+  const dayFrame = useCallback((x: number) => {
+    const win = openWindow(day.rows);
+    const f = dealDayReplay(day.rows, x, { failureRate: failure.rate, perFailure: failure.perFailure, captivePerOrder: shift.next.perOrder, thirdPartyPrice: op.thirdParty.pricePerOrder });
+    const n = (v: number) => v.toLocaleString("en");
+    return {
+      clock: clockAt(x, win.start * 60, win.hours * 60),
+      text: { orders: n(f.orders), captive: n(f.captive), thirdParty: n(f.thirdParty), failed: n(f.failed), failureCost: money(f.failureCost, op.currency), spend: money(f.spend, op.currency) },
+      done: x >= 1,
+    };
+  }, [day, failure, shift, op]);
   const slider = (path: string, label: string, min: number, max: number, step: number, show: (v: number) => string, hint?: string) =>
     <Slider key={path} op={op} base={base} path={path} label={label} min={min} max={max} step={step} show={show} hint={hint} set={set} />;
 
@@ -255,6 +276,16 @@ export default function DealDesk() {
       { label: "Cost per order today", value: m(shift.now.perOrder), note: `third parties charge ${m(op.thirdParty.pricePerOrder)}` },
       { label: "Value found, a year", value: m(shift.saving + routes.net + failure.twoPoints), note: "fleet mix + routing + 2 pts success", tone: "good" },
     ]} />
+
+    <LiveReplay label={`A ${{ normal: "normal day", ramadan: "Ramadan day", summer: "summer day" }[season]} at the proposed mix, ${p(op.mix.proposed)} in-house`} periodMs={40000} frame={dayFrame}>
+      <div className="stat-strip">
+        {DAY_ITEMS.map((it) => <div key={it.key} className="stat-strip-item">
+          <span className="block truncate text-[11.5px] text-muted">{it.label}</span>
+          <span data-live={it.key} className="tile-figure mt-1.5 block text-[22px]" style={it.key === "thirdParty" || it.key === "failureCost" ? { color: "var(--bad)" } : undefined}>–</span>
+        </div>)}
+      </div>
+      <p className="mt-2 text-[11.5px] text-faint">Orders arrive on the hourly curve in the Ramadan and midday ban section and the day ends on its totals. Pick the day type there.</p>
+    </LiveReplay>
 
     <SectionTitle sub="What if volume moves from third parties to a captive fleet? The captive fleet takes each hour's orders up to its capacity and third parties take the rest; drivers are paid for whole shifts, so a fleet sized for the peak sits idle off-peak.">Fleet mix</SectionTitle>
     <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
