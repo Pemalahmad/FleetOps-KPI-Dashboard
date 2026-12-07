@@ -29,7 +29,9 @@ The included Sahra Mobility demo is synthetic: 6,500 vehicles, 15 workshops, 7 m
 
 The first pilot is designed for a Dubai rental depot with 20–100 vehicles, using its existing fleet and workshop exports. [Four-week pilot and scorecard](docs/CASE_STUDY.md#four-week-depot-pilot)
 
-![Analytics dashboard: the north star and KPI tiles with dot labels, thin tabular numbers and status words, then the full KPI wall](docs/web-overview.gif)
+Daily command and Analytics use compact headers, responsive tabs, and the [EBITDA Simulator](https://github.com/Pemalahmad/ebitda-value-lever-simulator) palette and chart styling in light and dark mode. Plus Jakarta Sans and IBM Plex Mono are bundled for offline use.
+
+![FleetOps Analytics in dark mode, with its KPI grid and fleet charts](docs/web-overview.gif)
 
 ## Watch it in two minutes
 
