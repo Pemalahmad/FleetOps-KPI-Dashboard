@@ -26,6 +26,16 @@ export const SOURCES = {
   'ecom-registrations': { title: 'Saudi e-commerce registrations rise 25% to 52,259 in Q3 2026', publisher: 'Zawya (Ministry of Commerce data)', url: 'https://www.zawya.com/en/business/saudi-e-commerce-registrations-rise-25-to-52259-in-q3-2026-1656121' },
 };
 
+// The numbers inside the rules below, as data for the KPI tiles and charts. Each names its source.
+export const FIGURES = {
+  midday: { from: '06-15', to: '09-15', days: 93, ksa: [12, 15], uae: [12.5, 15], sources: ['ksa-midday', 'uae-midday'] },
+  nitaqatFloor: { steps: [{ from: 'Today', sar: 4000 }, { from: 'Apr 2027', sar: 5000 }, { from: 'Apr 2028', sar: 6000 }], half: 3000, sources: ['nitaqat-wage', 'nitaqat-2027'] },
+  onCost: { saudi: 0.1175, expat: 0.02, sources: ['gosi'] },
+  ePayments: { years: [{ year: '2024', share: 0.79 }, { year: '2025', share: 0.85 }], sources: ['sama-epay'] },
+  ramadan: { hours: [{ at: '19:00', orders: 175506 }, { at: '21:00', orders: 208468 }], firstDayUplift: 0.21, eveningRevenue: [0.3, 0.4], sources: ['ramadan-orders', 'ramadan-talabat'] },
+  vat: { ksa: 0.15, uae: 0.05, sources: ['ksa-vat', 'uae-vat'] },
+};
+
 // What each fact means for how a delivery solution is designed and priced. 'model' names the input it sets.
 export const CONSTRAINTS = [
   {

@@ -7,7 +7,7 @@ import { Chart, STATUS, tokens } from "@/components/chart";
 import { Card, PageHeader, SectionTitle } from "@/components/ui";
 import { fleetShift, failureCost, mixCurve, routingCase, routingCurve, seasonView, OPEN_HOURS } from "@/lib/deal-desk/lastmile";
 import { PRESETS, presetOp } from "@/lib/deal-desk/presets";
-import { CHECKED, CONSTRAINTS, SOURCES, STATUS_LABEL } from "@/lib/deal-desk/constraints";
+import { CHECKED, CONSTRAINTS, FIGURES, SOURCES, STATUS_LABEL } from "@/lib/deal-desk/constraints";
 import { buildMemo, money, months, pct } from "@/lib/deal-desk/memo";
 
 type Op = ReturnType<typeof presetOp>;
@@ -56,6 +56,152 @@ function Figures({ items }: { items: { label: string; value: string; note?: stri
 }
 
 const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
+
+type SourceId = keyof typeof SOURCES;
+function Sources({ ids }: { ids: string[] }) {
+  return <p className="mt-2 flex flex-wrap gap-x-3 text-[11.5px] text-faint">Source:{ids.map((id) => {
+    const s = SOURCES[id as SourceId];
+    return <a key={id} href={s.url} target="_blank" rel="noreferrer" title={s.title} className="text-accent-ink underline-offset-2 hover:underline">{s.publisher}</a>;
+  })}</p>;
+}
+
+/** The design constraints as figures: every number comes from FIGURES (each with its source) or from the operator inputs above. */
+function ConstraintKpis({ op, m, p, isKsa }: { op: Op; m: (v: number) => string; p: (v: number) => string; isKsa: boolean }) {
+  const F = FIGURES;
+  const banPerDay = F.midday.ksa[1] - F.midday.ksa[0];
+  const floors = F.nitaqatFloor.steps;
+  const withSaudiOnCost = (sar: number) => Math.round(sar * (1 + F.onCost.saudi));
+  const saudi = Math.round(op.captive.nationalMonthly * (1 + op.captive.nationalOnCost));
+  const expat = Math.round(op.captive.expatMonthly * (1 + op.captive.expatOnCost));
+  const short2027 = op.captive.nationalMonthly < floors[1].sar;
+  const count = (s: string) => CONSTRAINTS.filter((c) => c.status === s).length;
+  const ramadanRamp = F.ramadan.hours[1].orders / F.ramadan.hours[0].orders - 1;
+  const price = op.thirdParty.pricePerOrder;
+  const riders = op.season.riderShare;
+  return <>
+    <Figures items={[
+      { label: "Midday ban, per rider", value: `${banPerDay * F.midday.days} h`, note: `${banPerDay} h a day × ${F.midday.days} summer days`, tone: "bad" },
+      { label: "Saudi pay floor by 2028", value: `+${Math.round((floors[2].sar / floors[0].sar - 1) * 100)}%`, note: `SAR ${floors[0].sar.toLocaleString("en")} → ${floors[2].sar.toLocaleString("en")} (Nitaqat)` },
+      { label: "Employer on-cost", value: `${pct(F.onCost.saudi, 2)} vs ${pct(F.onCost.expat)}`, note: "Saudi vs expatriate (GOSI)" },
+      { label: "Paid electronically", value: pct(F.ePayments.years[1].share), note: `Saudi retail 2025, from ${pct(F.ePayments.years[0].share)}`, tone: "good" },
+      { label: "Ramadan, first day", value: `+${pct(F.ramadan.firstDayUplift)}`, note: "orders, talabat mart UAE" },
+      { label: "Rules checked", value: String(CONSTRAINTS.length), note: `${count("official")} official · ${count("open")} to confirm` },
+    ]} />
+    <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <Card title="Saudi driver cost against the Nitaqat floor" sub={isKsa ? (short2027 ? "Your Saudi pay is under the April 2027 floor." : "Your Saudi pay clears the April 2027 floor.") : "A Saudi rule; switch to a Saudi operator to price it."}>
+        <Chart height={200} option={(dark) => {
+          const t = tokens(dark);
+          const rows = [...floors.map((f) => ({ name: `Floor ${f.from}`, v: withSaudiOnCost(f.sar), c: t.faint })),
+            ...(isKsa ? [{ name: "Your Saudi driver", v: saudi, c: short2027 ? STATUS.bad : t.accent }] : []),
+            { name: isKsa ? "Your expatriate" : "Your driver", v: expat, c: t.muted }];
+          return {
+            grid: { left: 8, right: 44, top: 8, bottom: 8, containLabel: true },
+            tooltip: { trigger: "axis", valueFormatter: (v) => `SAR ${Number(v).toLocaleString("en")} a month` },
+            xAxis: { type: "value", axisLabel: { formatter: (v: number) => `${v / 1000}k` } },
+            yAxis: { type: "category", inverse: true, data: rows.map((r) => r.name) },
+            series: [{ type: "bar", barWidth: 14, data: rows.map((r) => ({ value: r.v, itemStyle: { color: r.c, borderRadius: 3 } })),
+              label: { show: true, position: "right", fontSize: 11, color: t.muted, formatter: (x) => Number(x.value).toLocaleString("en") } }],
+          };
+        }} />
+        <p className="text-[11.5px] text-faint">Monthly cost with employer social insurance.</p>
+        <Sources ids={[...F.nitaqatFloor.sources, ...F.onCost.sources]} />
+      </Card>
+
+      <Card title="Rider capacity through a summer day" sub={riders ? `${pct(riders)} of your fleet is on motorbikes, grounded ${hh(op.season.banHours[0])}–${hh(op.season.banHours.at(-1)! + 1)}.` : "Your fleet has no riders on motorbikes, so it keeps full capacity; an all-motorbike fleet loses three hours a day."}>
+        <Chart height={200} option={(dark) => {
+          const t = tokens(dark);
+          const hours = Array.from({ length: 18 }, (_, i) => i + 6);
+          return {
+            grid: { left: 8, right: 8, top: 24, bottom: 8, containLabel: true },
+            tooltip: { trigger: "axis", valueFormatter: (v) => `${v}% of capacity` },
+            legend: { top: 0, right: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: t.muted, fontSize: 11 } },
+            xAxis: { type: "category", data: hours.map(hh), axisLabel: { interval: 2 } },
+            yAxis: { type: "value", max: 100, axisLabel: { formatter: "{value}%" } },
+            series: [
+              { name: "Your fleet", type: "bar", barWidth: "70%", data: hours.map((h) => {
+                const banned = op.season.banHours.includes(h);
+                return { value: Math.round((banned ? 1 - riders : 1) * 100), itemStyle: { color: banned && riders ? STATUS.bad : t.accent, opacity: 0.6, borderRadius: 2 } };
+              }),
+              markArea: { silent: true, itemStyle: { color: dark ? "rgba(251,113,133,.10)" : "rgba(225,29,72,.07)" }, data: [[{ xAxis: hh(op.season.banHours[0]) }, { xAxis: hh(op.season.banHours.at(-1)!) }]] } },
+              { name: "All-motorbike fleet", type: "line", step: "middle", symbol: "none", itemStyle: { color: STATUS.bad }, lineStyle: { width: 2, type: "dashed", color: STATUS.bad },
+                data: hours.map((h) => (op.season.banHours.includes(h) ? 0 : 100)) },
+            ],
+          };
+        }} />
+        <p className="text-[11.5px] text-faint">Ban: {F.midday.ksa[0]}:00–{F.midday.ksa[1]}:00 KSA, 12:30–15:00 UAE, 15 June to 15 September.</p>
+        <Sources ids={F.midday.sources} />
+      </Card>
+
+      <Card title="Cash is shrinking, not gone" sub={`Your model assumes ${p(op.failure.codShare)} of orders paid in cash on delivery.`}>
+        <Chart height={200} option={(dark) => {
+          const t = tokens(dark);
+          const years = F.ePayments.years;
+          return {
+            grid: { left: 8, right: 8, top: 24, bottom: 8, containLabel: true },
+            legend: { top: 0, right: 0, itemWidth: 10, itemHeight: 10, textStyle: { color: t.muted, fontSize: 11 } },
+            tooltip: { trigger: "axis", valueFormatter: (v) => `${v}%` },
+            xAxis: { type: "category", data: [...years.map((y) => y.year), "Your model"] },
+            yAxis: { type: "value", max: 100, axisLabel: { formatter: "{value}%" } },
+            series: [
+              { name: "Electronic", type: "bar", stack: "pay", barWidth: 28, itemStyle: { color: t.accent }, data: [...years.map((y) => Math.round(y.share * 100)), Math.round((1 - op.failure.codShare) * 100)] },
+              { name: "Cash / other", type: "bar", stack: "pay", itemStyle: { color: STATUS.warn }, data: [...years.map((y) => Math.round((1 - y.share) * 100)), Math.round(op.failure.codShare * 100)] },
+            ],
+          };
+        }} />
+        <p className="text-[11.5px] text-faint">Saudi retail payments; no official cash-on-delivery share for e-commerce was found.</p>
+        <Sources ids={F.ePayments.sources} />
+      </Card>
+
+      <Card title="The Ramadan evening ramp" sub={`Orders rise ${pct(ramadanRamp, 1)} from 7 pm to the 9 pm peak; evening revenue runs ${pct(F.ramadan.eveningRevenue[0])}–${pct(F.ramadan.eveningRevenue[1])} above normal.`}>
+        <Chart height={200} option={(dark) => {
+          const t = tokens(dark);
+          return {
+            grid: { left: 8, right: 8, top: 8, bottom: 8, containLabel: true },
+            tooltip: { trigger: "axis", valueFormatter: (v) => `${Number(v).toLocaleString("en")} orders` },
+            xAxis: { type: "category", data: F.ramadan.hours.map((h) => h.at) },
+            yAxis: { type: "value", axisLabel: { formatter: (v: number) => `${Math.round(v / 1000)}k` } },
+            series: [{ type: "bar", barWidth: 40, data: F.ramadan.hours.map((h, i) => ({ value: h.orders, itemStyle: { color: i ? t.accent : t.faint, borderRadius: 3 } })),
+              label: { show: true, position: "top", fontSize: 11, color: t.muted, formatter: (x) => Number(x.value).toLocaleString("en") } }],
+          };
+        }} />
+        <p className="text-[11.5px] text-faint">UAE restaurant orders in Ramadan; no Saudi platform data was found.</p>
+        <Sources ids={F.ramadan.sources} />
+      </Card>
+
+      <Card title="One delivery fee, two VAT rates" sub={`Your third-party price of ${m(price)} an order, as the customer pays it.`}>
+        <Chart height={200} option={(dark) => {
+          const t = tokens(dark);
+          const rows = [{ name: "Before VAT", v: price, c: t.faint }, { name: `KSA +${pct(F.vat.ksa)}`, v: price * (1 + F.vat.ksa), c: t.accent }, { name: `UAE +${pct(F.vat.uae)}`, v: price * (1 + F.vat.uae), c: t.muted }];
+          return {
+            grid: { left: 8, right: 8, top: 18, bottom: 8, containLabel: true },
+            tooltip: { trigger: "axis", valueFormatter: (v) => m(Number(v)) },
+            xAxis: { type: "category", data: rows.map((r) => r.name) },
+            yAxis: { type: "value", show: false },
+            series: [{ type: "bar", barWidth: 36, data: rows.map((r) => ({ value: +r.v.toFixed(2), itemStyle: { color: r.c, borderRadius: 3 } })),
+              label: { show: true, position: "top", fontSize: 11, color: t.muted, formatter: (x) => m(Number(x.value)) } }],
+          };
+        }} />
+        <p className="text-[11.5px] text-faint">Keep the two price books separate and say whether VAT is included.</p>
+        <Sources ids={F.vat.sources} />
+      </Card>
+
+      <Card title="How firm is each rule" sub="Quote the official ones; confirm the rest before a customer meeting.">
+        <Chart height={200} option={(dark) => {
+          const t = tokens(dark);
+          const parts = [{ name: STATUS_LABEL.official, value: count("official"), itemStyle: { color: STATUS.good } },
+            { name: STATUS_LABEL.secondary, value: count("secondary"), itemStyle: { color: STATUS.warn } },
+            { name: STATUS_LABEL.open, value: count("open"), itemStyle: { color: STATUS.bad } }];
+          return {
+            tooltip: { trigger: "item", formatter: "{b}: {c} rules" },
+            legend: { orient: "vertical", right: 0, top: "middle", itemWidth: 10, itemHeight: 10, textStyle: { color: t.muted, fontSize: 11 } },
+            series: [{ type: "pie", radius: ["52%", "78%"], center: ["32%", "50%"], label: { show: true, position: "center", formatter: () => `${CONSTRAINTS.length}\nrules`, fontSize: 15, color: t.text, lineHeight: 18 }, data: parts }],
+          };
+        }} />
+        <p className="text-[11.5px] text-faint">Official: read on the authority’s own site. Reported: press or law-firm reporting of an official act.</p>
+      </Card>
+    </div>
+  </>;
+}
 
 export default function DealDesk() {
   const [state, setState] = useState(load);
@@ -257,7 +403,10 @@ export default function DealDesk() {
     </div>
 
     <SectionTitle sub={`The Saudi and UAE rules that shape how a delivery solution is designed and priced. Each links to its source; checked ${CHECKED}, not legal advice, and anything marked "to confirm" is confirmed before pricing.`}>Design constraints</SectionTitle>
-    <Card>
+    <ConstraintKpis op={op} m={m} p={p} isKsa={isKsa} />
+    <details className="dd-rules mt-4">
+      <summary className="ops-button">All {CONSTRAINTS.length} rules: what each means for the design, and its sources</summary>
+      <Card className="mt-3">
       <div className="overflow-x-auto">
         <table className="w-full text-left text-[13px]">
           <thead className="text-[11.5px] text-muted"><tr><th className="py-2 pr-3">Area</th><th className="py-2 pr-3">Rule</th><th className="py-2 pr-3">What it means for the design</th><th className="py-2">Status</th></tr></thead>
@@ -275,7 +424,8 @@ export default function DealDesk() {
           </tbody>
         </table>
       </div>
-    </Card>
+      </Card>
+    </details>
 
     <SectionTitle sub="The answer first, then the numbers and what has to be true. It updates with every input above.">Steering memo</SectionTitle>
     <Card right={<div className="flex gap-2"><button type="button" className="ops-button" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
