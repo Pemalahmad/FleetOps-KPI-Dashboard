@@ -62,9 +62,33 @@ by design. "Delete my fleet data" clears the device workspace, including SOP not
 
 ## No back doors
 
-The hosted team service can access the case records an authenticated team shares. The local passphrase and fleet files stay on the device, and the shared case workflow cannot unlock the vault or change vehicle release checks. These are written down
-as invariants for every contributor and agent in [AGENTS.md](AGENTS.md) and checked by the e2e suite and code review.
+The hosted team service can access the case records an authenticated team shares. The local passphrase and fleet files stay on the device, and the shared case workflow cannot unlock the vault or change vehicle release checks. The rules below are
+checked by the e2e suite and code review.
 Licence keys are client-side checks: they decide which features a packaged build shows, never access to data.
+
+### Rules for every change
+
+These rules hold for every change. A change that breaks one is rejected, whatever it adds.
+
+1. **Network destinations are explicit.** The app talks to its own origin, to NHTSA's VIN decoder on explicit request,
+   and to the single configured HTTPS Supabase project for signed-in Team cases. Adding any other host, beacon, analytics, CDN, font or update check needs the maintainer's explicit approval
+   *and* an update to the CSP in `web/scripts/postbuild.mjs`, `PRIVACY.md` and the e2e same-origin test.
+2. **No hidden control.** No debug query parameters, hidden routes, master licence keys, environment-variable bypasses,
+   remote configuration, kill switches or auto-update. Licence keys are verified only with the Ed25519 public key in
+   `web/src/lib/license.ts`; never add an alternative path.
+3. **No script execution from data.** No `eval`, `new Function`, inline event handlers or `'unsafe-inline'` scripts.
+   HTML from text goes only through `web/src/lib/markdown.ts`. Every inline `<script>` is hashed into the CSP by
+   postbuild; never render a CSP `<meta>` in `layout.tsx`.
+4. **Local fleet data stays sealed.** The local fleet is saved through `web/src/lib/workspace.ts`, which seals it
+   with the vault key when a passphrase is set. Never write owner data to `localStorage`, cookies or a new store;
+   never store the passphrase or key; never write plaintext over sealed data. Demo actions live in tab memory only.
+   An explicitly linked fleet shares case metadata with its authenticated team. Keep fleet files and vehicle document bytes local. Files explicitly attached to an ISO record go only to the configured private team bucket.
+5. **Safety gates cannot be bought.** Garage XP, missions and badges never waive an expired document, an open repair,
+   an unknown evidence gap or a missing reviewer (`web/src/lib/garage.ts`).
+6. **Supply chain stays pinned.** GitHub Actions by commit SHA; least-privilege `permissions` per job; `npm ci
+   --ignore-scripts`; Python installs with `--require-hashes` from `requirements/*.txt`; DuckDB extensions checked
+   against pinned SHA-256 hashes in `web/scripts/copy-assets.mjs`; Docker base image by digest.
+7. **Secrets never enter the repository.** The licence signing key lives at `~/.config/fleetops/license_ed25519.pem`.
 
 ## Reviewed advisories
 

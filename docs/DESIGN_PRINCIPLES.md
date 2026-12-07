@@ -1,8 +1,8 @@
 # FleetOps design principles
 
-How every FleetOps screen should look, read and move. The agents in `.agents/` (and anyone else changing UI) follow
-this file; `web/src/app/globals.css` holds the tokens it refers to. Where this file and `AGENTS.md` disagree,
-`AGENTS.md` wins.
+How every FleetOps screen should look, read and move. Any UI change follows this file;
+`web/src/app/globals.css` holds the tokens it refers to. Where this file and [SECURITY.md](../SECURITY.md) disagree,
+SECURITY.md wins.
 
 The direction: **quiet paper-like tiles, black ink, one blue accent for selection, a small orange highlight for live state, tabular
 numerals, and motion that is choreographed from one clock.** It borrows the craft of a "widget board" motion

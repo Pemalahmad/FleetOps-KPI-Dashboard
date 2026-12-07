@@ -4,6 +4,11 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+### Repository
+
+- README rewritten to say why FleetOps exists and what it does not do yet, with shorter answers.
+- The security rules every change must keep now live in SECURITY.md. Internal tooling notes are no longer in the repository.
+
 ### Shared dashboard design
 
 - A FleetOps brand mark and denser, chart-led layouts bring core KPIs, dispatch comparisons, service workload, and pipeline timings closer to the top. Architecture and pipeline diagrams use static, labelled connections.
@@ -85,7 +90,6 @@ A design audit of Daily command against Dieter Rams' ten principles scored it 15
 ### Ship checks for contributors
 
 - `npm run ship-check` (in `web/`) runs the checks every change needs before it ships and prints one pass/fail line each: lint, types, unit and Python tests, the build, a changelog entry, README links and GIF recording scenes, the SQL model, rule and test counts in the README, and no co-author or tool-credit lines in the branch's commits. `--fast` runs only the repository checks; CI runs it on every push.
-- Two step-by-step skills in `.agents/skills/`: shipping a feature, and recording a README GIF. `npm run lint-skills` checks them and runs in CI.
 - `npm run papercut` keeps a local log of friction in the tooling, grouped by area with `--summary`.
 - Fixed the README counts: the pipeline has 71 SQL models and 30 data tests.
 
@@ -183,7 +187,7 @@ A design audit of Daily command against Dieter Rams' ten principles scored it 15
 - Tiles rise in once, in grid order (fade, 18 px rise and slight grow, cubic ease-out, 60 ms apart); reduced motion keeps them still. New Analytics GIF.
 
 ### Design principles (2026-11-20)
-- New docs/DESIGN_PRINCIPLES.md: one tile style on a cell grid, tile anatomy, one accent used as meaning, thin tabular numerals, motion as a pure function of time, the four data states, contrast, dark mode, Arabic and a "Done when" checklist. The design agent and AGENTS.md now point to it. It records that the light-mode faint, good and warn colours and small accent text fall short of WCAG AA, with the shades to use instead.
+- New docs/DESIGN_PRINCIPLES.md: one tile style on a cell grid, tile anatomy, one accent used as meaning, thin tabular numerals, motion as a pure function of time, the four data states, contrast, dark mode, Arabic and a "Done when" checklist. It records that the light-mode faint, good and warn colours and small accent text fall short of WCAG AA, with the shades to use instead.
 
 ### README information architecture and visual tour (2026-11-20)
 - Rebuilt the root README around a concise product explanation, a 30-second evaluation path, verified local setup, engineering guarantees, an honest scope statement and links to the detailed documentation.
@@ -270,7 +274,7 @@ A design audit of Daily command against Dieter Rams' ten principles scored it 15
   workflow permissions, CodeQL tag-filter fix.
 - Privacy Policy rewritten as a formal policy; new EULA and Copyright/DMCA policy, shown in the app at /legal/ and
   shipped in the offline package with THIRD_PARTY_LICENSES.txt.
-- AGENTS.md and `.agents/` role briefs: the security invariants and the specialist agents that work on the project.
+- The security invariants every change must keep, now in SECURITY.md.
 
 - Visual garage home with six status zones, vehicle cards, recorded repair milestones and a full searchable queue.
 - Accident reporting and staged recovery; registration/insurance renewal tasks; source-gated dispatch checklists with review owner, target date, history and handover evidence.

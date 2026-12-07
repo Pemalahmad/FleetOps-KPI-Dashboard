@@ -1,7 +1,7 @@
 # System design
 
 How a fleet platform stays fast and up when thousands of vehicles report at once, and honestly where FleetOps stands.
-FleetOps runs entirely in the owner's browser with no servers of its own (see [AGENTS.md](../AGENTS.md)), so the
+FleetOps runs entirely in the owner's browser with no servers of its own (see [SECURITY.md](../SECURITY.md)), so the
 hosted-infrastructure pieces below describe the reference design for a hosted version, not something the app does today.
 The same content, with live demos, is on the app's **System design** page.
 

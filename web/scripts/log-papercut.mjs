@@ -1,4 +1,4 @@
-// Logs a papercut: a small piece of friction an agent or a person hit while working in this repository, so the
+// Logs a papercut: a small piece of friction someone hit while working in this repository, so the
 // owner of that area can fix it. Appends one JSON line to .papercuts/log.jsonl (git-ignored, stays on this machine).
 //   npm run papercut -- --area ship-feature --tried "..." --expected "..." --happened "..." --fix "..."
 //   npm run papercut -- --summary        grouped by area, most reported first
