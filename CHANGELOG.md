@@ -6,6 +6,8 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ### Maintenance
 
+- The registration-card browser test waits for the import redirect and uploads through the Documents tab before checking the vehicle match and network policy.
+
 - minimatch 11.0.9 → 11.0.10 (low-severity advisory), a build-time dependency.
 
 ### A quieter Daily command
