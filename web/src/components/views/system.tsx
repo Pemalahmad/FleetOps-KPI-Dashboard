@@ -2,30 +2,31 @@
 
 import "./system.css";
 import { useEffect, useState } from "react";
+import { Chart, tokens } from "@/components/chart";
 import { Card, PageHeader, SectionTitle } from "@/components/ui";
 import Button from "@/components/arc/button";
 import { CircuitBreaker, MessageQueue, RateLimiter, type BreakerState } from "@/lib/resilience";
-import { STATUS_TEXT, TOPICS } from "./system-topics";
+import { STATUS_TEXT, TOPICS, type TopicStatus } from "./system-topics";
 
 /* ----------------------------------------------------------------------------------------------- architecture diagram */
-interface Box { id: string; x: number; y: number; e: string; t: string; s: string; w?: number; hot?: boolean }
+interface Box { id: string; x: number; y: number; t: string; s: string; w?: number; hot?: boolean }
 const BOXES: Box[] = [
-  { id: "browser", x: 20, y: 70, e: "💻", t: "Owner's browser", s: "dashboards, garage" },
-  { id: "vehicles", x: 20, y: 250, e: "🚚", t: "Vehicles", s: "telematics pings" },
-  { id: "dns", x: 190, y: 70, e: "🌐", t: "DNS", s: "name → region" },
-  { id: "cdn", x: 350, y: 10, e: "🗺️", t: "CDN", s: "app, engine, assets" },
-  { id: "lb", x: 350, y: 160, e: "⚖️", t: "Load balancer", s: "health checks" },
-  { id: "rl", x: 190, y: 250, e: "🚦", t: "Rate limiter", s: "per key, per vehicle" },
-  { id: "api1", x: 520, y: 100, e: "🔧", t: "Garage API", s: "job cards" },
-  { id: "api2", x: 520, y: 160, e: "📡", t: "Ingest API", s: "telematics" },
-  { id: "api3", x: 520, y: 220, e: "📊", t: "Reports API", s: "KPIs" },
-  { id: "cache", x: 690, y: 10, e: "⚡", t: "Cache", s: "KPI tiles" },
-  { id: "queue", x: 690, y: 250, e: "📬", t: "Queue", s: "events, pings" },
-  { id: "workers", x: 850, y: 250, e: "⚙️", t: "Workers", s: "ack after store" },
-  { id: "primary", x: 690, y: 100, e: "🗄️", t: "Primary SQL", s: "writes, consistent", hot: true },
-  { id: "replica", x: 850, y: 60, e: "🪞", t: "Read replicas", s: "dashboards" },
-  { id: "shards", x: 850, y: 140, e: "🧩", t: "Shards", s: "trips by vehicle" },
-  { id: "ts", x: 1010, y: 250, e: "📈", t: "Time-series", s: "GPS, CAN-bus" },
+  { id: "browser", x: 20, y: 70, t: "Owner's browser", s: "dashboards, garage" },
+  { id: "vehicles", x: 20, y: 250, t: "Vehicles", s: "telematics pings" },
+  { id: "dns", x: 190, y: 70, t: "DNS", s: "name → region" },
+  { id: "cdn", x: 350, y: 10, t: "CDN", s: "app, engine, assets" },
+  { id: "lb", x: 350, y: 160, t: "Load balancer", s: "health checks" },
+  { id: "rl", x: 190, y: 250, t: "Rate limiter", s: "per key, per vehicle" },
+  { id: "api1", x: 520, y: 100, t: "Garage API", s: "job cards" },
+  { id: "api2", x: 520, y: 160, t: "Ingest API", s: "telematics" },
+  { id: "api3", x: 520, y: 220, t: "Reports API", s: "KPIs" },
+  { id: "cache", x: 690, y: 10, t: "Cache", s: "KPI tiles" },
+  { id: "queue", x: 690, y: 250, t: "Queue", s: "events, pings" },
+  { id: "workers", x: 850, y: 250, t: "Workers", s: "ack after store" },
+  { id: "primary", x: 690, y: 100, t: "Primary SQL", s: "writes, consistent", hot: true },
+  { id: "replica", x: 850, y: 60, t: "Read replicas", s: "dashboards" },
+  { id: "shards", x: 850, y: 140, t: "Shards", s: "trips by vehicle" },
+  { id: "ts", x: 1010, y: 250, t: "Time-series", s: "GPS, CAN-bus" },
 ];
 const W = 140, H = 46;
 const at = (id: string) => BOXES.find((b) => b.id === id)!;
@@ -34,32 +35,25 @@ const left = (b: Box): [number, number] => [b.x, b.y + H / 2];
 const top = (b: Box): [number, number] => [b.x + W / 2, b.y];
 const bottom = (b: Box): [number, number] => [b.x + W / 2, b.y + H];
 const curve = ([x1, y1]: [number, number], [x2, y2]: [number, number]) => { const mx = (x1 + x2) / 2; return `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`; };
-const LINKS: [string, (b: Box) => [number, number], string, (b: Box) => [number, number], number][] = [
-  ["browser", right, "dns", left, 2.2], ["dns", right, "cdn", left, 2.6], ["dns", right, "lb", left, 2.4], ["vehicles", right, "rl", left, 1.8],
-  ["rl", right, "lb", left, 2.2], ["lb", right, "api1", left, 2], ["lb", right, "api2", left, 1.6], ["lb", right, "api3", left, 2.4],
-  ["api1", right, "primary", left, 2.2], ["api3", right, "cache", left, 2.8], ["api2", right, "queue", left, 1.7], ["queue", right, "workers", left, 1.6],
-  ["workers", right, "ts", left, 1.9], ["workers", top, "shards", bottom, 2.1], ["primary", right, "replica", left, 2.6], ["primary", right, "shards", left, 2.9],
+const LINKS: [string, (b: Box) => [number, number], string, (b: Box) => [number, number]][] = [
+  ["browser", right, "dns", left], ["dns", right, "cdn", left], ["dns", right, "lb", left], ["vehicles", right, "rl", left],
+  ["rl", right, "lb", left], ["lb", right, "api1", left], ["lb", right, "api2", left], ["lb", right, "api3", left],
+  ["api1", right, "primary", left], ["api3", right, "cache", left], ["api2", right, "queue", left], ["queue", right, "workers", left],
+  ["workers", right, "ts", left], ["workers", top, "shards", bottom], ["primary", right, "replica", left], ["primary", right, "shards", left],
 ];
 
 function Architecture() {
   return (
     <div className="sys-diagram">
       <svg viewBox="0 0 1170 310" role="img" aria-label="Architecture of a hosted fleet platform: browsers and vehicles reach DNS, a CDN and a load balancer, then API services, a cache, a queue with workers, a primary SQL database with read replicas and shards, and a time-series store.">
-        {LINKS.map(([a, fa, b, fb, dur], i) => {
-          const d = curve(fa(at(a)), fb(at(b)));
-          return (
-            <g key={i}>
-              <path d={d} className="sys-wire" />
-              <circle r={3.6} className="sys-packet"><animateMotion dur={`${dur}s`} repeatCount="indefinite" path={d} begin={`${(i % 5) * 0.35}s`} /></circle>
-            </g>
-          );
-        })}
+        {LINKS.map(([from, fromPoint, to, toPoint]) => (
+          <path key={`${from}-${to}`} d={curve(fromPoint(at(from)), toPoint(at(to)))} className="sys-wire" />
+        ))}
         {BOXES.map((b) => (
           <g key={b.id} className={b.hot ? "sys-node sys-node-hot" : "sys-node"}>
             <rect x={b.x} y={b.y} width={W} height={H} rx={10} />
-            <text x={b.x + 12} y={b.y + 29} fontSize={18}>{b.e}</text>
-            <text x={b.x + 38} y={b.y + 20} className="sys-node-t">{b.t}</text>
-            <text x={b.x + 38} y={b.y + 35} className="sys-node-s">{b.s}</text>
+            <text x={b.x + 12} y={b.y + 20} className="sys-node-t">{b.t}</text>
+            <text x={b.x + 12} y={b.y + 35} className="sys-node-s">{b.s}</text>
           </g>
         ))}
       </svg>
@@ -72,14 +66,14 @@ function Cap() {
   return (
     <svg viewBox="0 0 300 220" className="sys-mini" role="img" aria-label="CAP triangle: consistency, availability and partition tolerance; job cards choose consistency, dashboards choose availability.">
       <path d="M150 20 L280 200 L20 200Z" className="sys-tri" />
-      <circle cx={150} cy={20} r={16} className="sys-dot" /><text x={150} y={26} textAnchor="middle" fontSize={15}>🔒</text>
-      <circle cx={280} cy={200} r={16} className="sys-dot" /><text x={280} y={206} textAnchor="middle" fontSize={15}>🟢</text>
-      <circle cx={20} cy={200} r={16} className="sys-dot" /><text x={20} y={206} textAnchor="middle" fontSize={15}>✂️</text>
+      <circle cx={150} cy={20} r={16} className="sys-dot" />
+      <circle cx={280} cy={200} r={16} className="sys-dot" />
+      <circle cx={20} cy={200} r={16} className="sys-dot" />
       <text x={172} y={25} className="sys-lab">Consistency</text>
       <text x={252} y={186} textAnchor="end" className="sys-lab">Availability</text>
       <text x={46} y={186} className="sys-lab">Partition</text>
-      <g className="sys-pick"><rect x={58} y={92} width={92} height={24} rx={12} className="sys-chip sys-chip-c" /><text x={104} y={108} textAnchor="middle" className="sys-chip-t">Job cards: CP</text></g>
-      <g className="sys-pick" style={{ animationDelay: "1.2s" }}><rect x={150} y={134} width={104} height={24} rx={12} className="sys-chip sys-chip-a" /><text x={202} y={150} textAnchor="middle" className="sys-chip-t">Dashboards: AP</text></g>
+      <g><rect x={58} y={92} width={92} height={24} rx={12} className="sys-chip sys-chip-c" /><text x={104} y={108} textAnchor="middle" className="sys-chip-t">Job cards: CP</text></g>
+      <g><rect x={150} y={134} width={104} height={24} rx={12} className="sys-chip sys-chip-a" /><text x={202} y={150} textAnchor="middle" className="sys-chip-t">Dashboards: AP</text></g>
     </svg>
   );
 }
@@ -96,9 +90,9 @@ function Shards() {
         </g>
       ))}
       {rows.map(([v, s], i) => (
-        <g key={v} className="sys-route" style={{ animationDelay: `${i * 0.5}s` }}>
+        <g key={v}>
           <rect x={10} y={14 + i * 32} width={78} height={22} rx={6} className="sys-chip" />
-          <text x={49} y={29 + i * 32} textAnchor="middle" className="sys-chip-t">🚗 {v}</text>
+          <text x={49} y={29 + i * 32} textAnchor="middle" className="sys-chip-t">{v}</text>
           <path d={curve([88, 25 + i * 32], [186, 52 + s * 66])} className="sys-wire" />
         </g>
       ))}
@@ -207,13 +201,28 @@ function QueueDemo() {
 export default function SystemPage() {
   return (
     <>
-      <PageHeader eyebrow="Architecture" title="System design, for a fleet that never stops">
-        How a fleet platform stays fast and up when thousands of vehicles report at once: DNS, CDNs, load balancing, caching, rate limiting, databases,
-        indexing, replication, sharding, CAP, microservices, circuit breakers, messages and queues. Each card says what it is, how a hosted fleet
-        platform would use it, and honestly where FleetOps stands, since FleetOps runs in your browser with no servers of its own.
+      <PageHeader eyebrow="Architecture" title="System design">
+        See what runs in FleetOps today and how a hosted platform would process fleet data.
       </PageHeader>
 
-      <SectionTitle sub="The hosted reference design. Packets show the paths a request and a telematics ping take; FleetOps today is the browser plus the CDN.">Reference design</SectionTitle>
+      <Card title="Capability coverage" sub={`${TOPICS.length} architecture building blocks`}>
+        <Chart height={136} option={(dark) => {
+          const theme = tokens(dark);
+          return {
+            grid: { left: 8, right: 30, top: 4, bottom: 8, containLabel: true },
+            xAxis: { type: "value", minInterval: 1 },
+            yAxis: { type: "category", inverse: true, data: ["Available", "Partial", "Hosted only"] },
+            tooltip: { trigger: "item" },
+            series: [{ type: "bar", barMaxWidth: 13, label: { show: true, position: "right", color: theme.text },
+              data: (["live", "partly", "hosted"] satisfies TopicStatus[]).map((status, index) => ({
+                value: TOPICS.filter((topic) => topic.status === status).length,
+                itemStyle: { color: [theme.accent, theme.warn, theme.faint][index] },
+              })) }],
+          };
+        }} />
+      </Card>
+
+      <SectionTitle sub="How a hosted platform routes app requests and vehicle data.">Reference design</SectionTitle>
       <Architecture />
 
       <SectionTitle sub="Fourteen building blocks. Green is in FleetOps now; amber is done the browser's way; grey belongs to a hosted version.">Building blocks</SectionTitle>
@@ -221,13 +230,12 @@ export default function SystemPage() {
         {TOPICS.map((t) => (
           <article key={t.id} id={t.id} className="sys-topic">
             <header className="flex items-center gap-2.5">
-              <span className="emoji-tile" aria-hidden="true">{t.emoji}</span>
               <h3 className="text-[15px] font-semibold">{t.title}</h3>
               <span className="sys-status ms-auto" data-status={t.status}>{STATUS_TEXT[t.status]}</span>
             </header>
             <p className="mt-2.5 text-[13px] leading-relaxed">{t.what}</p>
-            <p className="mt-2 text-[12.5px] leading-relaxed text-muted"><b className="text-text">🚚 At fleet scale: </b>{t.fleet}</p>
-            <p className="mt-2 text-[12.5px] leading-relaxed text-muted"><b className="text-text">💻 In FleetOps: </b>{t.today}</p>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-muted"><b className="text-text">At fleet scale </b>{t.fleet}</p>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-muted"><b className="text-text">In FleetOps </b>{t.today}</p>
           </article>
         ))}
       </div>

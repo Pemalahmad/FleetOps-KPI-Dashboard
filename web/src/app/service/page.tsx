@@ -80,13 +80,12 @@ export default function ServicePage() {
   return (
     <>
       <PageHeader eyebrow="Service board" title="Every vehicle in the workshop, stage by stage">
-        From booking to delivery: who has each car, what was found, which hours and parts went in, how it is paid (customer, warranty, recall or
-        retrofit), and the condition, tyres and odometer when it came in and went out.
+        Track bookings, workshop stages, charges, and handovers.
       </PageHeader>
       <p className="as-of">{board.demo ? "Practice board · sample orders on the demo fleet · changes stay in this tab" : "Your service orders · saved on this device"}</p>
 
       {!report ? <Skeleton height={120} /> : (
-        <div className="mt-6">
+        <div className="mt-3 grid items-start gap-3 xl:grid-cols-[1.2fr_1fr]">
           <StatStrip items={[
             { label: "Open orders", value: report.open },
             { label: "On hold", value: report.onHold, status: report.onHold > report.open * 0.25 ? "amber" : undefined },
@@ -96,6 +95,13 @@ export default function ServicePage() {
             { label: "Claim numbers due", value: report.claimsMissingRef, status: report.claimsMissingRef ? "amber" : undefined },
             { label: "Customer-pay revenue ($)", value: Math.round(report.customerRevenue) },
           ]} />
+          <Card title="Orders by stage">
+            <Chart height={216} option={() => ({
+                tooltip: { trigger: "axis", axisPointer: { type: "shadow" } }, grid: { left: 8, right: 16, top: 12, bottom: 8, containLabel: true },
+                xAxis: { type: "value", minInterval: 1 }, yAxis: { type: "category", inverse: true, data: STAGES.map((s) => s.label) },
+                series: [{ type: "bar", barWidth: "55%", data: STAGES.map((s) => ({ value: report.byStage[s.id], itemStyle: { color: s.id === "on_hold" ? STATUS.warn : PALETTE[0] } })) }],
+            })} />
+          </Card>
         </div>
       )}
 
@@ -144,13 +150,6 @@ export default function ServicePage() {
         <>
           <SectionTitle sub="Where the work is, who is doing it, and how it is paid">Reports</SectionTitle>
           <div className="grid gap-4 lg:grid-cols-2">
-            <Card title="Orders by stage">
-              <Chart height={240} option={() => ({
-                tooltip: { trigger: "axis", axisPointer: { type: "shadow" } }, grid: { left: 8, right: 16, top: 12, bottom: 8, containLabel: true },
-                xAxis: { type: "value", minInterval: 1 }, yAxis: { type: "category", inverse: true, data: STAGES.map((s) => s.label) },
-                series: [{ type: "bar", barWidth: "55%", data: STAGES.map((s) => ({ value: report.byStage[s.id], itemStyle: { color: s.id === "on_hold" ? STATUS.warn : PALETTE[0] } })) }],
-              })} />
-            </Card>
             <Card title="Charges by pay type" sub="All orders: labour at the billed hours plus parts">
               <Chart height={240} option={() => ({
                 tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: (v) => money(Number(v)) }, grid: { left: 8, right: 16, top: 12, bottom: 8, containLabel: true },

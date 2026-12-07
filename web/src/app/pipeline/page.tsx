@@ -4,7 +4,7 @@ import Link from "next/link";
 import { WorkTree } from "@/components/work-tree";
 import { Pull } from "@/components/bits/fleetops-bits";
 import { CheckCircle, UploadSimple, WarningCircle, XCircle } from "@phosphor-icons/react";
-import { Chart } from "@/components/chart";
+import { Chart, tokens } from "@/components/chart";
 import { useEngine } from "@/components/engine-provider";
 import { Card, PageHeader, SectionTitle, Skeleton } from "@/components/ui";
 
@@ -17,32 +17,24 @@ export default function PipelinePage() {
   return (
     <>
       <PageHeader eyebrow="Govern" title="The pipeline, running in your browser">
-        The same SQL files as the Python package (<code>fleetkpi build</code>), executed by DuckDB-WASM on this page: ingest, settings,
-        validation rules, staging → intermediate → marts, then data tests. Import your own fleet to run it on yours; nothing is uploaded anywhere.
+        Track imports, validation, SQL model builds, and data tests on this device.
       </PageHeader>
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <Card title="Stages" sub={log ? `${log.dataset} · snapshot ${log.snapshot.slice(0, 10) || "–"} · ${(log.totalMs / 1000).toFixed(2)} s total` : "Starting…"}>
-          {log ? (
-            <ol className="space-y-2">
-              {log.stages.map((s, i) => {
-                const Icon = s.status === "ok" ? CheckCircle : s.status === "warn" ? WarningCircle : XCircle;
-                const c = s.status === "ok" ? "var(--good)" : s.status === "warn" ? "var(--warn)" : "var(--bad)";
-                return (
-                  <li key={s.name} className="flex items-start gap-3 rounded-xl border border-border bg-panel-2 px-3 py-2.5">
-                    <Icon size={20} weight="fill" style={{ color: c }} className="mt-0.5 shrink-0" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[13.5px] font-medium">{i + 1}. {s.name}</p>
-                      <p className="text-[12.5px] text-muted">{s.detail}</p>
-                    </div>
-                    <span className="tnum text-[12px] text-faint">{s.ms < 1000 ? `${s.ms.toFixed(0)} ms` : `${(s.ms / 1000).toFixed(2)} s`}</span>
-                  </li>
-                );
-              })}
-            </ol>
-          ) : <Skeleton />}
+        <Card title="Time by pipeline stage" sub={log ? `${(log.totalMs / 1000).toFixed(2)} s total · ${log.dataset}` : "Waiting for the pipeline"}>
+          {log?.stages.length ? <Chart height={212} option={(dark) => {
+            const theme = tokens(dark);
+            return {
+              grid: { left: 8, right: 20, top: 8, bottom: 8, containLabel: true },
+              tooltip: { trigger: "axis", valueFormatter: (value) => `${Number(value).toFixed(0)} ms` },
+              xAxis: { type: "value", axisLabel: { formatter: "{value} ms" } },
+              yAxis: { type: "category", inverse: true, data: log.stages.map((stage) => stage.name) },
+              series: [{ type: "bar", barMaxWidth: 14, data: log.stages.map((stage) => ({
+                value: stage.ms, itemStyle: { color: stage.status === "ok" ? theme.accent : stage.status === "warn" ? theme.warn : theme.bad },
+              })) }],
+            };
+          }} /> : busy ? <Skeleton height={212} /> : <p className="text-sm text-muted">Run a build to measure stage timings.</p>}
         </Card>
-
         <Card title="Run it on your fleet" sub="Import your vehicle list, registration cards and service history; the same pipeline runs on them here, in your browser.">
           <div className="flex flex-col gap-2">
             <Pull block><Link href="/import/" className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-[14px] font-medium text-on-accent transition hover:opacity-90 active:scale-[0.98]">
@@ -62,6 +54,28 @@ export default function PipelinePage() {
               </button>
             </div>
           </div>
+        </Card>
+      </div>
+      <div className="mt-3">
+        <Card title="Stages" sub={log ? `${log.dataset} · snapshot ${log.snapshot.slice(0, 10) || "–"} · ${(log.totalMs / 1000).toFixed(2)} s total` : "Starting…"}>
+          {log ? (
+            <ol className="space-y-2">
+              {log.stages.map((s, i) => {
+                const Icon = s.status === "ok" ? CheckCircle : s.status === "warn" ? WarningCircle : XCircle;
+                const c = s.status === "ok" ? "var(--good)" : s.status === "warn" ? "var(--warn)" : "var(--bad)";
+                return (
+                  <li key={s.name} className="flex items-start gap-3 rounded-xl border border-border bg-panel-2 px-3 py-2.5">
+                    <Icon size={20} weight="fill" style={{ color: c }} className="mt-0.5 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13.5px] font-medium">{i + 1}. {s.name}</p>
+                      <p className="text-[12.5px] text-muted">{s.detail}</p>
+                    </div>
+                    <span className="tnum text-[12px] text-faint">{s.ms < 1000 ? `${s.ms.toFixed(0)} ms` : `${(s.ms / 1000).toFixed(2)} s`}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : <Skeleton />}
         </Card>
       </div>
 

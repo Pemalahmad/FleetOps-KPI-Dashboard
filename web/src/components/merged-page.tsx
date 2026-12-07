@@ -85,7 +85,7 @@ export function MergedPage({ tabs, label, fallback }: { tabs: MergedTab[]; label
 
   const View = tabs.find((t) => t.id === active)?.View ?? tabs[0].View;
   return <>
-    <div ref={list} role="tablist" aria-label={label} onKeyDown={keys} className="workspace-tabs mb-5">
+    <div ref={list} role="tablist" aria-label={label} onKeyDown={keys} className="workspace-tabs mb-3">
       {tabs.map((t) => {
         const on = t.id === active;
         return <button key={t.id} type="button" role="tab" id={`tab-${t.id}`} aria-selected={on} aria-controls={`panel-${t.id}`} tabIndex={on ? 0 : -1}

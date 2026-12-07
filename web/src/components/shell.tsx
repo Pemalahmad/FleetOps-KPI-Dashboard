@@ -121,6 +121,10 @@ function LegalLinks({ className = "" }: { className?: string }) {
   );
 }
 
+function FleetOpsMark() {
+  return <span className="fleetops-mark" aria-hidden="true" />;
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const team = useTeam();
@@ -130,8 +134,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <a href="#main-content" className="skip-link">Skip to content</a>
       <OfflineRegistration />
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-border bg-panel px-3 py-5 lg:flex">
-        <Link href="/" className="mb-6 flex items-center gap-2.5 px-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-[13px] font-bold text-on-accent">F</span>
+        <Link href="/" className="mb-5 flex items-center gap-2.5 px-2">
+          <FleetOpsMark />
           <span className="leading-tight">
             <span className="block text-[14px] font-semibold">FleetOps KPI</span>
             <span className="block text-[11px] text-muted">Three Clocks Doctrine</span>
@@ -162,7 +166,10 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="min-w-0 flex-1">
         <div className="sticky top-0 z-10 border-b border-border bg-bg/85 px-4 py-3 backdrop-blur md:px-8">
           <div className="mx-auto flex max-w-[1416px] items-center justify-between gap-4">
-            <Status />
+            <div className="flex min-w-0 items-center gap-2">
+              <Link href="/" aria-label="FleetOps KPI home" className="shrink-0 rounded-lg lg:hidden"><FleetOpsMark /></Link>
+              <Status />
+            </div>
             <div className="flex items-center gap-2">
               {team.session && <Link href="/ehs/#inbox" className="ops-button text-xs" aria-label={`Team notifications, ${unread} unread`}>Team alerts {unread || ""}</Link>}
               <ThemeToggle />
@@ -171,7 +178,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <MobileNav path={path} />
           <div className="mx-auto mt-2.5 max-w-[1416px]"><Regions /></div>
         </div>
-        <main id="main-content" tabIndex={-1} className="app-frame w-full px-4 py-8 md:px-8"><UnlockBanner /><TeamCaseSync /><LiveDriver /><div key={path} className="route-in">{children}</div></main>
+        <main id="main-content" tabIndex={-1} className="app-frame w-full px-4 py-4 md:px-8 md:py-5"><UnlockBanner /><TeamCaseSync /><LiveDriver /><div key={path} className="route-in">{children}</div></main>
         <footer className="w-full px-4 pb-8 md:px-8 lg:hidden"><LegalLinks /></footer>
       </div>
     </div>

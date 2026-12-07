@@ -4,20 +4,13 @@ import Link from "next/link";
 import type { PipelineLog } from "@/lib/engine";
 
 /**
- * The pipeline drawn as a workflow canvas: a window with the run log on the left and nodes on a dotted canvas, each with
- * its inputs and outputs, wired output-to-input. Every number is this browser's run. Motion is SMIL inside the SVG (no
- * script) and is hidden when the reader prefers reduced motion. Nothing here is a control except the output links.
+ * The pipeline drawn as a workflow canvas: a run log and the processing steps, wired output-to-input.
+ * Every number is from this browser’s run. Output links open the corresponding fleet screens.
  */
 const VW = 1240, VH = 620, CANVAS_X = 312, NODE_W = 160;
 
 type Out = { label: string; value?: string };
 type Node = { id: string; x: number; y: number; title: string; kind: string; glyph: string; tint: string; input?: string; outputs: Out[]; href?: string };
-
-const AGENTS = [
-  { name: "Validator", color: "#2dd4bf" },
-  { name: "SQL engine", color: "#facc15" },
-  { name: "Test runner", color: "#a78bfa" },
-];
 
 const nodeH = (n: Node) => 46 + (n.input ? 26 : 0) + (n.outputs.length ? 22 + n.outputs.length * 24 + 6 : 0);
 const outY = (n: Node, i: number) => n.y + 46 + (n.input ? 26 : 0) + 22 + i * 24 + 10;
@@ -65,26 +58,18 @@ export function WorkTree({ log }: { log: PipelineLog }) {
     ...outs.map((o) => wire(tests, 0, o)),
   ];
 
-  const cursors = [
-    { a: AGENTS[0], pts: [[check.x + 120, check.y + 70], [check.x + 150, check.y + 120], [files.x + 140, files.y + 90], [check.x + 120, check.y + 70]] },
-    { a: AGENTS[1], pts: [[sql.x + 130, sql.y + 96], [sql.x + 60, sql.y + 140], [sql.x + 150, sql.y + 120], [sql.x + 130, sql.y + 96]] },
-    { a: AGENTS[2], pts: [[tests.x + 120, tests.y + 100], [outs[1].x + 40, outs[1].y + 50], [outs[2].x + 60, outs[2].y + 40], [tests.x + 120, tests.y + 100]] },
-  ];
-
   return (
     <div className="overflow-x-auto">
       <svg viewBox={`0 0 ${VW} ${VH}`} className="wf block min-w-[960px]" role="img"
         aria-label={`Pipeline run: ${loaded.length} tables loaded, ${rules} rules checked with ${warns} warnings and ${errors} errors, ${log.models.length} SQL models built, ${passed} of ${log.tests.length} tests passed; outputs feed the garage, fleet register, analytics and metric network.`}>
         <defs>
-          <pattern id="wf-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" className="wf-dot" /></pattern>
           <clipPath id="wf-canvas"><rect x={CANVAS_X} y="48" width={VW - CANVAS_X - 12} height={VH - 60} rx="10" /></clipPath>
         </defs>
 
         {/* window */}
         <rect x="0" y="0" width={VW} height={VH} rx="22" className="wf-frame" />
         <g transform="translate(22,15)">
-          <rect width="18" height="18" rx="5" className="wf-logo" /><text x="5" y="13" className="wf-logo-text">F</text>
-          <text x="28" y="13.5" className="wf-title">FleetOps pipeline</text>
+          <text x="0" y="13.5" className="wf-title">FleetOps pipeline</text>
           <rect x="138" y="1" width="68" height="16" rx="4" className="wf-chip" /><text x="146" y="12.5" className="wf-chip-text">{log.snapshot.slice(0, 10)}</text>
         </g>
         <g transform={`translate(${VW - 150},13)`}>
@@ -100,7 +85,6 @@ export function WorkTree({ log }: { log: PipelineLog }) {
             <p className="wf-brief">Build the fleet report from {loaded.length} tables: check, model, test, then publish to the garage, register, analytics and network.</p>
           </foreignObject>
           <g transform="translate(14,104)">
-            {AGENTS.map((a, i) => <rect key={a.name} x={i * 14} y="0" width="11" height="11" rx="3" fill={a.color} />)}
             <text x="50" y="9.5" className="wf-log-strong">Pipeline ran</text>
             <text x={CANVAS_X - 54} y="9.5" textAnchor="end" className="wf-log-dim">{(log.totalMs / 1000).toFixed(1)} s</text>
             <text x="0" y="34" className="wf-mono">PROGRESS</text>
@@ -122,18 +106,12 @@ export function WorkTree({ log }: { log: PipelineLog }) {
 
         {/* canvas */}
         <rect x={CANVAS_X} y="48" width={VW - CANVAS_X - 12} height={VH - 60} rx="10" className="wf-canvas" />
-        <rect x={CANVAS_X} y="48" width={VW - CANVAS_X - 12} height={VH - 60} rx="10" fill="url(#wf-dots)" />
         <g clipPath="url(#wf-canvas)">
-          {wires.map((d, i) => (
-            <g key={i}>
-              <path d={d} pathLength={1} className="wf-wire" style={{ animationDelay: `${200 + i * 60}ms` }} />
-              <circle r="2.6" className="wf-packet"><animateMotion dur={`${2.2 + (i % 4) * 0.3}s`} begin={`${(i * 0.27) % 2}s`} repeatCount="indefinite" path={d} /></circle>
-            </g>
-          ))}
-          {nodes.map((n, idx) => {
+          {wires.map((path) => <path key={path} d={path} className="wf-wire" />)}
+          {nodes.map((n) => {
             const h = nodeH(n);
             const body = (
-              <g transform={`translate(${n.x},${n.y})`} className={n.href ? "wf-node wf-link" : "wf-node"} style={{ animationDelay: `${idx * 110}ms` }}>
+              <g transform={`translate(${n.x},${n.y})`} className={n.href ? "wf-node wf-link" : "wf-node"}>
                 <rect width={NODE_W} height={h} rx="9" className="wf-card" />
                 <rect x="10" y="10" width="26" height="26" rx="6" fill={n.tint} className="wf-icon" />
                 <text x="23" y="28" textAnchor="middle" className="wf-glyph">{n.glyph}</text>
@@ -165,14 +143,6 @@ export function WorkTree({ log }: { log: PipelineLog }) {
             );
             return n.href ? <Link key={n.id} href={n.href} aria-label={`Open ${n.title}`}>{body}</Link> : <g key={n.id}>{body}</g>;
           })}
-          {cursors.map(({ a, pts }, i) => (
-            <g key={a.name} className="wf-cursor">
-              <animateMotion dur={`${7 + i * 1.5}s`} begin={`${i * 0.8}s`} repeatCount="indefinite" path={"M" + pts.map((p) => p.join(",")).join(" L")} />
-              <path d="M0,0 L0,15 L4.2,11 L8.6,18 L11,16.8 L6.8,10 L12.4,9.6 Z" fill={a.color} className="wf-arrow" />
-              <rect x="13" y="13" width={a.name.length * 7 + 14} height="20" rx="4" fill={a.color} />
-              <text x="20" y="27" className="wf-tag">{a.name}</text>
-            </g>
-          ))}
         </g>
       </svg>
     </div>

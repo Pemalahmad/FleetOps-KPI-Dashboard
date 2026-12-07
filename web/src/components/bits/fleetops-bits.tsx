@@ -19,7 +19,7 @@ import { useSoftwareGL, useTheme } from "../use-theme";
 /** A card whose border and surface catch a soft light that follows the pointer. */
 export function SpotCard({ children, className = "", style }: { children: ReactNode; className?: string; style?: CSSProperties }) {
   const dark = useTheme();
-  const pad = /(^|\s)!?p-/.test(className) ? "" : "!p-5";
+  const pad = /(^|\s)!?p-/.test(className) ? "" : "!p-4";
   return (
     <SpotlightCard theme={dark ? "dark" : "light"} spotlightColor={dark ? "#4c82ff" : "#105bff"} intensity={dark ? 0.14 : 0.09}
       spotlightSize={300} borderGlow={0.55} flare={false}

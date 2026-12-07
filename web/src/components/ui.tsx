@@ -44,7 +44,7 @@ export function PageHeader({ eyebrow, title, children, asOf = false }: { eyebrow
     <header className="page-head">
       <p className="page-eyebrow">{eyebrow}</p>
       <h1 className="page-title">{title}</h1>
-      {children && <p className="mt-2 max-w-3xl text-[14px] leading-relaxed text-muted">{children}</p>}
+      {children && <p className="mt-1.5 max-w-3xl text-[13px] leading-relaxed text-muted">{children}</p>}
       {asOf && <AsOf />}
     </header>
   );
@@ -56,7 +56,7 @@ export function SectionTitle({ children, sub }: { children: ReactNode; sub?: Rea
     <div className="section-head">
       <h2 className="page-eyebrow">{children}</h2>
       {sub && (
-        <p className="mt-2 max-w-4xl text-[17px] font-medium leading-snug tracking-[-0.015em] md:text-[19px]">
+        <p className="mt-1 max-w-4xl text-[13px] leading-relaxed text-muted">
           {lead === null ? sub : <>{lead}{rest && <span className="text-muted">{rest}</span>}</>}
         </p>
       )}

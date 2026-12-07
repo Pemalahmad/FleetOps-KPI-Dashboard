@@ -160,8 +160,7 @@ export default function Overview() {
   return (
     <>
       <PageHeader asOf eyebrow={region ?? "Network"} title="Fleet operations, as one system">
-        Every number below is computed in your browser by the same tested SQL pipeline, and every KPI is connected to the north
-        star by exact algebra or a measured driver. Open the <Link href="/overview/#network" className="text-accent-ink underline-offset-2 hover:underline">metric network</Link> to see the maths.
+        Track off-road hours and their operating drivers. <Link href="/overview/#network" className="text-accent-ink hover:underline">Explore the metric network</Link>.
       </PageHeader>
 
       {log?.mode === "registry" && (
@@ -174,7 +173,6 @@ export default function Overview() {
         </Card>
       )}
 
-      <LivePanel focus="fleet" />
       <section className="ov-hero" aria-label="Headline indicators">
         <div className="ov-north">
           <div className="ov-north-label">
@@ -234,6 +232,8 @@ export default function Overview() {
         { label: "Insurance valid", value: extra?.ins_valid, target: 99, near: 2 },
         { label: "Fleet health", value: extra?.health, target: 80, near: 10, detail: "Score out of 100" },
       ]} />
+
+      <LivePanel focus="fleet" />
 
       <SectionTitle sub={`${WALL.reduce((n, g) => n + g.items.length, 0)} indicators for ${region ?? "the network"}, report month. Values in amber or red are off target; the change is against last month.`}>Every KPI</SectionTitle>
       <div className="kpi-wall">

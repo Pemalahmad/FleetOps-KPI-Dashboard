@@ -31,7 +31,7 @@ The first pilot is designed for a Dubai rental depot with 20–100 vehicles, usi
 
 ## Dashboard overview
 
-Analytics shows fleet activity, KPI trends, and the metric network. The screenshots use the synthetic Sahra Mobility demo. FleetOps shares the [EBITDA Simulator](https://github.com/Pemalahmad/ebitda-value-lever-simulator) palette and chart styling. Plus Jakarta Sans and IBM Plex Mono are bundled for offline use.
+The Overview starts with off-road hours, KPI trends, and the fleet activity chart. Dispatch Lab compares rules visually, Service Board shows workload by stage, and Pipeline shows measured build times. The screenshots use the synthetic Sahra Mobility demo. FleetOps shares the [EBITDA Simulator](https://github.com/Pemalahmad/ebitda-value-lever-simulator) palette and chart styling. Plus Jakarta Sans and IBM Plex Mono are bundled for offline use.
 
 **Desktop** · [Light mode](docs/screenshots/overview-desktop-light.png) · [Dark mode](docs/screenshots/overview-desktop-dark.png)
 
