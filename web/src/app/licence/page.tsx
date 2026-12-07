@@ -4,7 +4,7 @@ import { Chart, PALETTE, STATUS } from "@/components/chart";
 import { regionWhere, useEngine, useSql } from "@/components/engine-provider";
 import { Card, PageHeader, SectionTitle, Skeleton, EmptyRow, StatStrip } from "@/components/ui";
 import { months } from "@/lib/chart-helpers";
-import { GccCompliance, GateChip } from "@/components/gcc-compliance";
+import { GccCompliance } from "@/components/gcc-compliance";
 
 const STATUS_COLOR: Record<string, string> = { Valid: PALETTE[1], Expiring: STATUS.warn, Expired: STATUS.bad, Unknown: "#DDE1EA" };
 
@@ -28,8 +28,10 @@ function GateTile({ gate }: { gate: Gate }) {
               {[{ n: held, tone: "var(--bad)" }, ...rest].map((s, i) => s.n > 0 && <span key={i} style={{ flexGrow: s.n, background: s.tone }} />)}
             </div>
           )}
-          <ul className="mt-3 flex flex-wrap gap-1.5">
-            {rest.map((r) => <li key={r.word}><GateChip word={r.word} n={r.n} tone={r.tone} /></li>)}
+          <ul className="licence-rows mt-3">
+            {rest.map((r) => (
+              <li key={r.word} data-zero={r.n === 0 || undefined}><span><i style={{ background: r.tone }} aria-hidden />{r.word}</span><b className="tnum">{r.n.toLocaleString()}</b></li>
+            ))}
           </ul>
         </>
       )}

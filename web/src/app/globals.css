@@ -630,3 +630,30 @@ button:disabled { cursor: not-allowed; }
 @media (min-width: 768px) and (max-width: 1279.98px) { .kpi-wall > .kpi-group[data-wide] .kpi-group-body > .kpi-row:nth-child(odd):nth-last-child(-n + 2), .kpi-wall > .kpi-group[data-wide] .kpi-group-body > .kpi-row:nth-child(odd):nth-last-child(-n + 2) ~ .kpi-row { border-bottom: none; } }
 @media (min-width: 1280px) { .kpi-wall > .kpi-group[data-wide] .kpi-group-body > .kpi-row:nth-child(3n + 1):nth-last-child(-n + 3), .kpi-wall > .kpi-group[data-wide] .kpi-group-body > .kpi-row:nth-child(3n + 1):nth-last-child(-n + 3) ~ .kpi-row { border-bottom: none; } }
 /* ── end Analytics KPI wall ── */
+
+/* ── Alignment pass: one rhythm per row of widgets ── */
+/* Daily command: GCC evidence rows get room to breathe; each country reads on two lines, never three. */
+.command-compliance li { min-height: 52px; padding-block: 8px; }
+.command-compliance small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Garage floor: plate on its own line, model under it, so neither is cut off in a narrow zone. */
+.garage-bay { flex-direction: column; align-items: stretch; gap: 1px; }
+/* Live panel: the four numbers fill the panel's height, level with the chart and the feed. */
+.live-grid { align-items: stretch; }
+.live-nums { grid-auto-rows: 1fr; align-content: stretch; }
+.live-num { justify-content: center; }
+/* Service board: subtitles take two lines in every tile, so the headline numbers share one baseline. */
+.svc-grid > .card > header p { display: -webkit-box; min-height: calc(2 * 1.45em); overflow: hidden; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.svc-board { align-items: stretch; }
+/* Licence gates: where the rest stand, as rows with the counts in one column. */
+.licence-rows { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.licence-rows > li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; border-bottom: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+.licence-rows > li > span { display: inline-flex; align-items: center; gap: 8px; }
+.licence-rows i { width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; }
+.licence-rows b { font-family: var(--font-mono, ui-monospace, monospace); font-weight: 500; color: var(--text); }
+.licence-rows > li[data-zero] b { color: var(--faint); }
+/* Replace or keep: four equal filter columns; the chart spans the page width like everything around it. */
+@media (min-width: 641px) {
+  .rp-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 10px 20px; }
+  .rp-filter .rp-select { width: 100%; max-width: none; }
+}
+.rp-chart { max-width: none; }

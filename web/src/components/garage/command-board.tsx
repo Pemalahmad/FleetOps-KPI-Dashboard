@@ -292,7 +292,7 @@ export function DailyCommandBoard({
           {regions.length ? <ul>{regions.slice(0, 7).map((item) => {
             const state = item.blocked ? "blocked" : item.unknown ? "unknown" : "ready";
             const word = item.blocked ? `${item.blocked} held` : item.unknown ? `${item.unknown} verify` : "Evidence clear";
-            return <li key={item.region}><div><b>{item.region}</b><small>{NUM.format(item.ready)} of {NUM.format(item.total)} pass the applicable document checks</small></div><span className={`command-region-${state}`}>{word}{item.blocked && item.unknown ? ` / ${item.unknown} verify` : ""}</span></li>;
+            return <li key={item.region}><div><b>{item.region}</b><small>{NUM.format(item.ready)} of {NUM.format(item.total)} pass document checks</small></div><span className={`command-region-${state}`}>{word}{item.blocked && item.unknown ? ` / ${item.unknown} verify` : ""}</span></li>;
           })}</ul> : <div className="command-clear"><ShieldCheck size={21} /><div><b>No country evidence loaded</b><span>Import fleet regions and document dates to populate this review.</span></div></div>}
           {vehicles.some((vehicle) => !vehicle.row.gcc_country_code) && <p className="command-scope-note">Vehicles outside the GCC rule pack or with no region use the vehicle action queue.</p>}
           </div>
