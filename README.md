@@ -8,11 +8,11 @@
 [![CodeQL](https://github.com/Pemalahmad/FleetOps-KPI-Dashboard/actions/workflows/codeql.yml/badge.svg)](https://github.com/Pemalahmad/FleetOps-KPI-Dashboard/actions/workflows/codeql.yml)
 [![Dependency security](https://github.com/Pemalahmad/FleetOps-KPI-Dashboard/actions/workflows/security-audit.yml/badge.svg)](https://github.com/Pemalahmad/FleetOps-KPI-Dashboard/actions/workflows/security-audit.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Pemalahmad/FleetOps-KPI-Dashboard/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Pemalahmad/FleetOps-KPI-Dashboard)
-[![License](https://img.shields.io/badge/license-FSL--1.1--MIT-6366f1)](LICENSE.md)
+[![License](https://img.shields.io/badge/license-FSL--1.1--MIT-105bff)](LICENSE.md)
 
-[Open dashboard](https://pemalahmad.github.io/FleetOps-KPI-Dashboard/) · [Practice a damage case](#practice-the-release-workflow) · [Run locally](#run-locally) · [Read the docs](#documentation)
+[Open dashboard](https://pemalahmad.github.io/FleetOps-KPI-Dashboard/) · [Dashboard screenshots](#dashboard-overview) · [Practice a damage case](#practice-the-release-workflow) · [Run locally](#run-locally) · [Read the docs](#documentation)
 
-<img src="docs/social-preview.png" alt="FleetOps KPI visual garage with operational work zones" width="100%" />
+<img src="docs/screenshots/overview-desktop-light.png" alt="FleetOps Analytics in light mode with compact navigation, live fleet metrics, and KPI trends" width="100%" />
 
 </div>
 
@@ -29,9 +29,29 @@ The included Sahra Mobility demo is synthetic: 6,500 vehicles, 15 workshops, 7 m
 
 The first pilot is designed for a Dubai rental depot with 20–100 vehicles, using its existing fleet and workshop exports. [Four-week pilot and scorecard](docs/CASE_STUDY.md#four-week-depot-pilot)
 
-Daily command and Analytics use compact headers, responsive tabs, and the [EBITDA Simulator](https://github.com/Pemalahmad/ebitda-value-lever-simulator) palette and chart styling in light and dark mode. Plus Jakarta Sans and IBM Plex Mono are bundled for offline use.
+## Dashboard overview
 
-![FleetOps Analytics in dark mode, with its KPI grid and fleet charts](docs/web-overview.gif)
+Analytics shows fleet activity, KPI trends, and the metric network. The screenshots use the synthetic Sahra Mobility demo. FleetOps shares the [EBITDA Simulator](https://github.com/Pemalahmad/ebitda-value-lever-simulator) palette and chart styling. Plus Jakarta Sans and IBM Plex Mono are bundled for offline use.
+
+**Desktop** · [Light mode](docs/screenshots/overview-desktop-light.png) · [Dark mode](docs/screenshots/overview-desktop-dark.png)
+
+<details>
+<summary>Mobile screenshots</summary>
+
+| Light mode | Dark mode |
+| --- | --- |
+| <img src="docs/screenshots/overview-mobile-light.png" alt="FleetOps Analytics on a phone in light mode" width="280" /> | <img src="docs/screenshots/overview-mobile-dark.png" alt="FleetOps Analytics on a phone in dark mode" width="280" /> |
+
+</details>
+
+[Open Analytics](https://pemalahmad.github.io/FleetOps-KPI-Dashboard/overview/)
+
+<details>
+<summary>Overview recording</summary>
+
+![FleetOps Analytics recording in dark mode](docs/web-overview.gif)
+
+</details>
 
 ## Watch it in two minutes
 
