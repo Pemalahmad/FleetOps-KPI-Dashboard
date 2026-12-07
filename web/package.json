@@ -17,7 +17,6 @@
     "demo-preview": "npm run build && node scripts/demo-preview.mjs && npm run build",
     "gifs": "node scripts/capture-gifs.mjs",
     "ship-check": "node scripts/ship-check.mjs",
-    "lint-skills": "node scripts/lint-skills.mjs",
     "papercut": "node scripts/log-papercut.mjs"
   },
   "dependencies": {

@@ -5,9 +5,6 @@
 **Review vehicle holds, work the damage case, and record who cleared the vehicle for return to service.**
 
 [![CI](https://github.com/Pemalahmad/FleetOps-KPI-Dashboard/actions/workflows/ci.yml/badge.svg)](https://github.com/Pemalahmad/FleetOps-KPI-Dashboard/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/Pemalahmad/FleetOps-KPI-Dashboard/actions/workflows/codeql.yml/badge.svg)](https://github.com/Pemalahmad/FleetOps-KPI-Dashboard/actions/workflows/codeql.yml)
-[![Dependency security](https://github.com/Pemalahmad/FleetOps-KPI-Dashboard/actions/workflows/security-audit.yml/badge.svg)](https://github.com/Pemalahmad/FleetOps-KPI-Dashboard/actions/workflows/security-audit.yml)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Pemalahmad/FleetOps-KPI-Dashboard/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Pemalahmad/FleetOps-KPI-Dashboard)
 [![License](https://img.shields.io/badge/license-FSL--1.1--MIT-105bff)](LICENSE.md)
 
 [Open dashboard](https://pemalahmad.github.io/FleetOps-KPI-Dashboard/) · [Dashboard screenshots](#dashboard-overview) · [Practice a damage case](#practice-the-release-workflow) · [Run locally](#run-locally) · [Read the docs](#documentation)
@@ -19,6 +16,12 @@
 FleetOps KPI turns Excel, CSV, Parquet, JSON, and document scans into a device-local fleet workspace. The browser runs the same DuckDB pipeline used by the Python CLI: **71 SQL models, 47 validation rules, and 30 data tests**. Fleet files, OCR and release checks stay in the browser. Configured deployments can opt into signed-in EHS, compliance and ISO registers. The ISO register supports private evidence uploads and audit packs.
 
 The included Sahra Mobility demo is synthetic: 6,500 vehicles, 15 workshops, 7 markets, and 18 months of operational history. It is large enough to exercise the full pipeline without presenting fictional results as industry benchmarks.
+
+## Why I built this
+
+I ran service and fleet operations across the GCC and Türkiye: opening service centers, bringing in outside workshops and growing corporate fleets. The hard part was never the dashboard. It was answering two questions quickly: which vehicles are off the road right now, and what has to happen before each one can go back out. That answer usually sat across a workshop export, a registration spreadsheet and whoever was chasing the car.
+
+FleetOps is the tool I wanted then. It takes the files a fleet already has, works out which vehicles are held and why, and lets you trace every number back to the row it came from. I kept it in the browser on purpose: fleet and driver data is sensitive, and a depot manager should be able to try it without asking IT for a server.
 
 ## Practice the release workflow
 
@@ -65,17 +68,17 @@ The Overview starts with off-road hours, KPI trends, and the fleet activity char
 |---|---|
 | **What needs action today?** | The Daily command board puts critical holds, overdue damage deadlines, renewals, dispatch review, handovers, owners and direct vehicle actions in one operating surface. |
 | **Can this vehicle legally and safely drive?** | Registration, insurance, licence class, preventive maintenance, recalls, repair gates, and source freshness resolve to one next action. |
-| **Where is each car in the workshop, and what was done to it?** | The Service board tracks every repair order from Scheduled to Delivered with a technician on each stage: check-in condition, tyres and odometer in and out, issue, diagnosis and work done, warranty, customer-pay, recall or retrofit lines with claim numbers, estimated vs logged hours, parts, comments, invoices and each vehicle's full service history ([how it works](docs/SERVICE_BOARD.md)). |
-| **Which dispatch rule should we run?** | The Dispatch lab runs the same simulated day through shortest-distance, highest-margin, least-deadhead and earliest-deadline dispatch for vans, buses or trucks, and compares on-time delivery, empty-mile ratio, driver utilisation, turnaround and margin with 95% confidence intervals ([model](docs/DISPATCH_LAB.md)). |
-| **What is a delivery operation worth fixing in Saudi Arabia or the GCC?** | The Last-mile deal desk, next to the Dispatch lab, builds the business case for a retailer or grocer: the cost of moving orders from third-party carriers to a captive fleet, the full cost of a failed delivery, routing payback by network size, Ramadan and midday-ban capacity, and nine sourced Saudi and UAE rules, ending in a one-page steering memo. |
+| **Where is each car in the workshop, and what was done to it?** | The Service board follows each repair order from booking to delivery, with the job sheet, hours, parts, invoice and the vehicle's service history ([how it works](docs/SERVICE_BOARD.md)). |
+| **Which dispatch rule should we run?** | The Dispatch lab runs one simulated day through four dispatch rules and compares on-time delivery, empty miles, utilisation and margin ([model](docs/DISPATCH_LAB.md)). |
+| **Is a delivery operation in Saudi Arabia or the GCC worth fixing?** | The Last-mile deal desk builds the business case for a retailer: own fleet versus third-party carriers, the real cost of a failed delivery, and Ramadan and midday-ban capacity. |
 | **Is each vehicle legal in its GCC country?** | Every active vehicle is checked against the published registration, insurance, inspection and operating-card rules of the UAE, Saudi Arabia, Qatar, Kuwait, Bahrain or Oman, with the reason, the authority and a dated source. A check of your records, never a certification ([rules](docs/GCC_COMPLIANCE.md)). |
 | **Who owns an overdue GCC inspection or renewal?** | Daily Command records the case owner, manager and follow-up. A confirmed upload that passes the applicable check closes the case and preserves the evidence. |
-| **How do we manage ISO certification?** | The shared tracker records certificate verification, audit dates and findings. Review audit readiness by owner and deadline, attach private evidence, and export the audit pack. Owners receive audit action reminders and managers review overdue actions in Daily Command. [Full fleet SOP](fleetkpi/sops/SOP-10-fleet-iso-certification.md) |
+| **How do we manage ISO certification?** | A shared tracker for certificates, audit dates, findings and evidence, with reminders and an exportable audit pack ([SOP](fleetkpi/sops/SOP-10-fleet-iso-certification.md)). |
 | **Can managers share a case and see their notifications on another device?** | Team cases gives invited managers a shared EHS and compliance register, assignments, a case history and overdue notifications. [Team cases setup](docs/TEAM_CASES.md) |
 | **How are safety and environmental incidents handled?** | The EHS workspace provides standards, an incident SOP, severity-based escalation, an assigned case owner and independent closure review. |
-| **What happens when a vehicle is damaged?** | A damage case holds the vehicle off the road and walks it through severity, safety, evidence, notifications and deadlines, estimate, authorization, repair and quality check, with overdue alerts and an audit trail, before handover is allowed (SOP-09). |
-| **Should we keep this vehicle or replace it, and with an EV or a petrol car?** | The Replace or keep planner prices every vehicle three ways over the same horizon: keep it, replace it now with a new petrol vehicle, or with an electric one. It shows cost per km to date and projected, the break-even year and one recommendation with its reason, plus the fleet's capital needed and saving. Inputs the records lack are editable assumptions, each marked with its source, and every formula is on the page. |
-| **Where is fleet capacity being lost?** | A visual garage and the north star—off-road hours per vehicle per month—connect queue state to availability. |
+| **What happens when a vehicle is damaged?** | A damage case holds the vehicle off the road until evidence, approval, repair and a quality check are recorded (SOP-09). |
+| **Should we keep this vehicle or replace it, and with an EV or a petrol car?** | The Replace or keep planner prices each vehicle three ways, shows the break-even year and gives one recommendation with its reason. Every assumption is editable and every formula is on the page. |
+| **Where is fleet capacity being lost?** | The visual garage and the main metric, off-road hours per vehicle per month, tie the workshop queue to availability. |
 | **Why did the KPI move?** | Exact identities, month-on-month decomposition, measured drivers, confidence intervals, and what-if propagation expose the path. |
 | **Can the number be trusted?** | Every dashboard value traces through the work tree to its source, validation result, SQL model, and data test. |
 
@@ -213,7 +216,7 @@ See the generated [data contract](docs/DATA_CONTRACT.md) for every table, field,
 
 ## Engineering quality
 
-| Layer | Checkable guarantee |
+| Layer | What is checked |
 |---|---|
 | **Warehouse** | Dependency-sorted SQL models, atomic publication, retained last-good build, validation issues with offending row identifiers, and lineage logs. |
 | **Browser** | Static export, strict Content Security Policy, no inline-script escape hatch, offline package, responsive light/dark UI, and reduced-motion support. |
@@ -221,7 +224,7 @@ See the generated [data contract](docs/DATA_CONTRACT.md) for every table, field,
 | **Untrusted input** | Property-based parser tests, spreadsheet formula neutralisation, hostile workbook rendering tests, and authenticated encryption with tamper detection. |
 | **Statistics** | Implemented from first principles and tested against R, SciPy, and statsmodels reference values. |
 | **CI** | Python 3.11 and 3.13, web lint/type/unit/build, Playwright security flows, dependency audits, CodeQL, OpenSSF Scorecard, and a Docker demo build. |
-| **Shipping** | `npm run ship-check` checks the changelog entry, README links, GIF recording scenes, SQL counts and commit trailers, and prints one pass/fail line each; repeated workflows are linted step-by-step instructions in [`.agents/skills/`](.agents/skills/). |
+| **Shipping** | `npm run ship-check` checks the changelog entry, README links, GIF recording scenes and SQL counts, and prints one pass/fail line each. |
 
 Run the same core checks locally:
 
@@ -277,12 +280,12 @@ FleetOps-KPI-Dashboard/
 | [Contributing](CONTRIBUTING.md) | Development workflow and contribution standards |
 | [Changelog](CHANGELOG.md) | User-visible changes by release |
 
-## Scope
+## What it does not do (yet)
 
-- FleetOps imports file-based telematics summaries; it is not a GPS ingestion service.
-- Live demo events are simulated and labelled as such.
-- Notifications are generated from imported evidence and in-app reports; there is no automatic accident detection.
-- The demo company, people, contacts, and results are fictional.
+- It reads telematics exports as files. It does not take live GPS feeds.
+- There is no automatic accident detection. Alerts come from imported evidence and reports people file in the app.
+- Live events in the demo are simulated, and the demo company, people and results are fictional.
+- It has not run with a real depot yet. The [four-week pilot plan](docs/CASE_STUDY.md#four-week-depot-pilot) is how I want to test it, and the GCC rules need a local check before anyone relies on them.
 
 ## Licence
 
@@ -290,4 +293,4 @@ FleetOps-KPI-Dashboard/
 
 ---
 
-Built by [Mohammad Alahmad](https://linkedin.com/in/pemalahmad). The operating model reflects multi-market fleet analytics experience; all demo data is synthetic.
+Built by [Mohammad Alahmad](https://linkedin.com/in/pemalahmad). Feedback from anyone running a fleet is welcome: open an issue.
