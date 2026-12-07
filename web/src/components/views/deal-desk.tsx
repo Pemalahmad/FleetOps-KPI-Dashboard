@@ -11,6 +11,7 @@ import { CHECKED, CONSTRAINTS, FIGURES, SOURCES, STATUS_LABEL } from "@/lib/deal
 import { buildMemo, money, months, pct } from "@/lib/deal-desk/memo";
 import { clockAt, dealDayReplay, openWindow } from "@/lib/live-replay";
 import { LiveReplay } from "@/components/live-replay";
+import LaunchDesk from "@/components/views/deal-desk-launch";
 
 type Op = ReturnType<typeof presetOp>;
 type Season = "normal" | "ramadan" | "summer";
@@ -462,5 +463,7 @@ export default function DealDesk() {
       <button type="button" className="ops-button" onClick={download}>Download .md</button></div>} title="Delivery operation: value assessment">
       <pre className="max-h-[480px] overflow-auto whitespace-pre-wrap font-mono text-[12px] leading-relaxed">{memo}</pre>
     </Card>
+
+    <LaunchDesk op={op} />
   </>;
 }
