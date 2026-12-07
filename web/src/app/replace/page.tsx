@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type CSSProperties } from "react";
 import { Circle, Square, Triangle } from "@phosphor-icons/react";
+import { Chart, PALETTE, STATUS, tokens, useTheme } from "@/components/chart";
 import { regionWhere, useEngine, useSql } from "@/components/engine-provider";
 import { EmptyState, Skeleton } from "@/components/ui";
 import { downloadText, safeCell } from "@/lib/exporters";
@@ -80,6 +81,36 @@ const KIND_WORD: Record<SourceKind, string> = { data: "Your data", settings: "Yo
 const ORDER: Decision[] = ["ev", "ice", "keep", "review"];
 const PAGE = 25;
 
+/**
+ * One colour per recommendation, used for every marker, chip and chart bar on this page, always beside its shape
+ * (square = replace, circle = keep, triangle = review) and its word. Green: replacing with an EV pays; slate: a petrol
+ * replacement pays; grey: no change; amber: needs a look (the warn status, as elsewhere).
+ */
+function decisionTone(dark: boolean): Record<Decision, string> {
+  const t = tokens(dark);
+  return dark ? { ev: t.good, ice: PALETTE[1], keep: t.faint, review: t.warn }
+    : { ev: STATUS.good, ice: PALETTE[3], keep: t.faint, review: STATUS.warn };
+}
+const CHART_SYMBOL: Record<Decision, string> = { ev: "rect", ice: "rect", keep: "circle", review: "triangle" };
+
+/** Age bands for the filter, from the register's age in months. */
+const AGE_BANDS = [
+  { id: "lt2", label: "Under 2 years", test: (m: number) => m < 24 },
+  { id: "2to4", label: "2 to 4 years", test: (m: number) => m >= 24 && m < 48 },
+  { id: "4to6", label: "4 to 6 years", test: (m: number) => m >= 48 && m < 72 },
+  { id: "6plus", label: "6 years or more", test: (m: number) => m >= 72 },
+] as const;
+type Facets = { powertrain: string; model: string; region: string; age: string };
+const NO_FACETS: Facets = { powertrain: "", model: "", region: "", age: "" };
+const inFacets = (p: VehiclePlan, f: Facets) => (!f.powertrain || p.powertrain === f.powertrain) && (!f.model || p.name === f.model)
+  && (!f.region || p.region === f.region) && (!f.age || !!AGE_BANDS.find((b) => b.id === f.age)?.test(p.ageMonths));
+/** Distinct values with their counts, most common first. */
+function options(plans: VehiclePlan[], pick: (p: VehiclePlan) => string | null) {
+  const m = new Map<string, number>();
+  for (const p of plans) { const v = pick(p); if (v) m.set(v, (m.get(v) ?? 0) + 1); }
+  return [...m].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+}
+
 /** A typed assumption, if it is a number inside the field's bounds; otherwise null and the default stays. */
 function valid(key: AssumptionKey, text: string | undefined) {
   const f = FIELDS.find((x) => x.key === key);
@@ -126,9 +157,46 @@ export default function ReplacePage() {
     ...r, age_months: Number(r.age_months), purchase_cost: num(r.purchase_cost), km: Number(r.km), days: Number(r.days), months: Number(r.months),
     depreciation: Number(r.depreciation), energy_cost: num(r.energy_cost), fuel_l: num(r.fuel_l), kwh: num(r.kwh), maintenance_cost: Number(r.maintenance_cost), wear_cost: Number(r.wear_cost),
   }, a, money, stats.data ?? [])), [a, rows.data, money, stats.data]);
-  const summary = plans && a ? summarise(plans, a) : null;
-  const sorted = useMemo(() => plans ? [...plans].sort((x, y) => ORDER.indexOf(x.decision) - ORDER.indexOf(y.decision) || (y.saving ?? -Infinity) - (x.saving ?? -Infinity)) : [], [plans]);
+  // The filters scope every figure, the chart and the list; the recommendation chips and search narrow the list only.
+  const [facets, setFacets] = useState<Facets>(NO_FACETS);
+  const choices = useMemo(() => plans ? {
+    powertrain: options(plans, (p) => p.powertrain), model: options(plans, (p) => p.name || null), region: options(plans, (p) => p.region),
+    age: AGE_BANDS.map((b) => [b.id, plans.filter((p) => b.test(p.ageMonths)).length] as const).filter(([, n]) => n > 0),
+  } : null, [plans]);
+  const scope = useMemo(() => plans ? plans.filter((p) => inFacets(p, facets)) : null, [plans, facets]);
+  const filtered = Object.values(facets).some(Boolean);
+  const summary = scope && a ? summarise(scope, a) : null;
+  const sorted = useMemo(() => scope ? [...scope].sort((x, y) => ORDER.indexOf(x.decision) - ORDER.indexOf(y.decision) || (y.saving ?? -Infinity) - (x.saving ?? -Infinity)) : [], [scope]);
   const visible = sorted.filter((p) => (filter === "all" || p.decision === filter) && (p.id + " " + p.name + " " + (p.region ?? "")).toLowerCase().includes(search.toLowerCase()));
+  const setFacet = (k: keyof Facets, v: string) => { setFacets((f) => ({ ...f, [k]: v })); setShown(PAGE); };
+  const facetWords = [facets.powertrain, facets.model, facets.region, AGE_BANDS.find((b) => b.id === facets.age)?.label.toLowerCase()].filter(Boolean).join(", ");
+  const dark = useTheme();
+  const tone = decisionTone(dark);
+  const toneVars = { "--rp-ev": tone.ev, "--rp-ice": tone.ice, "--rp-keep": tone.keep, "--rp-review": tone.review } as CSSProperties;
+
+  // Recommendation by powertrain, for the filtered vehicles; the chosen chip stays bright, the rest fade.
+  const byPowertrain = useMemo(() => {
+    if (!scope) return null;
+    const rows = options(scope, (p) => p.powertrain).map(([pt]) => pt);
+    const n = Object.fromEntries(ORDER.map((d) => [d, rows.map((pt) => scope.filter((p) => p.powertrain === pt && p.decision === d).length)])) as Record<Decision, number[]>;
+    return { rows, n };
+  }, [scope]);
+  const chartOption = useCallback((isDark: boolean) => {
+    const t = tokens(isDark), c = decisionTone(isDark), rows = byPowertrain?.rows ?? [];
+    return {
+      grid: { left: 8, right: 24, top: 36, bottom: 8, containLabel: true },
+      legend: { top: 0, left: 0, itemWidth: 9, itemHeight: 9, data: ORDER.map((d) => ({ name: DECISION_WORD[d], icon: CHART_SYMBOL[d] })) },
+      tooltip: { trigger: "axis" as const, axisPointer: { type: "shadow" as const } },
+      xAxis: { type: "value" as const, minInterval: 1, axisLabel: { color: t.muted, fontSize: 11 } },
+      yAxis: { type: "category" as const, inverse: true, data: rows, axisLabel: { color: t.text, fontSize: 12 } },
+      series: ORDER.map((d) => ({
+        id: d, name: DECISION_WORD[d], type: "bar" as const, stack: "n", barWidth: 18, cursor: "pointer",
+        itemStyle: { color: c[d], opacity: filter === "all" || filter === d ? 1 : 0.22 },
+        emphasis: { focus: "series" as const },
+        data: byPowertrain?.n[d] ?? [],
+      })),
+    };
+  }, [byPowertrain, filter]);
   const chosen = open ? plans?.find((p) => p.id === open) ?? null : null;
 
   const snapshot = engine.log?.snapshot.slice(0, 10) ?? "";
@@ -145,19 +213,19 @@ export default function ReplacePage() {
     const text = [
       line(["Vehicle", "Make and model", "Powertrain", "Region", "Age (months)", "km a year", `Cost per km to date (${currency})`, `Keep, per km (${currency})`,
         `New petrol, per km (${currency})`, `New EV, per km (${currency})`, `Saving over ${N} years (${currency})`, "Break-even year", "Recommendation", "Reason"]),
-      ...sorted.map((p) => line([p.id, p.name, p.powertrain, p.region, p.ageMonths, r(p.kmPerYear, 0), r(p.costPerKmToDate), r(p.keep?.perKm ?? null), r(p.ice?.perKm ?? null),
+      ...visible.map((p) => line([p.id, p.name, p.powertrain, p.region, p.ageMonths, r(p.kmPerYear, 0), r(p.costPerKmToDate), r(p.keep?.perKm ?? null), r(p.ice?.perKm ?? null),
         r(p.ev?.perKm ?? null), r(p.saving, 0), p.breakEvenYear, DECISION_WORD[p.decision], p.reason])),
       "", line(["Assumption", "Value", "Source"]),
       ...FIELDS.map((f) => line([f.label + (f.unit ? ` (${f.unit})` : ""), a[f.key], draft[f.key] !== undefined && valid(f.key, draft[f.key]) !== null ? "Entered by you" : KIND_WORD[base.sources[f.key].kind] + ": " + base.sources[f.key].note])),
       line(["Depreciation method", a.method, KIND_WORD[base.sources.method.kind]]),
     ].join("\r\n");
-    downloadText(`replace-or-keep-${snapshot || "plan"}.csv`, text);
+    downloadText(`replace-or-keep-${snapshot || "plan"}${filtered || filter !== "all" || search ? "-filtered" : ""}.csv`, text);
   };
 
-  return <div className="sop-page rp-page">
+  return <div className="sop-page rp-page" style={toneVars}>
     <header className="page-head sop-head">
       <h1 className="page-title">Replace or keep</h1>
-      <p>{summary ? <><strong>{count.format(replaced)} of {count.format(summary.vehicles)} vehicles cost less to replace over {N} years.</strong> </> : "Working out each vehicle’s cost. "}
+      <p>{summary ? <><strong>{count.format(replaced)} of {count.format(summary.vehicles)} vehicles cost less to replace over {N} years{filtered ? <> ({facetWords})</> : null}.</strong> </> : "Working out each vehicle’s cost. "}
         {who}, {(region ?? "all regions").toLowerCase() === "all regions" ? "all regions" : region}{snapshot ? <>, data to <time dateTime={snapshot}>{snapshot}</time></> : null}.
         {" "}A planning estimate from your records and the assumptions on this page; confirm prices with a dealer before you buy. <a href="#rp-method">How this is calculated</a></p>
     </header>
@@ -165,16 +233,32 @@ export default function ReplacePage() {
 
     {!plans || !summary || !a || !base ? <Skeleton height={520} /> : plans.length === 0 ? <EmptyState title="No active vehicles with history yet">
       Import a vehicle register with purchase costs, usage and work orders, then this page prices keeping and replacing each vehicle.</EmptyState> : <>
+      {choices && <div className="rp-filters" role="group" aria-label="Filter vehicles">
+        {([["powertrain", "Powertrain", "All powertrains", choices.powertrain], ["model", "Make and model", "All makes and models", choices.model],
+          ["region", "Region", "All regions", choices.region]] as const).map(([k, label, all, opts]) => opts.length > 1 || facets[k] ?
+          <label key={k} className="rp-filter" htmlFor={"rp-f-" + k}><span>{label}</span>
+            <select id={"rp-f-" + k} className="rp-select" value={facets[k]} onChange={(e) => setFacet(k, e.target.value)}>
+              <option value="">{all}</option>{opts.map(([v, n]) => <option key={v} value={v}>{v} ({count.format(n)})</option>)}</select></label> : null)}
+        <label className="rp-filter" htmlFor="rp-f-age"><span>Age</span>
+          <select id="rp-f-age" className="rp-select" value={facets.age} onChange={(e) => setFacet("age", e.target.value)}>
+            <option value="">Any age</option>{choices.age.map(([id, n]) => <option key={id} value={id}>{AGE_BANDS.find((b) => b.id === id)!.label} ({count.format(n)})</option>)}</select></label>
+        <p className="rp-filter-note" aria-live="polite">{filtered ? <>{count.format(summary.vehicles)} of {count.format(plans.length)} vehicles. <button type="button" className="rp-link" onClick={() => { setFacets(NO_FACETS); setShown(PAGE); }}>Clear filters</button></>
+          : <>All {count.format(plans.length)} vehicles</>}</p>
+      </div>}
+
       <section aria-labelledby="rp-fleet">
         <h2 id="rp-fleet" className="rp-h2">Fleet over {N} years</h2>
         <dl className="rp-figures">
-          <div><dt>Replace with EV</dt><dd>{count.format(summary.counts.ev)}</dd></div>
-          <div><dt>Replace with ICE</dt><dd>{count.format(summary.counts.ice)}</dd></div>
-          <div><dt>Keep</dt><dd>{count.format(summary.counts.keep)}</dd></div>
-          <div><dt>Review</dt><dd>{count.format(summary.counts.review)}</dd></div>
+          {ORDER.map((d) => <div key={d}><dt><Mark d={d} />{DECISION_WORD[d]}</dt><dd>{count.format(summary.counts[d])}</dd></div>)}
           <div><dt>Capital needed</dt><dd>{money(summary.capital)}</dd><p>{money(summary.purchase)} to buy, less {money(summary.resale)} from selling the vehicles replaced</p></div>
           <div><dt>Saving over {N} years</dt><dd>{money(summary.saving)}</dd><p>From the recommended replacements, against keeping them</p></div>
         </dl>
+        {byPowertrain && byPowertrain.rows.length > 0 ? <figure className="rp-chart">
+          <figcaption className="rp-caption">Recommendation by powertrain{filtered ? `, ${facetWords}` : ""}. Select a bar to list those vehicles.</figcaption>
+          <Chart option={chartOption} height={72 + byPowertrain.rows.length * 34}
+            onClick={(p) => { const d = ORDER.find((x) => x === p.seriesId); if (d) { setFilter(filter === d ? "all" : d); setShown(PAGE); } }} />
+          <p className="sr-only">{byPowertrain.rows.map((pt, i) => `${pt}: ${ORDER.map((d) => `${byPowertrain.n[d][i]} ${DECISION_WORD[d].toLowerCase()}`).join(", ")}`).join("; ")}.</p>
+        </figure> : null}
       </section>
 
       <section aria-labelledby="rp-vehicles" className="rp-section">
@@ -184,7 +268,7 @@ export default function ReplacePage() {
           <input id="rp-search" type="search" value={search} onChange={(e) => { setSearch(e.target.value); setShown(PAGE); }} placeholder="Search vehicle, model or region" className="sop-search" />
           <div className="sop-tabs" role="group" aria-label="Filter by recommendation">{(["all", ...ORDER] as const).map((id) =>
             <button key={id} aria-pressed={filter === id} onClick={() => { setFilter(id); setShown(PAGE); }}>
-              {id === "all" ? "All" : DECISION_WORD[id]} <span className="tnum text-faint">{count.format(id === "all" ? summary.vehicles : summary.counts[id])}</span></button>)}</div>
+              {id === "all" ? "All" : <><Mark d={id} />{DECISION_WORD[id]}</>} <span className="tnum text-faint">{count.format(id === "all" ? summary.vehicles : summary.counts[id])}</span></button>)}</div>
         </div>
         <div className="rp-scroll"><table className="rp-table rp-vehicles">
           <thead><tr>
@@ -193,7 +277,7 @@ export default function ReplacePage() {
             <th scope="col" className="rp-n">New EV</th><th scope="col" className="rp-n">Break-even</th><th scope="col">Recommendation</th>
           </tr></thead>
           <tbody>{visible.slice(0, shown).map((p) => <Row key={p.id} p={p} perKm={perKm} count={count} open={open === p.id} onOpen={() => { setOpen(open === p.id ? null : p.id); if (open !== p.id) showDetail(); }} />)}
-            {!visible.length && <tr><td colSpan={9} className="py-8 text-center text-muted">No vehicles match. Clear the search or choose All.</td></tr>}</tbody>
+            {!visible.length && <tr><td colSpan={9} className="py-8 text-center text-muted">No vehicles match. Clear the search{filtered ? ", the filters" : ""} or choose All.</td></tr>}</tbody>
         </table></div>
         <p className="rp-more">{visible.length > shown ? <button type="button" className="rp-link" onClick={() => setShown(shown + PAGE)}>Show {Math.min(PAGE, visible.length - shown)} more</button> : null}
           <span>Showing {count.format(Math.min(shown, visible.length))} of {count.format(visible.length)}. Per-km figures include value lost, energy and maintenance.</span></p>
@@ -238,10 +322,14 @@ function showDetail() {
 }
 
 const SHAPE = { ev: Square, ice: Square, keep: Circle, review: Triangle } as const;
+/** The recommendation's shape in its colour (see decisionTone); always shown beside the word. */
+function Mark({ d }: { d: Decision }) {
+  const Icon = SHAPE[d];
+  return <Icon className="rp-mark" data-decision={d} size={9} weight={d === "keep" ? "bold" : "fill"} aria-hidden />;
+}
 /** A shape and a word, so the recommendation never rests on colour. */
 function Verdict({ d }: { d: Decision }) {
-  const Icon = SHAPE[d];
-  return <span className="sop-state rp-verdict" data-decision={d}><Icon size={9} weight={d === "keep" ? "regular" : "fill"} aria-hidden />{DECISION_WORD[d]}</span>;
+  return <span className="sop-state rp-verdict" data-decision={d}><Mark d={d} />{DECISION_WORD[d]}</span>;
 }
 
 function Row({ p, perKm, count, open, onOpen }: { p: VehiclePlan; perKm: (n: number | null) => string; count: Intl.NumberFormat; open: boolean; onOpen: () => void }) {

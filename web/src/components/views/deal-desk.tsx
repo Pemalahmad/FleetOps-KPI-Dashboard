@@ -2,34 +2,25 @@
 
 // Last-mile deal desk: the business case for an enterprise delivery operation in Saudi Arabia and the GCC.
 // The model is plain JavaScript in src/lib/deal-desk; this view only reads it and draws it.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Chart, STATUS, tokens } from "@/components/chart";
 import { Card, PageHeader, SectionTitle } from "@/components/ui";
 import { fleetShift, failureCost, mixCurve, routingCase, routingCurve, seasonView, OPEN_HOURS } from "@/lib/deal-desk/lastmile";
 import { PRESETS, presetOp } from "@/lib/deal-desk/presets";
 import { CHECKED, CONSTRAINTS, FIGURES, SOURCES, STATUS_LABEL } from "@/lib/deal-desk/constraints";
-import { buildMemo, money, months, pct } from "@/lib/deal-desk/memo";
+import { money, months, pct } from "@/lib/deal-desk/memo";
+import { useOperator } from "@/lib/deal-desk/operator-store";
 import { clockAt, dealDayReplay, openWindow } from "@/lib/live-replay";
 import { LiveReplay } from "@/components/live-replay";
 import LaunchDesk from "@/components/views/deal-desk-launch";
 
 type Op = ReturnType<typeof presetOp>;
 type Season = "normal" | "ramadan" | "summer";
-const STORE = "fleetops.deal-desk.v1";
-
 const get = (o: unknown, path: string): number => path.split(".").reduce<unknown>((x, k) => (x as Record<string, unknown>)?.[k], o) as number;
 function setPath<T>(o: T, path: string, value: number): T {
   const [k, ...rest] = path.split(".");
   const obj = o as Record<string, unknown>;
   return { ...obj, [k]: rest.length ? setPath(obj[k], rest.join("."), value) : value } as T;
-}
-
-function load(): { preset: string; op: Op } {
-  try {
-    const s = JSON.parse(localStorage.getItem(STORE) ?? "null");
-    if (s && PRESETS.some((p) => p.id === s.preset) && typeof s.op?.stores === "number") return s;
-  } catch { /* a damaged save falls back to the first operator */ }
-  return { preset: PRESETS[0].id, op: presetOp(PRESETS[0].id) };
 }
 
 function Slider({ op, base, path, label, min, max, step, show, hint, set }: {
@@ -215,13 +206,12 @@ function ConstraintKpis({ op, m, p, isKsa }: { op: Op; m: (v: number) => string;
   </>;
 }
 
-export default function DealDesk() {
-  const [state, setState] = useState(load);
+/** embedded: inside the market-entry page, which already shows the title and the operator picker. */
+export default function DealDesk({ embedded = false }: { embedded?: boolean } = {}) {
+  const [state, setState] = useOperator();
   const [season, setSeason] = useState<Season>("ramadan");
-  const [copied, setCopied] = useState(false);
   const { op } = state;
   const base = useMemo(() => presetOp(state.preset), [state.preset]);
-  useEffect(() => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { /* storage blocked */ } }, [state]);
 
   const set = (path: string, v: number) => setState((s) => ({ ...s, op: setPath(s.op, path, v) }));
   const cur = op.currency;
@@ -235,7 +225,6 @@ export default function DealDesk() {
   const routes = useMemo(() => routingCase(op), [op]);
   const routeCurve = useMemo(() => routingCurve(op), [op]);
   const day = useMemo(() => seasonView(op, season), [op, season]);
-  const memo = useMemo(() => buildMemo(op), [op]);
   const at = (n: number) => routeCurve.find((r) => r.stores === n)!;
   const dayFrame = useCallback((x: number) => {
     const win = openWindow(day.rows);
@@ -250,14 +239,9 @@ export default function DealDesk() {
   const slider = (path: string, label: string, min: number, max: number, step: number, show: (v: number) => string, hint?: string) =>
     <Slider key={path} op={op} base={base} path={path} label={label} min={min} max={max} step={step} show={show} hint={hint} set={set} />;
 
-  const copy = async () => { try { await navigator.clipboard.writeText(memo); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { /* clipboard blocked */ } };
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([memo], { type: "text/markdown" }));
-    Object.assign(document.createElement("a"), { href: url, download: "delivery-value-assessment.md" }).click();
-    URL.revokeObjectURL(url);
-  };
 
   return <>
+    {!embedded && <>
     <PageHeader eyebrow="Last-mile deal desk" title="What is a delivery operation worth fixing?">
       Compare fleet mix, delivery failures, routing and seasonal capacity. Replace the GCC demo inputs with your own. Amounts exclude VAT.
     </PageHeader>
@@ -270,6 +254,7 @@ export default function DealDesk() {
       </select>
       <button type="button" className="ops-button" onClick={() => setState((s) => ({ ...s, op: presetOp(s.preset) }))}>Reset inputs</button>
     </div>
+    </>}
 
     <Figures items={[
       { label: "Orders a day", value: Math.round(op.stores * op.ordersPerStoreDay).toLocaleString("en"), note: `${op.stores} stores` },
@@ -458,11 +443,6 @@ export default function DealDesk() {
       </Card>
     </details>
 
-    <SectionTitle sub="The answer first, then the numbers and what has to be true. It updates with every input above.">Steering memo</SectionTitle>
-    <Card right={<div className="flex gap-2"><button type="button" className="ops-button" onClick={copy}>{copied ? "Copied" : "Copy"}</button>
-      <button type="button" className="ops-button" onClick={download}>Download .md</button></div>} title="Delivery operation: value assessment">
-      <pre className="max-h-[480px] overflow-auto whitespace-pre-wrap font-mono text-[12px] leading-relaxed">{memo}</pre>
-    </Card>
 
     <LaunchDesk op={op} />
   </>;

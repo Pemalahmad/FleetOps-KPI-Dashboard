@@ -21,7 +21,7 @@ const NAV = [
     { href: "/", label: "Daily command", icon: Garage },
     { href: "/ehs/", label: "EHS, cases & ISO", icon: ShieldCheck },
     { href: "/overview/", label: "Analytics & network", icon: ChartPieSlice },
-    { href: "/dispatch/", label: "Dispatch & deal desk", icon: Truck },
+    { href: "/dispatch/", label: "GCC market entry", icon: Truck },
     { href: "/customer/", label: "Customer clock", icon: Smiley },
     { href: "/service/", label: "Service board", icon: ClipboardText },
     { href: "/workshop/", label: "Workshop", icon: Wrench },

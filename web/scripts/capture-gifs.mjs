@@ -189,7 +189,24 @@ const SCENES = {
       await page.keyboard.press('Escape'); await page.waitForTimeout(400); await frame(5);
     }
   }),
-  dispatch: () => record('web-dispatch-lab', '/dispatch/', async (page, frame) => {
+  market: () => record('web-market-entry', '/dispatch/', async (page, frame) => {
+    await frame(12);
+    // Walk the markets, open two rulebooks, then the entry routes and what has to change.
+    const main = page.locator('#main-content');
+    for (const name of ['Qatar', 'Oman']) {
+      await main.getByRole('button', { name, exact: true }).click();
+      await page.waitForTimeout(500);
+      await page.getByText('The GCC at a glance', { exact: true }).first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 70));
+      await page.waitForTimeout(700); await frame(10);
+      for (let y = 0; y < 3; y++) { await page.mouse.wheel(0, 300); await page.waitForTimeout(180); await frame(3); }
+    }
+    for (const id of ['Entry routes', 'What has to change', 'Next steps']) {
+      await page.getByText(id, { exact: true }).first().evaluate((el) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 70));
+      await page.waitForTimeout(1000);
+      await frame(10);
+    }
+  }),
+  dispatch: () => record('web-dispatch-lab', '/dispatch/#dispatch', async (page, frame) => {
     await frame(10);
     const groups = page.getByRole('radiogroup');
     const g = await groups.count();

@@ -481,3 +481,179 @@ button:disabled { cursor: not-allowed; }
 }
 .dd-rules > summary { list-style: none; cursor: pointer; display: inline-flex; }
 .dd-rules > summary::-webkit-details-marker { display: none; }
+
+/* Market-entry drill-downs: land below the sticky header, and turn the marker when open. */
+.drill { scroll-margin-top: 96px; }
+.drill > summary { list-style: none; }
+.drill > summary::-webkit-details-marker { display: none; }
+.drill[open] .drill-mark { transform: rotate(180deg); }
+.drill-mark { transition: transform 160ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .drill-mark { transition: none; } }
+
+/* Dispatch: one-line rule ticker in place of the tall "How each rule chooses" card. */
+.rule-ticker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin-top: 1rem; padding: 0.6rem 0.9rem;
+  border: 1px solid var(--border); border-radius: 0.75rem; background: var(--panel); font-size: 13px; }
+.rule-ticker-label { flex-shrink: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.rule-ticker-line { flex: 1 1 20rem; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  animation: rule-ticker-in 320ms ease-out; }
+.rule-ticker-count { flex-shrink: 0; font-size: 11.5px; }
+.rule-ticker-btn { min-width: 2rem; min-height: 2rem; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--muted); font-size: 12px; line-height: 1; }
+.rule-ticker-btn:hover { color: var(--text); }
+.rule-ticker-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rule-ticker-foot { flex-basis: 100%; margin: 0; font-size: 11.5px; color: var(--faint); }
+.rule-ticker:hover .rule-ticker-line, .rule-ticker:focus-within .rule-ticker-line { white-space: normal; }
+@keyframes rule-ticker-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rule-ticker-line { animation: none; } }
+
+/* ── Daily command (/) layout pass ──────────────────────────────────────────
+   Vehicle release desk: three equal columns of one height; each column scrolls inside its own body while
+   its header and footer controls stay put. Vehicle queue: labelled brand / type / country filters. */
+.garage-command { --command-col-height: 36rem; --command-head-height: 58px; }
+.command-workspace > section { display: flex; flex-direction: column; }
+.command-workspace section > header { min-height: var(--command-head-height); padding-block: 7px; }
+.command-scroll { flex: 1 1 auto; min-height: 0; }
+.command-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.command-workspace > section > .command-section-action { margin-top: auto; }
+@media (min-width: 761px) {
+  .command-workspace > section { height: var(--command-col-height); }
+  .command-scroll { overflow-y: auto; overscroll-behavior: contain; }
+}
+@media (min-width: 1181px) {
+  .command-workspace { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .command-workspace { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .command-workspace > .command-compliance { height: auto; }
+  .command-compliance .command-scroll { overflow-y: visible; }
+}
+.garage-queue-facets { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-bottom: 12px; }
+.garage-queue-facets > label { flex: 1 1 11rem; min-width: 0; }
+.garage-queue-facets :is(select, button) { min-height: 44px; }
+.garage-queue-facets select { width: 100%; }
+@media (max-width: 480px) { .garage-queue-facets > label { flex-basis: 100%; } .garage-queue-facets > button { width: 100%; } }
+/* ── end Daily command ── */
+
+/* ── Service board (/service/) layout pass ─────────────────────────────────────────────────────────── */
+/* Equal-width tile rows: one column on phones, three equal columns from lg. */
+.svc-grid { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+@media (min-width: 1024px) { .svc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.svc-tile { display: flex; flex-direction: column; }
+/* Long lists scroll inside their tile instead of stretching the row. */
+.svc-scroll { max-height: 220px; overflow-y: auto; overscroll-behavior: contain; }
+.svc-scroll-tall { max-height: 560px; }
+@media (max-width: 767px) { .svc-scroll-tall { max-height: 70vh; } }
+.svc-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.svc-sticky th { position: sticky; top: 0; background: var(--panel); z-index: 1; }
+/* Board: one equal-width column per stage; scrolls sideways when the stages do not fit. */
+.svc-board { grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 12px; overflow-x: auto; align-items: start; }
+.svc-track { height: 4px; border-radius: 999px; background: color-mix(in srgb, var(--text) 8%, transparent); overflow: hidden; }
+.svc-track > span { display: block; height: 100%; border-radius: inherit; }
+
+/* Replace or keep (layout pass): filters, the recommendation chart, and one colour per recommendation.
+   --rp-ev / --rp-ice / --rp-keep / --rp-review are set on .rp-page from decisionTone() in replace/page.tsx, the same
+   values the chart uses, so a recommendation is the same colour everywhere and always sits beside its shape and word. */
+.rp-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 24px; margin-top: 4px; padding-bottom: 14px; border-bottom: 1px solid var(--sop-line); }
+.rp-filter { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rp-filter span { color: var(--muted); font-size: 12.5px; }
+.rp-filter .rp-select { max-width: 240px; font-size: 13.5px; }
+.rp-filter-note { margin-inline-start: auto; color: var(--muted); font-size: 12.5px; }
+.rp-filter-note .rp-link { margin-inline-start: 8px; font-size: 12.5px; }
+.rp-mark { display: inline-block; flex: none; margin-inline-end: 6px; vertical-align: baseline; }
+.sop-state .rp-mark { margin-inline-end: 0; }
+.rp-mark[data-decision="ev"] { color: var(--rp-ev); }
+.rp-mark[data-decision="ice"] { color: var(--rp-ice); }
+.rp-mark[data-decision="keep"] { color: var(--rp-keep); }
+.rp-mark[data-decision="review"] { color: var(--rp-review); }
+.rp-figures dt { display: flex; align-items: center; }
+.rp-controls .sop-tabs button { display: inline-flex; align-items: center; gap: 4px; }
+.rp-chart { margin-top: 20px; max-width: 920px; }
+@media (max-width: 640px) { .rp-filters { gap: 10px 16px; } .rp-filter { width: calc(50% - 8px); } .rp-filter .rp-select { width: 100%; max-width: none; } .rp-filter-note { width: 100%; margin-inline-start: 0; } }
+
+/* ── Licence page (/licence/): gate tiles, equal grids, scroll lists ── */
+:root { --licence-gap: var(--space-4, 16px); --licence-list-h: 300px; --licence-track-h: 6px; }
+.licence-grid { display: grid; gap: var(--licence-gap); grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+@media (min-width: 768px) { .licence-grid-2, .licence-grid-3, .licence-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .licence-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .licence-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.licence-grid > .card, .licence-gate, .licence-card { height: 100%; display: flex; flex-direction: column; }
+.licence-scroll { max-height: var(--licence-list-h); overflow-y: auto; overscroll-behavior: contain; }
+.licence-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--panel); }
+.licence-track { display: flex; gap: 2px; height: var(--licence-track-h); overflow: hidden; border-radius: 999px; background: var(--panel-2); }
+.licence-track > span { display: block; min-width: 2px; }
+.licence-chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.licence-chip > i { width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0; }
+.licence-chip > b { font-family: var(--font-mono, ui-monospace, monospace); font-weight: 500; color: var(--text); }
+.licence-chip[data-zero] > b { color: var(--faint); }
+.licence-how, .licence-rules { font-size: 12.5px; color: var(--muted); }
+.licence-how > summary, .licence-rules > summary { width: fit-content; font-weight: 500; color: var(--text); }
+.licence-how > summary:focus-visible, .licence-rules > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.licence-how > ul { margin-top: 8px; max-width: 56rem; padding-inline-start: 1.1rem; list-style: disc; line-height: 1.6; }
+.licence-word { margin-inline-start: 6px; font-family: var(--font-sans); font-size: 13px; font-weight: 600; letter-spacing: normal; }
+.licence-scroll th, .licence-scroll td { padding-inline-end: 12px; }
+.licence-scroll th:last-child, .licence-scroll td:last-child { padding-inline-end: 0; }
+/* ── end Licence page ── */
+
+/* ── Analytics (overview) KPI wall: equal-width tiles on one grid, matching heights per row, aligned columns ── */
+:root {
+  --kpi-gap: 16px;           /* gap between KPI group tiles = their inner padding (one rhythm) */
+  --kpi-pad: 16px;           /* inner padding of a KPI group tile */
+  --kpi-body-max: 400px;     /* tallest a group's list grows before it scrolls inside its tile */
+  --kpi-spark-w: 56px;       /* sparkline track in a KPI line */
+  --kpi-delta-w: 62px;       /* change-vs-last-month track in a KPI line */
+  --kpi-wide-value-w: 84px;  /* value track in the full-width group, where lines sit in parallel columns */
+}
+.kpi-wall { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--kpi-gap); columns: auto; column-gap: var(--kpi-gap); align-items: stretch; }
+@media (min-width: 768px) { .kpi-wall { columns: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .kpi-wall { columns: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.kpi-wall > .kpi-group { display: flex; min-width: 0; min-height: 0; flex-direction: column; margin: 0; padding: var(--kpi-pad); border: 1px solid var(--border); border-radius: var(--surface-radius); background: var(--panel); box-shadow: var(--shadow); }
+.kpi-wall > .kpi-group > header { min-height: 52px; }
+.kpi-wall > .kpi-group[data-wide] { grid-column: 1 / -1; }
+/* Lines share one set of columns per tile (subgrid), so sparklines, values and changes sit on the same x in every line. */
+.kpi-group-body { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; column-gap: 12px; align-content: start; min-height: 0; flex: 1 1 auto; overscroll-behavior: contain; }
+.kpi-group-body:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.kpi-wall .kpi-group-body > .kpi-row { grid-column: 1 / -1; grid-template-columns: subgrid; }
+.kpi-wall .kpi-row > :nth-child(1) { grid-column: 1; }
+.kpi-wall .kpi-row > :nth-child(2) { grid-column: 2; width: var(--kpi-spark-w); }
+.kpi-wall .kpi-row > :nth-child(3) { grid-column: 3; justify-self: end; white-space: nowrap; }
+.kpi-wall .kpi-row > :nth-child(4) { grid-column: 4; width: var(--kpi-delta-w); }
+.kpi-wall .kpi-group-body > .kpi-row:last-child { border-bottom: none; }
+/* Labels wrap to two lines instead of cutting off: the value track is sized to the widest value in the tile. */
+.kpi-wall .kpi-row > :first-child > span:first-child { display: -webkit-box; overflow: hidden; white-space: normal; text-overflow: clip; line-height: 1.3; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+@media (min-width: 768px) {
+  .kpi-wall > .kpi-group:not([data-wide]) .kpi-group-body { max-height: var(--kpi-body-max); overflow-y: auto; }
+  /* Full-width group: its lines flow into the same columns as the tiles above. The inner gap is the tile gap plus two
+     paddings, so each inner column lines up with the content edge of the tile above it. */
+  .kpi-wall > .kpi-group[data-wide] .kpi-group-body { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: calc(var(--kpi-gap) + 2 * var(--kpi-pad)); }
+  .kpi-wall > .kpi-group[data-wide] .kpi-group-body > .kpi-row { grid-column: auto; grid-template-columns: minmax(0, 1fr) var(--kpi-spark-w) var(--kpi-wide-value-w) var(--kpi-delta-w); }
+}
+@media (min-width: 1280px) { .kpi-wall > .kpi-group[data-wide] .kpi-group-body { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 768px) and (max-width: 1279.98px) { .kpi-wall > .kpi-group[data-wide] .kpi-group-body > .kpi-row:nth-child(odd):nth-last-child(-n + 2), .kpi-wall > .kpi-group[data-wide] .kpi-group-body > .kpi-row:nth-child(odd):nth-last-child(-n + 2) ~ .kpi-row { border-bottom: none; } }
+@media (min-width: 1280px) { .kpi-wall > .kpi-group[data-wide] .kpi-group-body > .kpi-row:nth-child(3n + 1):nth-last-child(-n + 3), .kpi-wall > .kpi-group[data-wide] .kpi-group-body > .kpi-row:nth-child(3n + 1):nth-last-child(-n + 3) ~ .kpi-row { border-bottom: none; } }
+/* ── end Analytics KPI wall ── */
+
+/* ── Alignment pass: one rhythm per row of widgets ── */
+/* Daily command: GCC evidence rows get room to breathe; each country reads on two lines, never three. */
+.command-compliance li { min-height: 52px; padding-block: 8px; }
+.command-compliance small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Garage floor: plate on its own line, model under it, so neither is cut off in a narrow zone. */
+.garage-bay { flex-direction: column; align-items: stretch; gap: 1px; }
+/* Live panel: the four numbers fill the panel's height, level with the chart and the feed. */
+.live-grid { align-items: stretch; }
+.live-nums { grid-auto-rows: 1fr; align-content: stretch; }
+.live-num { justify-content: center; }
+/* Service board: subtitles take two lines in every tile, so the headline numbers share one baseline. */
+.svc-grid > .card > header p { display: -webkit-box; min-height: calc(2 * 1.45em); overflow: hidden; line-height: 1.45; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.svc-board { align-items: stretch; }
+/* Licence gates: where the rest stand, as rows with the counts in one column. */
+.licence-rows { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.licence-rows > li { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; border-bottom: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+.licence-rows > li > span { display: inline-flex; align-items: center; gap: 8px; }
+.licence-rows i { width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0; }
+.licence-rows b { font-family: var(--font-mono, ui-monospace, monospace); font-weight: 500; color: var(--text); }
+.licence-rows > li[data-zero] b { color: var(--faint); }
+/* Replace or keep: four equal filter columns; the chart spans the page width like everything around it. */
+@media (min-width: 641px) {
+  .rp-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 10px 20px; }
+  .rp-filter .rp-select { width: 100%; max-width: none; }
+}
+.rp-chart { max-width: none; }

@@ -4,6 +4,25 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+### Layout pass: aligned widgets, filters and gates
+
+- **Daily command.** The three Vehicle release desk columns are equal width and height; each list scrolls inside its column and the paging stays in view. The Vehicle queue shows 10 vehicles a page and filters by brand, vehicle type (registration class) and country, alongside the stage chips, search and region.
+- **Analytics KPIs.** Every KPI group is a tile on one grid: equal columns, equal heights per row, values and changes on the same line in every row, and long groups scroll inside their tile. Workshop spans the full width.
+- **Service board.** Each headline number sits in the card with its chart or list (open orders by stage, what on-hold orders wait for, claim numbers due). Technician efficiency below the existing 85% target now shows in red as "Off target". Board columns are equal width and scroll inside.
+- **Replace or keep.** Filter by powertrain, make and model, region and age. The headline, fleet figures, the new chart of recommendations by powertrain and the list all follow the filters, and Download plan exports what the list shows. Each recommendation keeps one colour and shape across the page.
+- **Licence.** The page leads with what each gate holds (registration, insurance, preventive maintenance, GCC country rules) as counts, never a score. Long explanations moved into "How the gate works"; tables scroll inside their cards.
+- **Dispatch lab.** "How each rule chooses" is a one-line ticker that cycles through the four rules, with previous, next and pause, and stands still for reduced motion.
+- **Deal desk.** The steering memo is no longer shown.
+- Charts come before tables wherever a section has both.
+
+### GCC market entry: one page for go-to-market
+
+- The Dispatch lab and the Last-mile deal desk are now one page, **GCC market entry**, led by the questions a go-to-market lead asks: where to enter, how, what has to change first, and what happens next. The business case and the dispatch lab sit underneath as drill-downs, and old links to `#deal-desk` and `#dispatch` open them.
+- **The GCC at a glance.** Saudi Arabia, the UAE, Qatar, Kuwait, Bahrain and Oman side by side: VAT, the summer midday ban and the rider hours it takes a year, population, online sales and each rulebook by how firmly it is established. Select a market to read its rules, what each means for the design and its sources. 35 new rules for Qatar, Kuwait, Bahrain and Oman, all reported by law firms, advisers or the press, or marked to confirm; none could be read on the issuing authority's own site. A fact nobody could source shows as "not sourced".
+- **Entry routes.** Third-party carriers only, a hybrid own fleet with carrier overflow, and an own fleet, run through the same cost, season and rules models and scored with a printed formula (40 cost per order, 20 payback, 15 asset use, 15 rules confirmed, 10 hiring).
+- **What has to change**, ranked by value a year with an owner for each, the rules to confirm before quoting, and **next steps** from discovery to steady state.
+- The operator and its inputs are shared across the page, and saved inputs from the deal desk carry over.
+
 ### Deal desk: from signature to steady state
 
 - **Discovery and design.** For the chosen operator: orders a day, the Ramadan peak and the status events a minute the integration must carry, the six systems to connect with the question each one raises, the architecture and data questions to settle before contract, the GCC rules that shape the design, and a pilot with written pass marks.

@@ -3,15 +3,13 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useMemo, useState } from "react";
 import { Plus, X } from "@phosphor-icons/react";
-import { Chart, PALETTE, STATUS } from "@/components/chart";
 import { useSql } from "@/components/engine-provider";
-import { Card, PageHeader, SectionTitle, Skeleton, StatStrip } from "@/components/ui";
-import { Field, buttonCls, inputCls, money, primaryCls } from "@/components/service/fields";
+import { Card, PageHeader, SectionTitle, Skeleton } from "@/components/ui";
+import { Field, buttonCls, inputCls, primaryCls } from "@/components/service/fields";
 import { OrderDialog } from "@/components/service/order-dialog";
 import { useServiceBoard } from "@/components/service/use-service";
+import { ChargesTile, ClaimsTile, HoldTile, PAY_TONE, StageTile, TechniciansTile, ThroughputTile } from "@/components/service/report-tiles";
 import { PAY_TYPES, STAGES, hoursInStage, orderTotals, payLabel, scheduleOrder, serviceReport, type PayType, type ServiceOrder, type Stage } from "@/lib/service";
-
-const PAY_TONE: Record<PayType, string> = { customer: PALETTE[0], warranty: PALETTE[3], recall: STATUS.warn, retrofit: PALETTE[2] };
 
 function OrderCard({ o, now, onOpen }: { o: ServiceOrder; now: string; onOpen: () => void }) {
   const t = orderTotals(o), h = hoursInStage(o, now);
@@ -74,8 +72,6 @@ export default function ServicePage() {
   const now = useMemo(() => new Date().toISOString(), [board.state]); // eslint-disable-line react-hooks/exhaustive-deps
   const report = board.state ? serviceReport(board.state, now) : null;
   const open = board.state?.orders.find((o) => o.id === openId) ?? null;
-  const techEff = report && report.technicians.reduce((s, t) => s + t.hours, 0) > 0
-    ? report.technicians.reduce((s, t) => s + t.estimated, 0) / report.technicians.reduce((s, t) => s + t.hours, 0) : null;
 
   return (
     <>
@@ -84,24 +80,11 @@ export default function ServicePage() {
       </PageHeader>
       <p className="as-of">{board.demo ? "Practice board · sample orders on the demo fleet · changes stay in this tab" : "Your service orders · saved on this device"}</p>
 
-      {!report ? <Skeleton height={120} /> : (
-        <div className="mt-3 grid items-start gap-3 xl:grid-cols-[1.2fr_1fr]">
-          <StatStrip items={[
-            { label: "Open orders", value: report.open },
-            { label: "On hold", value: report.onHold, status: report.onHold > report.open * 0.25 ? "amber" : undefined },
-            { label: "Delivered, last 7 days", value: report.deliveredLast7 },
-            { label: "Average time in workshop", value: report.avgDwellHours, unit: "h", decimals: 1 },
-            { label: "Technician efficiency", value: techEff === null ? null : techEff * 100, unit: "%", status: techEff !== null && techEff < 0.85 ? "amber" : undefined },
-            { label: "Claim numbers due", value: report.claimsMissingRef, status: report.claimsMissingRef ? "amber" : undefined },
-            { label: "Customer-pay revenue ($)", value: Math.round(report.customerRevenue) },
-          ]} />
-          <Card title="Orders by stage">
-            <Chart height={216} option={() => ({
-                tooltip: { trigger: "axis", axisPointer: { type: "shadow" } }, grid: { left: 8, right: 16, top: 12, bottom: 8, containLabel: true },
-                xAxis: { type: "value", minInterval: 1 }, yAxis: { type: "category", inverse: true, data: STAGES.map((s) => s.label) },
-                series: [{ type: "bar", barWidth: "55%", data: STAGES.map((s) => ({ value: report.byStage[s.id], itemStyle: { color: s.id === "on_hold" ? STATUS.warn : PALETTE[0] } })) }],
-            })} />
-          </Card>
+      {!report || !board.state ? <Skeleton height={320} /> : (
+        <div className="svc-grid mt-3">
+          <StageTile report={report} />
+          <HoldTile report={report} />
+          <ClaimsTile report={report} state={board.state} onOpen={setOpenId} />
         </div>
       )}
 
@@ -126,15 +109,15 @@ export default function ServicePage() {
                 </button>
               ))}
             </div>
-            <div className="space-y-2">{board.state.orders.filter((o) => (stageFilter === "open" ? o.stage !== "delivered" : o.stage === stageFilter)).map((o) => <OrderCard key={o.id} o={o} now={now} onOpen={() => setOpenId(o.id)} />)}</div>
+            <div className="svc-scroll svc-scroll-tall space-y-2" tabIndex={0} role="region" aria-label="Orders">{board.state.orders.filter((o) => (stageFilter === "open" ? o.stage !== "delivered" : o.stage === stageFilter)).map((o) => <OrderCard key={o.id} o={o} now={now} onOpen={() => setOpenId(o.id)} />)}</div>
           </div>
-          <div className="hidden gap-3 overflow-x-auto pb-2 md:flex">
+          <div className="svc-board hidden pb-2 md:grid">
             {STAGES.map((s) => {
               const orders = board.state!.orders.filter((o) => o.stage === s.id).sort((a, b) => Date.parse(a.history.at(-1)!.at) - Date.parse(b.history.at(-1)!.at));
               return (
-                <section key={s.id} aria-label={s.label} className="min-w-[200px] flex-1 rounded-2xl border border-border bg-panel-2/60 p-2.5">
+                <section key={s.id} aria-label={s.label} className="flex min-w-0 flex-col rounded-2xl border border-border bg-panel-2/60 p-2.5">
                   <h3 className="mb-2 flex items-center justify-between px-1 text-[12.5px] font-semibold">{s.label}<span className="garage-count tnum">{orders.length}</span></h3>
-                  <div className="max-h-[560px] space-y-2 overflow-y-auto">
+                  <div className="svc-scroll svc-scroll-tall space-y-2">
                     {orders.length === 0 && <p className="px-1 py-4 text-center text-[12px] text-faint">Empty</p>}
                     {orders.slice(0, s.id === "delivered" ? 12 : 50).map((o) => <OrderCard key={o.id} o={o} now={now} onOpen={() => setOpenId(o.id)} />)}
                     {s.id === "delivered" && orders.length > 12 && <p className="px-1 text-[11.5px] text-faint">+{orders.length - 12} older; open a vehicle&apos;s history for all visits</p>}
@@ -146,34 +129,13 @@ export default function ServicePage() {
         </>
       )}
 
-      {report && (
+      {report && board.state && (
         <>
-          <SectionTitle sub="Where the work is, who is doing it, and how it is paid">Reports</SectionTitle>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card title="Charges by pay type" sub="All orders: labour at the billed hours plus parts">
-              <Chart height={240} option={() => ({
-                tooltip: { trigger: "axis", axisPointer: { type: "shadow" }, valueFormatter: (v) => money(Number(v)) }, grid: { left: 8, right: 16, top: 12, bottom: 8, containLabel: true },
-                xAxis: { type: "category", data: report.pay.map((p) => payLabel(p.payType)) }, yAxis: { type: "value" },
-                series: [{ type: "bar", barWidth: "45%", data: report.pay.map((p) => ({ value: Math.round(p.total), itemStyle: { color: PAY_TONE[p.payType] } })) }],
-              })} />
-            </Card>
-            <Card title="Technicians" sub="Hours logged against the estimate for the same work, and open orders assigned">
-              <table className="tnum w-full text-[12.5px]">
-                <thead className="text-left text-faint"><tr><th className="py-1 font-medium">Technician</th><th className="text-right font-medium">Logged</th><th className="text-right font-medium">Estimated</th><th className="text-right font-medium">Efficiency</th><th className="text-right font-medium">Open</th></tr></thead>
-                <tbody>{report.technicians.length === 0 && <tr><td colSpan={5} className="py-4 text-center text-muted">No hours logged yet.</td></tr>}
-                  {report.technicians.map((t) => (
-                    <tr key={t.tech} className="border-t border-border"><td className="py-1.5">{t.tech}</td><td className="text-right">{t.hours.toFixed(1)} h</td><td className="text-right">{t.estimated.toFixed(1)} h</td>
-                      <td className="text-right" style={{ color: t.efficiency !== null && t.efficiency < 0.85 ? "var(--warn)" : undefined }}>{t.efficiency === null ? "—" : `${(t.efficiency * 100).toFixed(0)}%`}{t.efficiency !== null && t.efficiency < 0.85 ? " · slow" : ""}</td><td className="text-right">{t.open}</td></tr>))}
-                </tbody>
-              </table>
-            </Card>
-            <Card title="Why orders are on hold" sub={`${report.onHold} order(s) waiting`}>
-              <ul className="space-y-2 text-[13px]">
-                {report.holdReasons.length === 0 && <li className="text-muted">Nothing on hold.</li>}
-                {report.holdReasons.map((h) => <li key={h.reason} className="flex justify-between border-b border-border pb-1.5"><span>{h.reason}</span><span className="tnum font-medium">{h.orders}</span></li>)}
-              </ul>
-              <p className="mt-4 text-[12.5px] text-muted">Customer-pay revenue on delivered orders: <span className="tnum font-medium text-text">{money(report.customerRevenue)}</span></p>
-            </Card>
+          <SectionTitle sub="Who is doing the work, what it brings in, and how fast it goes out">Reports</SectionTitle>
+          <div className="svc-grid">
+            <TechniciansTile report={report} />
+            <ChargesTile report={report} />
+            <ThroughputTile report={report} state={board.state} now={now} />
           </div>
         </>
       )}
