@@ -28,8 +28,7 @@ export default function LedgerPage() {
   return (
     <>
       <PageHeader asOf eyebrow="The ledger" title="What each vehicle costs, and who pays">
-        Service spend per vehicle, goodwill (the price of broken laws), cost against budget, and the cost per km of each powertrain:
-        energy, maintenance and depreciation.
+        Track service spend, goodwill, powertrain costs, and asset value.
       </PageHeader>
 
       <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">

@@ -61,8 +61,7 @@ export default function DispatchLabPage() {
   return (
     <>
       <PageHeader eyebrow="Dispatch lab" title="Which dispatch rule wins, and at what cost">
-        The same simulated jobs run through four dispatch rules so their trade-offs show side by side: on-time delivery, empty miles, driver
-        utilisation, turnaround and margin. Change the fleet, its size and the demand to see where each rule holds up.
+        Compare four dispatch rules on delivery performance, empty miles and margin using the same simulated jobs.
       </PageHeader>
       <p className="as-of">Simulated · {DAYS} operating days per rule · seed {seed} · the same jobs for every rule</p>
 
@@ -94,6 +93,34 @@ export default function DispatchLabPage() {
           </div>
         </div>
       </Card>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+        <Card title="The trade-off" sub="On-time delivery against empty miles; bubble size is margin per vehicle-day">
+          {results ? <Chart height={300} option={() => ({
+            tooltip: { formatter: (p: unknown) => { const d = (p as { data: [number, number, number, string] }).data; return `${d[3]}<br/>On time ${d[1].toFixed(1)}% · empty miles ${d[0].toFixed(1)}%<br/>Margin $${d[2].toFixed(0)} per vehicle-day`; } },
+            legend: { bottom: 0 }, grid: { left: 8, right: 24, top: 28, bottom: 44, containLabel: true },
+            xAxis: { type: "value", name: "Empty-mile ratio %", nameLocation: "middle", nameGap: 26, scale: true },
+            yAxis: { type: "value", name: "On time %", scale: true },
+            series: results.map((r, i) => ({
+              type: "scatter" as const, name: label(r.rule),
+              symbolSize: Math.max(12, Math.min(46, 12 + Math.abs(r.marginPerVehicle.mean) / 6)),
+              itemStyle: { color: PALETTE[i], opacity: 0.85 },
+              data: [[r.deadheadRatio.mean * 100, r.onTimePct.mean * 100, r.marginPerVehicle.mean, label(r.rule)]],
+            })),
+          })} /> : <Skeleton height={300} />}
+        </Card>
+        <Card title="How each rule chooses" sub="Every minute, idle vehicles and waiting jobs are paired greedily by the rule">
+          <dl className="space-y-3 text-[13px]">
+            {RULES.map((r) => (
+              <div key={r.id}><dt className="font-medium">{r.label}{r.reference && <span className="text-faint"> · reference</span>}</dt><dd className="mt-0.5 text-muted">{r.detail}</dd></div>
+            ))}
+          </dl>
+          <p className="mt-4 text-[12px] leading-relaxed text-faint">
+            A vehicle takes a job only if it can deliver it and drive back to the depot before its shift ends. One load at a time and no booked
+            return loads, so long-haul trucks run about half their kilometres empty. Model and assumptions: docs/DISPATCH_LAB.md.
+          </p>
+        </Card>
+      </div>
 
       <SectionTitle sub="Mean of 20 simulated days with its 95% confidence interval. Where intervals overlap, the difference may be noise.">Rule comparison</SectionTitle>
       {!results ? <Skeleton height={320} /> : (
@@ -150,33 +177,6 @@ export default function DispatchLabPage() {
         </Card>
       )}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-        <Card title="The trade-off" sub="On-time delivery against empty miles; bubble size is margin per vehicle-day">
-          {results ? <Chart height={300} option={() => ({
-            tooltip: { formatter: (p: unknown) => { const d = (p as { data: [number, number, number, string] }).data; return `${d[3]}<br/>On time ${d[1].toFixed(1)}% · empty miles ${d[0].toFixed(1)}%<br/>Margin $${d[2].toFixed(0)} per vehicle-day`; } },
-            legend: { bottom: 0 }, grid: { left: 8, right: 24, top: 28, bottom: 44, containLabel: true },
-            xAxis: { type: "value", name: "Empty-mile ratio %", nameLocation: "middle", nameGap: 26, scale: true },
-            yAxis: { type: "value", name: "On time %", scale: true },
-            series: results.map((r, i) => ({
-              type: "scatter" as const, name: label(r.rule),
-              symbolSize: Math.max(12, Math.min(46, 12 + Math.abs(r.marginPerVehicle.mean) / 6)),
-              itemStyle: { color: PALETTE[i], opacity: 0.85 },
-              data: [[r.deadheadRatio.mean * 100, r.onTimePct.mean * 100, r.marginPerVehicle.mean, label(r.rule)]],
-            })),
-          })} /> : <Skeleton height={300} />}
-        </Card>
-        <Card title="How each rule chooses" sub="Every minute, idle vehicles and waiting jobs are paired greedily by the rule">
-          <dl className="space-y-3 text-[13px]">
-            {RULES.map((r) => (
-              <div key={r.id}><dt className="font-medium">{r.label}{r.reference && <span className="text-faint"> · reference</span>}</dt><dd className="mt-0.5 text-muted">{r.detail}</dd></div>
-            ))}
-          </dl>
-          <p className="mt-4 text-[12px] leading-relaxed text-faint">
-            A vehicle takes a job only if it can deliver it and drive back to the depot before its shift ends. One load at a time and no booked
-            return loads, so long-haul trucks run about half their kilometres empty. Model and assumptions: docs/DISPATCH_LAB.md.
-          </p>
-        </Card>
-      </div>
     </>
   );
 }

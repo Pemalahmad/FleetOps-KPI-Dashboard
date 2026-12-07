@@ -12,9 +12,7 @@ export const WARRANTY_COLOR: Record<string, string> = {
   Active: "var(--good)", Covered: "var(--good)", Expiring: "var(--warn)", "Partly covered": "var(--warn)",
   Expired: "var(--bad)", "Expired (km)": "var(--bad)", Void: "var(--bad)", "Out of warranty": "var(--bad)", Unknown: "var(--faint)",
 };
-const CATEGORY_EMOJI: Record<string, string> = {
-  Charging: "⚡", "Battery & thermal": "🔋", "Self-driving": "🤖", Safety: "🛡️", Telematics: "📡", Body: "🧰",
-};
+
 const coverageEmoji = (c: string) =>
   /battery/i.test(c) ? "🔋" : /power/i.test(c) ? "⚙️" : /self.?driv|adas/i.test(c) ? "🤖" : /corros/i.test(c) ? "🌧️" : /extend|plan/i.test(c) ? "➕" : "🧾";
 const roleEmoji = (r: string) =>
@@ -58,7 +56,7 @@ export function VehicleExtras({ vehicleId, region, make }: { vehicleId: string; 
 
   return (
     <>
-      <h3 className="mb-2 mt-6 flex items-center gap-2 text-[13px] font-semibold"><span className="emoji-tile emoji-sm" aria-hidden="true">🛡️</span>Warranty</h3>
+      <h3 className="mb-2 mt-6 flex items-center gap-2 text-[13px] font-semibold">Warranty</h3>
       {!w.data ? <Skeleton height={80} /> : w.data.length ? (
         <ul className="grid gap-2">
           {w.data.map((r) => {
@@ -83,10 +81,10 @@ export function VehicleExtras({ vehicleId, region, make }: { vehicleId: string; 
         </ul>
       ) : <p className="text-[13px] text-muted">No warranty on file. Add a <b>warranties</b> sheet on the Import page.</p>}
 
-      <h3 className="mb-2 mt-6 flex items-center gap-2 text-[13px] font-semibold"><span className="emoji-tile emoji-sm" aria-hidden="true">🧩</span>Add-ons and extra equipment</h3>
+      <h3 className="mb-2 mt-6 flex items-center gap-2 text-[13px] font-semibold">Add-ons and extra equipment</h3>
       {!a.data ? <Skeleton height={80} /> : groups.length ? groups.map(([cat, items]) => (
         <div key={cat} className="mb-2">
-          <p className="mb-1 flex items-center gap-1.5 text-[12px] font-semibold text-muted"><span aria-hidden="true">{CATEGORY_EMOJI[cat] ?? "🧩"}</span>{cat}</p>
+          <p className="mb-1 flex items-center gap-1.5 text-[12px] font-semibold text-muted">{cat}</p>
           {items.map((r) => (
             <div key={r.addon} className="flex justify-between gap-3 border-b border-border py-1.5 text-[12.5px]">
               <span className="min-w-0">
@@ -102,7 +100,7 @@ export function VehicleExtras({ vehicleId, region, make }: { vehicleId: string; 
         </div>
       )) : <p className="text-[13px] text-muted">No add-ons recorded. Add a <b>vehicle_addons</b> sheet on the Import page.</p>}
 
-      <h3 className="mb-2 mt-6 flex items-center gap-2 text-[13px] font-semibold"><span className="emoji-tile emoji-sm" aria-hidden="true">📞</span>Service centre contacts{contacts[0] ? ` · ${contacts[0].service_centre}` : ""}</h3>
+      <h3 className="mb-2 mt-6 flex items-center gap-2 text-[13px] font-semibold">Service centre contacts{contacts[0] ? ` · ${contacts[0].service_centre}` : ""}</h3>
       {!c.data ? <Skeleton height={80} /> : contacts.length ? (
         <ul className="grid gap-2 sm:grid-cols-2">
           {contacts.map((r) => (
@@ -190,7 +188,7 @@ export function WarrantyOverview({ region }: { region: string | null }) {
               const max = Math.max(...cats.data!.map((x) => x.vehicles));
               return (
                 <li key={c.category} className="text-[12.5px]">
-                  <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2"><span className="emoji-tile emoji-sm" aria-hidden="true">{CATEGORY_EMOJI[c.category] ?? "🧩"}</span>{c.category}</span>
+                  <div className="flex items-center justify-between gap-2"><span className="flex items-center gap-2">{c.category}</span>
                     <span className="tnum text-muted">{c.vehicles.toLocaleString()} vehicles · {money(c.value)}</span></div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-panel-2"><div className="warranty-bar h-full rounded-full bg-accent" style={{ width: `${(100 * c.vehicles) / max}%` }} /></div>
                 </li>

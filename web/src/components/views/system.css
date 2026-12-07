@@ -1,15 +1,13 @@
 /* System design page. Theme tokens only, so light and dark follow the app. */
 .sys-diagram { overflow-x: auto; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
 .sys-diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
-.sys-wire { fill: none; stroke: var(--accent); stroke-opacity: .38; stroke-width: 1.6; stroke-dasharray: 5 5; animation: sys-flow 1.6s linear infinite; }
+.sys-wire { fill: none; stroke: var(--accent); stroke-opacity: .38; stroke-width: 1.6; stroke-dasharray: 5 5; }
 .sys-wire-faint { stroke-opacity: .18; }
-.sys-packet { fill: var(--accent); }
 .sys-node rect { fill: var(--panel); stroke: var(--border); stroke-width: 1.2; }
 .sys-node-hot rect { stroke: var(--accent); stroke-width: 1.8; }
 .sys-node-t { fill: var(--text); font-size: 12.5px; font-weight: 600; }
 .sys-node-s { fill: var(--muted); font-size: 10.5px; }
 .sys-lab { fill: var(--muted); font-size: 10.5px; }
-@keyframes sys-flow { to { stroke-dashoffset: -20; } }
 
 .sys-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
 .sys-topic { padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); scroll-margin-top: 90px; transition: border-color 150ms ease, box-shadow 150ms ease; }
@@ -28,10 +26,6 @@
 .sys-chip-t { fill: var(--text); font-size: 10.5px; font-weight: 600; }
 .sys-db { fill: var(--panel); stroke: var(--accent); stroke-width: 1.6; }
 .sys-db-top { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
-.sys-pick { animation: sys-pop 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-.sys-route { animation: sys-fade 3s ease-in-out infinite; }
-@keyframes sys-pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
-@keyframes sys-fade { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 
 .sys-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .sys-table th { padding: 6px 4px; border-bottom: 1px solid var(--border); color: var(--muted); font-weight: 500; text-align: start; }
@@ -55,6 +49,5 @@
 .sys-slot-on { background: var(--accent); border-color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
-  .sys-wire, .sys-pick, .sys-route, .sys-log li { animation: none; }
-  .sys-packet { display: none; }
+  .sys-log li { animation: none; }
 }

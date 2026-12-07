@@ -28,8 +28,7 @@ export default function WorkshopPage() {
   return (
     <>
       <PageHeader asOf eyebrow="Workshop clock" title="Key in to ready">
-        Law 3: fix it once, or pay three times. Law 4: a parts ETA is a promise. INTERVENE flags a site whose weekly median
-        turnaround runs far above the network and its own trend.
+        Track workshop turnaround, repeat repairs, parts availability, and technician capacity.
       </PageHeader>
 
       <Card title="Weekly turnaround by site" sub="Median hours, key in → ready; darker is slower. A dot marks an INTERVENE week (SOP-03).">

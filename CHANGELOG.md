@@ -6,6 +6,8 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ### Shared dashboard design
 
+- A FleetOps brand mark and denser, chart-led layouts bring core KPIs, dispatch comparisons, service workload, and pipeline timings closer to the top. Architecture and pipeline diagrams use static, labelled connections.
+
 - FleetOps uses the EBITDA Simulator’s blue and orange accents, locally bundled Plus Jakarta Sans and IBM Plex Mono, segmented tabs, and matching light and dark chart surfaces.
 - Page headers use a title, supporting text and a divider. The illustrated scenes, headline animation and decorative section badges are removed.
 

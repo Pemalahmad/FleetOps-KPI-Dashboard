@@ -68,8 +68,7 @@ export default function FleetPage() {
   return (
     <>
       <PageHeader asOf eyebrow={dataset === "mine" ? "My fleet" : "Demo fleet"} title="Fleet register">
-        Every vehicle with its identity (VIN, plate, make, model, year, trim, configuration), its licence to drive (registration,
-        insurance and the documents behind them) and its service record, with one next action per vehicle.
+        Vehicle identity, document status, and the next action for each vehicle.
         {dataset === "demo" && <> <Link href="/import/" className="text-accent-ink hover:underline">Import your own fleet</Link> to see yours.</>}
       </PageHeader>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { Pause, Play, Broadcast } from "@phosphor-icons/react";
+import { Pause, Play, Broadcast, CheckCircle, Clock, FileText, Lightning, RoadHorizon, Warning, Wrench } from "@phosphor-icons/react";
 import NumberFlow from "@number-flow/react";
 import { Chart } from "./chart";
 import Button from "./arc/button";
@@ -136,20 +136,10 @@ export function LiveBadge() {
 }
 
 /* ----------------------------------------------------------------------------------------------- dashboard panel */
-/** A picture for each kind of event, so the feed scans at a glance. */
-function eventEmoji(e: LiveState["events"][number]): string {
-  switch (e.kind) {
-    case "trip": return e.tone ? "🏎️" : "🚗";
-    case "workshop_in": return "🔧";
-    case "ready": return "✅";
-    case "handover": return "🛣️";
-    case "energy": return e.text.endsWith("charged") ? "⚡" : "⛽";
-    case "fine": return "🧾";
-    case "shift": return e.text.includes("break") ? "☕" : e.text.includes("ended") ? "🌙" : "🟢";
-    case "alert": return e.text.startsWith("Left") ? "📍" : e.text.startsWith("Long") ? "⏳" : "⚠️";
-    default: return "📄";
-  }
-}
+const EVENT_ICONS = {
+  trip: RoadHorizon, workshop_in: Wrench, ready: CheckCircle, handover: RoadHorizon,
+  energy: Lightning, fine: FileText, shift: Clock, alert: Warning,
+} satisfies Partial<Record<LiveState["events"][number]["kind"], typeof FileText>>;
 const ago = (t: number, now: number) => { const s = Math.max(0, Math.round((now - t) / 1000)); return s < 60 ? `${s}s ago` : `${Math.round(s / 60)}m ago`; };
 
 function Num({ label, value, decimals = 0, unit }: { label: string; value: number; decimals?: number; unit?: string }) {
@@ -198,13 +188,14 @@ export function LivePanel({ focus = "fleet" }: { focus?: "fleet" | "drivers" | "
           })} />
         </div>
         <ul className="live-feed" aria-label="Latest events">
-          {s.events.slice(0, 6).map((e) => (
-            <li key={e.id} className="live-item">
-              <span className="live-emoji" data-tone={e.tone} aria-hidden="true">{eventEmoji(e)}</span>
+          {s.events.slice(0, 5).map((e) => {
+            const EventIcon = e.kind in EVENT_ICONS ? EVENT_ICONS[e.kind as keyof typeof EVENT_ICONS] : FileText;
+            return <li key={e.id} className="live-item">
+              <span className="live-event-icon" data-tone={e.tone} aria-hidden="true"><EventIcon size={15} /></span>
               <span className="min-w-0 flex-1"><span className="block truncate text-[12.5px]">{e.text}</span>{e.detail && <span className="block truncate text-[11px] text-muted">{e.detail}</span>}</span>
               <span className="tnum shrink-0 text-[10.5px] text-muted">{ago(e.at, now)}</span>
-            </li>
-          ))}
+            </li>;
+          })}
           {!s.events.length && <li className="py-6 text-center text-[12px] text-muted"><Broadcast size={18} className="mx-auto mb-1" />Waiting for the first event…</li>}
         </ul>
       </div>
