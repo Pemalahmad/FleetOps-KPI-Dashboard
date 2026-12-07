@@ -109,11 +109,11 @@ The Overview starts with off-road hours, KPI trends, and the fleet activity char
 
 ![The service board: a stage-by-stage board of repair orders and a job sheet with check-in condition, tyres, work lines, invoice and vehicle history](docs/web-service-board.gif)
 
-**Dispatch lab.** The same simulated day run through four dispatch rules, for vans, buses or trucks, with 95% confidence intervals:
+**Dispatch lab.** The same simulated day run through four dispatch rules, for vans, buses or trucks, with 95% confidence intervals. A live replay at the top plays one shift with all four rules racing:
 
 ![The dispatch lab comparing shortest-distance, highest-margin, least-deadhead and earliest-deadline dispatch on on-time delivery, empty miles, utilisation, turnaround and margin](docs/web-dispatch-lab.gif)
 
-**Last-mile deal desk.** The business case for a delivery operation in Saudi Arabia and the GCC. Move the captive share and see the saving, payback and cost-per-order curve; build up the cost of one failed delivery; compare routing payback at 40 and 150 stores; see how Ramadan and the summer midday ban push orders to third parties. The Saudi and UAE rules it relies on read as KPIs and charts (driver cost against the Nitaqat floor, capacity through a summer day, the cash-on-delivery share, the Ramadan evening ramp and VAT), each linked to its source and marked official, reported or to confirm. The three operators are illustrative.
+**Last-mile deal desk.** The business case for a delivery operation in Saudi Arabia and the GCC. A live replay plays a trading day at the proposed mix, with orders, overflow and failure cost ticking up. Move the captive share and see the saving, payback and cost-per-order curve; build up the cost of one failed delivery; compare routing payback at 40 and 150 stores; see how Ramadan and the summer midday ban push orders to third parties. The Saudi and UAE rules it relies on read as KPIs and charts (driver cost against the Nitaqat floor, capacity through a summer day, the cash-on-delivery share, the Ramadan evening ramp and VAT), each linked to its source and marked official, reported or to confirm. The three operators are illustrative.
 
 ![The last-mile deal desk: fleet-mix saving and cost curve, a failed delivery built up, routing payback by network size, Ramadan capacity by hour, and the design constraints as KPIs and charts](docs/web-deal-desk.gif)
 

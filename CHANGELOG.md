@@ -4,6 +4,12 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+### Live replays on the Dispatch lab and the Deal desk
+
+- The Dispatch lab plays one shift with all four dispatch rules at once: jobs served, on-time delivery, empty miles and margin climb on a running clock, and the rule ahead on margin is marked. The shift ends on the 20-day averages in the comparison table.
+- The Last-mile deal desk plays a trading day at the proposed fleet mix: orders, what your fleet carries, the overflow to third parties, failed deliveries and their cost, and delivery spend so far. A Ramadan night that trades past midnight plays at the end of the day.
+- Both are labelled as simulated, pause with the live toggle, stop while the tab is hidden and show a still afternoon when the system asks for reduced motion.
+
 ### Repository
 
 - README rewritten to say why FleetOps exists and what it does not do yet, with shorter answers.
