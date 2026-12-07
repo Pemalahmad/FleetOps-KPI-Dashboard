@@ -24,6 +24,8 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ### System design and procedures
 
+- Select any architecture node to highlight its incoming and outgoing connections, inspect neighbouring nodes, and open its related FleetOps procedure.
+
 - Added a switchable swarm pointer on both tabs, a replayable architecture trace, and animated procedure progress. Reduced-motion and touch layouts keep the content accessible.
 
 ### Shared dashboard design

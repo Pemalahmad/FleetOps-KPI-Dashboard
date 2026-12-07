@@ -1,11 +1,32 @@
 /* System design page. Theme tokens only, so light and dark follow the app. */
-.sys-diagram { overflow-x: auto; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
-.sys-diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.sys-diagram { padding: 14px; border: 1px solid var(--border); border-radius: var(--surface-radius); background: var(--panel); }
+.sys-diagram-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-block-end: 8px; }
+.sys-diagram-scroll { overflow-x: auto; background: var(--panel-2); border-radius: 10px; }
+.sys-diagram-scroll svg { display: block; width: 100%; min-width: 760px; height: auto; }
 .sys-wire { fill: none; stroke: var(--accent); stroke-opacity: .38; stroke-width: 1.6; stroke-dasharray: 5 5; }
+.sys-wire[data-muted] { stroke-opacity: .18; }
+.sys-wire[data-direction] { stroke: var(--direction-color, var(--accent)); stroke-width: 2.6; stroke-opacity: 1; stroke-dasharray: none; }
+.sys-diagram [data-direction="outgoing"] { --direction-color: var(--warn); }
+.sys-arrow { fill: var(--direction-color, var(--accent)); }
 .sys-trace { fill: var(--highlight); stroke: var(--panel); stroke-width: 1.5; }
+.sys-trace-layer { pointer-events: none; }
 .sys-wire-faint { stroke-opacity: .18; }
-.sys-node rect { fill: var(--panel); stroke: var(--border); stroke-width: 1.2; }
-.sys-node-hot rect { stroke: var(--accent); stroke-width: 1.8; }
+.sys-node { cursor: pointer; }
+.sys-node rect { fill: var(--panel); stroke: var(--border-strong); stroke-width: 1.2; }
+.sys-node:hover rect, .sys-node[data-connected] rect { stroke: var(--accent); }
+.sys-node[aria-pressed="true"] rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.4; }
+.sys-node:focus-visible { outline: none; }
+.sys-node:focus-visible rect { stroke: var(--text); stroke-width: 2.4; stroke-dasharray: 4 2; }
+.sys-node-details { margin-block-start: 12px; padding-block-start: 12px; border-block-start: 1px solid var(--border); }
+.sys-node-summary { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 8px; }
+.sys-node-summary h3 { font-weight: 650; }
+.sys-node-details p { color: var(--muted); font-size: 13px; }
+.sys-connection-grid { display: grid; gap: 12px; margin-block-start: 10px; }
+@media (min-width: 640px) { .sys-connection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.sys-connection-grid h4 { margin-block-end: 6px; font-size: 12px; font-weight: 650; }
+.sys-connections { padding-inline-start: 8px; border-inline-start: 2px solid var(--direction-color, var(--accent)); }
+.sys-connections ul { display: flex; flex-wrap: wrap; gap: 4px; }
+.sys-sop-link { color: var(--accent-ink); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 .sys-node-t { fill: var(--text); font-size: 12.5px; font-weight: 600; }
 .sys-node-s { fill: var(--muted); font-size: 10.5px; }
 .sys-lab { fill: var(--muted); font-size: 10.5px; }
