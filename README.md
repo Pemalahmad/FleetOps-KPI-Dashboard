@@ -88,9 +88,9 @@ The first pilot is designed for a Dubai rental depot with 20–100 vehicles, usi
 
 ![The dispatch lab comparing shortest-distance, highest-margin, least-deadhead and earliest-deadline dispatch on on-time delivery, empty miles, utilisation, turnaround and margin](docs/web-dispatch-lab.gif)
 
-**Last-mile deal desk.** The business case for a delivery operation in Saudi Arabia and the GCC. Move the captive share and see the saving, payback and cost-per-order curve; build up the cost of one failed delivery; compare routing payback at 40 and 150 stores; see how Ramadan and the summer midday ban push orders to third parties. Every rule it relies on links to its source and is marked official, reported or to confirm. The three operators are illustrative.
+**Last-mile deal desk.** The business case for a delivery operation in Saudi Arabia and the GCC. Move the captive share and see the saving, payback and cost-per-order curve; build up the cost of one failed delivery; compare routing payback at 40 and 150 stores; see how Ramadan and the summer midday ban push orders to third parties. The Saudi and UAE rules it relies on read as KPIs and charts (driver cost against the Nitaqat floor, capacity through a summer day, the cash-on-delivery share, the Ramadan evening ramp and VAT), each linked to its source and marked official, reported or to confirm. The three operators are illustrative.
 
-![The last-mile deal desk: fleet-mix saving and cost curve, a failed delivery built up, routing payback by network size, and Ramadan capacity by hour](docs/web-deal-desk.gif)
+![The last-mile deal desk: fleet-mix saving and cost curve, a failed delivery built up, routing payback by network size, Ramadan capacity by hour, and the design constraints as KPIs and charts](docs/web-deal-desk.gif)
 
 **Replace or keep.** Cost of ownership per vehicle from its own usage, energy and workshop records, priced against a new petrol vehicle and a new EV, with the break-even year, the reason for each recommendation and every assumption in view:
 

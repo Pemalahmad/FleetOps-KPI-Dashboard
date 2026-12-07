@@ -1,4 +1,4 @@
-import { test } from 'vitest';
+import { describe, expect, it, test } from 'vitest';
 import assert from 'node:assert/strict';
 import {
   PROFILES, OPEN_HOURS, hourlyDemand, hourlyCapacity, driverMonthlyCost, mixYear, capacityForShare, mixAtShare,
@@ -135,4 +135,24 @@ test('every constraint cites at least one known source, and every source is http
     assert.ok(['official', 'secondary', 'open'].includes(c.status));
   }
   for (const [id, s] of Object.entries(SOURCES)) assert.match(s.url, /^https:\/\//, id);
+});
+
+describe('design-constraint figures', () => {
+  it('cite only sources that exist', async () => {
+    const { FIGURES, SOURCES } = await import('./constraints.js');
+    for (const [name, f] of Object.entries(FIGURES)) {
+      expect(f.sources.length, name).toBeGreaterThan(0);
+      for (const id of f.sources) expect(SOURCES[id], `${name} → ${id}`).toBeTruthy();
+    }
+  });
+  it('keep the Nitaqat floor rising and the shares within 0–1', async () => {
+    const { FIGURES } = await import('./constraints.js');
+    const sar = FIGURES.nitaqatFloor.steps.map((s) => s.sar);
+    expect(sar).toEqual([...sar].sort((a, b) => a - b));
+    for (const y of FIGURES.ePayments.years) {
+      expect(y.share).toBeGreaterThan(0);
+      expect(y.share).toBeLessThan(1);
+    }
+    expect(FIGURES.midday.days).toBe(93);   // 15 June to 15 September, both days included
+  });
 });

@@ -510,3 +510,5 @@ button:disabled { cursor: not-allowed; }
   .rp-assume tr { display: block; padding: 10px 0; border-top: 1px solid var(--sop-line); }
   .rp-assume tbody th, .rp-assume td, .rp-assume td:nth-child(2) { display: block; width: auto; min-width: 0; padding: 2px 0; border: 0; white-space: normal; }
 }
+.dd-rules > summary { list-style: none; cursor: pointer; display: inline-flex; }
+.dd-rules > summary::-webkit-details-marker { display: none; }

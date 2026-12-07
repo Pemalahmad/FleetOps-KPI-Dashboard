@@ -4,6 +4,12 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+### Design constraints as KPIs
+
+- The deal desk's Design constraints section now leads with figures: six KPI tiles (midday-ban hours per rider, the Nitaqat pay floor to 2028, employer on-costs, e-payment share, the Ramadan first-day lift, how many rules are official) and six charts.
+- The charts follow the inputs above them: your Saudi and expatriate driver cost against the Nitaqat floor, your fleet's capacity through a summer day beside an all-motorbike fleet, your cash-on-delivery share beside Saudi retail payments, the Ramadan 7 pm to 9 pm ramp, your delivery fee with Saudi and UAE VAT, and how firm each rule is.
+- Every chart names its source. The full table of nine rules, with what each means for the design, sits below in a fold-out.
+
 ### Maintenance
 
 - minimatch 11.0.9 → 11.0.10 (low-severity advisory), a build-time dependency.
