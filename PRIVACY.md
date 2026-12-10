@@ -5,7 +5,7 @@ downloadable offline package and this repository.
 
 **Fleet imports, scans and vehicle documents are processed and stored on your device.** The optional signed-in team workspace uses a configured Supabase project for case records, notifications and ISO evidence that you explicitly upload.
 
-Fleet Map parses GPS files in the browser. When a signed-in member imports to a fleet team, the hosted team database keeps the latest two GPS records per vehicle, including identifier, coordinates, time and reported accuracy. Access is restricted to active team members. Original files, filenames and demo positions stay in the browser. Local-only fixes clear when you leave the map or reload. The app serves the geographic background itself.
+Fleet Map parses GPS files in the browser. When a signed-in member imports to a fleet team, the hosted team database keeps a history of imported GPS records, including vehicle identifier, coordinates, time and reported accuracy. Access is restricted to active team members. Original files, filenames and demo positions stay in the browser. Local-only fixes clear when you leave the map or reload. The app serves the geographic background itself.
 
 ## Who is responsible
 

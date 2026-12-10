@@ -8,6 +8,8 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ### Fleet Map
 
+- Save team GPS route history across devices and replay a selected vehicle’s recorded fixes and estimated speeds by UTC date.
+
 - Follow a selected vehicle at the current zoom, see up to 12 recent GPS fixes during the session, and estimate speed from the newest pair.
 
 - Run a live GPS simulation in Riyadh to test vehicle movement at street-level zoom. The simulation stays separate from team records.

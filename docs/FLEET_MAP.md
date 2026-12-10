@@ -26,3 +26,7 @@ Commit `web/public/maps/gcc-basemap.json` after checking the timestamp and revie
 Use **Follow Vehicle** to keep the camera centred on the selected vehicle as new fixes arrive. Zoom controls stay available. Panning, returning to GCC view, or playing back a fix turns follow off.
 
 The recent route displays up to 12 fixes per vehicle collected in the current view. The team database still keeps its two latest fixes per vehicle, which seed the route on a fresh visit. Speed is estimated in km/h from straight-line displacement and elapsed time between the latest two fixes, up to 30 minutes apart.
+
+### Saved route history
+
+Sign in, select the fleet team and import GPS exports. FleetOps saves every valid timestamped position from new team imports. In **Saved route history**, choose a vehicle and a UTC date, then load the route. Play, pause or drag the position slider. Playback advances one recorded fix at a time and does not reproduce the original elapsed time. The speed estimate uses the original timestamps. Team access applies across devices. The archive starts with the two fixes per vehicle available at rollout. To recover older positions, re-import the original exports. Simulated positions and signed-out imports stay in the browser.
