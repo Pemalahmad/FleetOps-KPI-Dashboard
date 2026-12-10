@@ -4,6 +4,8 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+- Fleet Map syncs the latest two GPS fixes per vehicle across fleet team devices and replays movement between recorded positions.
+
 ### Fleet Map
 
 - Import timestamped GPS fixes from CSV or XLSX, inspect the latest fix and reported accuracy for each vehicle, and see them on a self-hosted GCC road map.

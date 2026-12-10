@@ -1,6 +1,8 @@
 # Fleet Map
 
-Open Fleet Map and upload a CSV or XLSX export. The GPS view reads the file in this browser and holds imported positions until you leave the view or reload. Use Clear fixes to remove them immediately. Up to 1,000 vehicle identifiers can be shown per view.
+Open Fleet Map and upload a CSV or XLSX export. Signed-in team members save the latest two distinct fixes per vehicle to the selected fleet team. Other members see them on the same map when they sign in, with a refresh on focus and every 15 seconds. Up to 1,000 vehicles can be stored per team. Visitors can still view files in browser memory. The demo stays local.
+
+Select a vehicle and choose **Replay last movement** to fit both fixes in view and animate between them. The dashed line represents the gap between recorded coordinates. Fresh imports update the markers automatically. A parked vehicle, a lone fix, and a tracker without new data cannot provide additional movement. Reduced-motion mode shows the line without animation.
 
 The columns are `vehicle_id`, `latitude`, `longitude`, `recorded_at`, and optional `accuracy_m`. Use WGS84 decimal degrees and ISO 8601 timestamps with an explicit time zone, for example `2026-12-10T08:15:00+04:00`. In Excel, keep timestamps as text so the time zone is preserved. On repeat imports, the latest valid recorded time wins for each exact vehicle identifier. At an identical timestamp, the smaller reported radius wins. An absent accuracy field displays as Not reported. Fixes 30 minutes old or older are marked Stale. The map never estimates a new vehicle position.
 
