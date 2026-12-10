@@ -8,6 +8,8 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ### Fleet Map
 
+- Run a live GPS simulation in Riyadh to test vehicle movement at street-level zoom. The simulation stays separate from team records.
+
 - Import timestamped GPS fixes from CSV or XLSX, inspect the latest fix and reported accuracy for each vehicle, and see them on a self-hosted GCC road map.
 
 ### Deal desk: from signature to steady state

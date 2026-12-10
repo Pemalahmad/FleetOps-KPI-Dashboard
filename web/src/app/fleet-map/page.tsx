@@ -23,6 +23,23 @@ const labels = [
   ["Doha", 51.531, 25.2854, 1, 0], ["Riyadh", 46.6753, 24.7136, 1, 0],
   ["Abu Dhabi", 54.3773, 24.4539, 1, 0], ["Muscat", 58.3829, 23.588, 1, 0],
 ] as const;
+const SIMULATION_INTERVAL = 2_000;
+const RIYADH = { longitude: 46.6753, latitude: 24.7136 };
+const SIMULATION_TRACKS = [
+  { vehicle: "SIM-01", radius: .0022, phase: 0, accuracy: 12 },
+  { vehicle: "SIM-02", radius: .0032, phase: 2, accuracy: 18 },
+  { vehicle: "SIM-03", radius: .0042, phase: 4, accuracy: 24 },
+];
+
+function simulatedFixes(step: number, time: number): GpsFix[] {
+  return SIMULATION_TRACKS.map(({ vehicle, radius, phase, accuracy }) => {
+    const angle = step * .135 + phase;
+    return { vehicle, accuracy, recordedAt: time, source: "Simulated GPS feed",
+      longitude: RIYADH.longitude + radius * Math.cos(angle),
+      latitude: RIYADH.latitude + radius * .68 * Math.sin(angle) };
+  });
+}
+
 const formatTime = (time: number) => new Date(time).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 const formatAge = (time: number, now: number) => {
   const minutes = Math.max(0, Math.floor((now - time) / 60_000));
@@ -57,13 +74,20 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
   const [selectedId, setSelectedId] = useState("");
   const [query, setQuery] = useState("");
   const [view, setView] = useState(REGION);
-  const [sample, setSample] = useState(false);
+  const [simulation, setSimulation] = useState<{ step: number; time: number; previousTime?: number } | null>(null);
+  const [simulationRunning, setSimulationRunning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [importError, setImportError] = useState("");
   const [now, setNow] = useState(0);
   const drag = useRef<{ x: number; y: number; scale: number; view: typeof REGION } | null>(null);
-  const history = teamId && !sample ? shared : local;
+  const stored = teamId ? shared : local;
+  const history = useMemo(() => {
+    if (!simulation) return stored;
+    const current = simulatedFixes(simulation.step, simulation.time);
+    return simulation.previousTime === undefined ? current :
+      [...current, ...simulatedFixes(simulation.step - 1, simulation.previousTime)];
+  }, [simulation, stored]);
   const fixes = useMemo(() => mergeGpsFixes([], history), [history]);
   const selected = fixes.find((fix) => fix.vehicle === selectedId) ?? fixes[0];
   const visible = fixes.filter((fix) => fix.vehicle.toLowerCase().includes(query.trim().toLowerCase()));
@@ -83,6 +107,16 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
     const timer = window.setInterval(update, 30_000);
     return () => window.clearInterval(timer);
   }, []);
+
+  useEffect(() => {
+    if (!simulationRunning) return;
+    const timer = window.setInterval(() => {
+      const time = Date.now();
+      setSimulation((current) => current && ({ step: current.step + 1, time, previousTime: current.time }));
+      setNow(time);
+    }, SIMULATION_INTERVAL);
+    return () => window.clearInterval(timer);
+  }, [simulationRunning]);
 
   const refreshShared = useCallback(async () => {
     if (!teamId || !teamClient) return;
@@ -143,7 +177,7 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
       if (!result.matched) throw new Error("No GPS sheet found. Include vehicle_id, latitude, longitude and recorded_at.");
       if (!result.fixes.length) throw new Error(`No valid fixes found. Check coordinates and timestamps with a time zone. ${result.rejected} rows rejected.`);
       const batch = recentGpsFixes(result.fixes);
-      const next = recentGpsFixes([...(sample ? [] : history), ...batch]);
+      const next = recentGpsFixes([...stored, ...batch]);
       const count = mergeGpsFixes([], next).length;
       if (count > MAX_FLEET_FIXES) throw new Error(`Fleet Map supports ${MAX_FLEET_FIXES.toLocaleString()} vehicles.`);
       if (teamId && teamClient) {
@@ -156,10 +190,8 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
       } else {
         setLocal(next);
       }
-      setSample(false);
       setQuery("");
       setNow(time);
-      if (sample) setSelectedId("");
       setNotice(`${teamId ? "Saved to team · " : ""}${count.toLocaleString()} vehicles · ${result.fixes.length.toLocaleString()} valid fixes read · ${result.rejected.toLocaleString()} rows rejected`);
     } catch (error) {
       setImportError(error instanceof Error ? error.message : "Could not read the GPS file.");
@@ -168,21 +200,25 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
     }
   }
 
-  function loadSample() {
+  function startSimulation() {
     const time = Date.now();
-    const demo = labels.map(([, longitude, latitude], index) => ({
-      vehicle: `DEMO-${String(index + 1).padStart(2, "0")}`, longitude, latitude,
-      recordedAt: time - (index % 3 === 0 ? 42 : 4 + index) * 60_000,
-      accuracy: index === 5 ? null : 12 + index * 7, source: "Synthetic demo",
-    }));
-    setLocal(demo);
-    setSample(true);
+    const [x, y] = mapPoint(RIYADH.longitude, RIYADH.latitude);
+    setSimulation({ step: 0, time });
+    setSimulationRunning(true);
     setNow(time);
-    setSelectedId(demo[0].vehicle);
+    setSelectedId(SIMULATION_TRACKS[0].vehicle);
     setQuery("");
-    setView(REGION);
+    setView({ x, y, width: .022 });
     setNotice("");
     setImportError("");
+  }
+
+  function exitSimulation() {
+    setSimulationRunning(false);
+    setSimulation(null);
+    setSelectedId("");
+    setQuery("");
+    setView(REGION);
   }
 
   function startPan(event: PointerEvent<SVGSVGElement>) {
@@ -225,23 +261,28 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
         {teamPicker}
         <label className="ops-button gps-import cursor-pointer">
           {busy ? "Reading GPS file…" : "Import GPS file"}
-          <input type="file" aria-label="Import GPS file" accept=".csv,.xlsx" onChange={importFixes} disabled={busy} className="sr-only" />
+          <input type="file" aria-label="Import GPS file" accept=".csv,.xlsx" onChange={importFixes} disabled={busy || Boolean(simulation)} className="sr-only" />
         </label>
         <a className="text-[13px] text-accent-ink underline" href={`${BASE}/maps/gps-template.csv`} download>CSV template</a>
-        {(!fixes.length || sample) && <button type="button" className="ops-chip" onClick={loadSample} disabled={busy}>Try demo positions</button>}
-        {fixes.length > 0 && (!teamId || sample) && <button type="button" className="ops-chip" disabled={busy} onClick={() => {
-          setLocal([]); setSelectedId(""); setSample(false); setNotice(""); setImportError(""); setQuery(""); setView(REGION);
-        }}>{teamId ? "Exit demo" : "Clear fixes"}</button>}
+        {simulation ? <>
+          <button type="button" className="ops-chip" onClick={() => setSimulationRunning((running) => !running)}>
+            {simulationRunning ? "Pause simulation" : "Resume simulation"}
+          </button>
+          <button type="button" className="ops-chip" onClick={exitSimulation}>Exit simulation</button>
+        </> : <button type="button" className="ops-chip" onClick={startSimulation} disabled={busy}>Start GPS simulation</button>}
+        {fixes.length > 0 && !teamId && !simulation && <button type="button" className="ops-chip" disabled={busy} onClick={() => {
+          setLocal([]); setSelectedId(""); setNotice(""); setImportError(""); setQuery(""); setView(REGION);
+        }}>Clear fixes</button>}
       </div>
       <p className="mt-2 text-[12px] text-muted">CSV or XLSX · WGS84 decimal coordinates · timestamps with Z or a UTC offset · accuracy in metres when supplied.</p>
-      <p className="mt-2 text-[12px] text-muted">{teamId ? (syncStatus || "Loading shared fixes…") :
+      <p className="mt-2 text-[12px] text-muted">{simulation ? (simulationRunning ? "Simulated GPS · updates every 2 seconds · Riyadh" : "Simulated GPS · paused · Riyadh") : teamId ? (syncStatus || "Loading shared fixes…") :
         <>Imports stay in this view. <Link className="underline" href="/team-cases/">Sign in to Team cases</Link> to save and sync with your fleet team.</>}</p>
       {notice && <p role="status" className="mt-2 text-[13px]">{notice}</p>}
       {importError && <p role="alert" className="mt-2 text-[13px] text-bad">{importError}</p>}
     </Card>
 
     <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_310px]">
-      <Card title="GCC positions" sub={sample ? "Synthetic demo · sample fixes" : "Last known positions · stale after 30 minutes"}>
+      <Card title="GCC positions" sub={simulation ? "Simulated vehicles · test data" : "Last known positions · stale after 30 minutes"}>
         <div className="fleet-map-controls mb-2">
           <button className="ops-chip" onClick={() => setView(REGION)}>GCC view</button>
           <button className="ops-chip" aria-label="Zoom in" onClick={() => setView((v) => ({ ...v, width: Math.max(.001, v.width / 1.7) }))}>+</button>
@@ -301,7 +342,7 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
             <div className="flex flex-wrap items-center justify-between gap-2">
               <strong className="min-w-0 break-all">{selected.vehicle}</strong>
               <button className="ops-chip" onClick={() => zoom(selected)}>Centre on fix</button>
-              {hasMovement && <button className="ops-chip" onClick={replayMovement}>Replay last movement</button>}
+              {hasMovement && !simulationRunning && <button className="ops-chip" onClick={replayMovement}>Replay last movement</button>}
             </div>
             <dl className="gps-facts mt-3">
               <dt>Recorded</dt><dd><time dateTime={new Date(selected.recordedAt).toISOString()}>{formatTime(selected.recordedAt)}</time></dd>
