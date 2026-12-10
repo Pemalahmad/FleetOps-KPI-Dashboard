@@ -23,6 +23,7 @@ test("GPS imports keep the latest fix and show its reported accuracy", async ({ 
   await expect(page.getByRole("status").filter({ hasText: /2 vehicles · 3 valid fixes read · 3 rows rejected/ })).toBeVisible();
   await expect(page.getByText("24.713600, 46.675300")).toBeVisible();
   await expect(page.getByText("± 18 m reported")).toBeVisible();
+  await expect(page.getByText("46.5 km/h estimated")).toBeVisible();
   await page.getByRole("button", { name: "Centre on fix" }).click();
   await expect(route.locator(".gis-accuracy")).toHaveCount(1);
   await page.getByRole("button", { name: "Replay last movement" }).click();
@@ -69,6 +70,23 @@ for (const colorScheme of ["light", "dark"] as const) {
       const paused = await position.getAttribute("style");
       await page.getByRole("button", { name: "Resume simulation" }).click();
       await expect(position).not.toHaveAttribute("style", paused!);
+      const follow = page.getByRole("button", { name: "Follow Vehicle" });
+      await follow.click();
+      await expect(follow).toHaveAttribute("aria-pressed", "true");
+      await page.getByRole("button", { name: "Zoom in", exact: true }).click();
+      const followedView = (await map.getAttribute("viewBox"))!.split(" ").map(Number);
+      await expect.poll(async () => Number((await map.getAttribute("viewBox"))!.split(" ")[0])).not.toBe(followedView[0]);
+      const nextView = (await map.getAttribute("viewBox"))!.split(" ").map(Number);
+      expect(nextView[2]).toBe(followedView[2]);
+      const mapBounds = (await map.boundingBox())!;
+      const markerBounds = (await marker.boundingBox())!;
+      expect(Math.abs(markerBounds.x + markerBounds.width / 2 - (mapBounds.x + mapBounds.width / 2))).toBeLessThan(2);
+      expect(Math.abs(markerBounds.y + markerBounds.height / 2 - (mapBounds.y + mapBounds.height / 2))).toBeLessThan(2);
+      const route = await map.locator("polyline.gis-track").getAttribute("points");
+      expect(route?.split(" ").length).toBeGreaterThanOrEqual(3);
+      await expect(page.getByText(/km\/h estimated/)).toBeVisible();
+      await page.getByRole("button", { name: "Pan left" }).click();
+      await expect(follow).toHaveAttribute("aria-pressed", "false");
       await page.getByRole("button", { name: "Exit simulation" }).click();
       await expect(map.locator("[data-fix]")).toHaveCount(0);
     } finally {

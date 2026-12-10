@@ -7,7 +7,7 @@ import { BASE } from "@/components/engine-provider";
 import { useTeam } from "@/components/team-provider";
 import { teamClient } from "@/lib/team-cases";
 import { Card, PageHeader } from "@/components/ui";
-import { accuracyRadius, GPS_TABLES, mapPoint, MAX_FLEET_FIXES, mergeGpsFixes, parseGpsSheets, recentGpsFixes, type GpsFix } from "@/lib/gps-fixes";
+import { accuracyRadius, estimatedGpsSpeed, GPS_TABLES, mapPoint, MAX_FLEET_FIXES, mergeGpsFixes, parseGpsSheets, recentGpsFixes, type GpsFix } from "@/lib/gps-fixes";
 import { readFile } from "@/lib/sheets";
 
 interface Basemap {
@@ -23,6 +23,8 @@ const labels = [
   ["Doha", 51.531, 25.2854, 1, 0], ["Riyadh", 46.6753, 24.7136, 1, 0],
   ["Abu Dhabi", 54.3773, 24.4539, 1, 0], ["Muscat", 58.3829, 23.588, 1, 0],
 ] as const;
+const ROUTE_FIXES = 12;
+const FOLLOW_ZOOM = .022;
 const SIMULATION_INTERVAL = 2_000;
 const RIYADH = { longitude: 46.6753, latitude: 24.7136 };
 const SIMULATION_TRACKS = [
@@ -73,8 +75,9 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
   const motionPreference = useRef(false);
   const [selectedId, setSelectedId] = useState("");
   const [query, setQuery] = useState("");
-  const [view, setView] = useState(REGION);
-  const [simulation, setSimulation] = useState<{ step: number; time: number; previousTime?: number } | null>(null);
+  const [manualView, setView] = useState(REGION);
+  const [following, setFollowing] = useState(false);
+  const [simulation, setSimulation] = useState<{ step: number; fixes: GpsFix[] } | null>(null);
   const [simulationRunning, setSimulationRunning] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -82,15 +85,14 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
   const [now, setNow] = useState(0);
   const drag = useRef<{ x: number; y: number; scale: number; view: typeof REGION } | null>(null);
   const stored = teamId ? shared : local;
-  const history = useMemo(() => {
-    if (!simulation) return stored;
-    const current = simulatedFixes(simulation.step, simulation.time);
-    return simulation.previousTime === undefined ? current :
-      [...current, ...simulatedFixes(simulation.step - 1, simulation.previousTime)];
-  }, [simulation, stored]);
+  const history = simulation?.fixes ?? stored;
   const fixes = useMemo(() => mergeGpsFixes([], history), [history]);
   const selected = fixes.find((fix) => fix.vehicle === selectedId) ?? fixes[0];
-  const visible = fixes.filter((fix) => fix.vehicle.toLowerCase().includes(query.trim().toLowerCase()));
+  const visible = fixes.filter((fix) => fix.vehicle === (following ? selected?.vehicle : undefined)
+    || fix.vehicle.toLowerCase().includes(query.trim().toLowerCase()));
+  const selectedPoint = selected ? mapPoint(selected.longitude, selected.latitude) : null;
+  const view = following && selectedPoint ?
+    { x: selectedPoint[0], y: selectedPoint[1], width: manualView.width } : manualView;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -112,7 +114,10 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
     if (!simulationRunning) return;
     const timer = window.setInterval(() => {
       const time = Date.now();
-      setSimulation((current) => current && ({ step: current.step + 1, time, previousTime: current.time }));
+      setSimulation((current) => current && ({
+        step: current.step + 1,
+        fixes: recentGpsFixes([...current.fixes, ...simulatedFixes(current.step + 1, time)], ROUTE_FIXES),
+      }));
       setNow(time);
     }, SIMULATION_INTERVAL);
     return () => window.clearInterval(timer);
@@ -127,7 +132,9 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
       setSyncStatus("Could not refresh shared fixes. Last loaded fixes may be out of date.");
       return;
     }
-    setShared(data as GpsFix[]);
+    const incoming = data as GpsFix[];
+    const vehicles = new Set(incoming.map((fix) => fix.vehicle));
+    setShared((current) => recentGpsFixes([...current.filter((fix) => vehicles.has(fix.vehicle)), ...incoming], ROUTE_FIXES));
     setSyncStatus("Shared fixes synced");
   }, [teamId]);
 
@@ -154,9 +161,16 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
   }, []);
 
   const stale = (fix: GpsFix) => now - fix.recordedAt >= STALE_AFTER;
-  const move = (horizontal: number, vertical: number) => setView((v) => ({
-    ...v, x: v.x + horizontal * v.width / 6, y: v.y + vertical * v.width / 6,
-  }));
+  function move(horizontal: number, vertical: number) {
+    setFollowing(false);
+    setView({ ...view, x: view.x + horizontal * view.width / 6, y: view.y + vertical * view.width / 6 });
+  }
+
+  function toggleFollow() {
+    setView(following ? view : { ...view, width: Math.min(view.width, FOLLOW_ZOOM) });
+    setFollowing(!following);
+    setReplay(undefined);
+  }
 
   function zoom(fix: GpsFix) {
     const [x, y] = mapPoint(fix.longitude, fix.latitude);
@@ -177,7 +191,7 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
       if (!result.matched) throw new Error("No GPS sheet found. Include vehicle_id, latitude, longitude and recorded_at.");
       if (!result.fixes.length) throw new Error(`No valid fixes found. Check coordinates and timestamps with a time zone. ${result.rejected} rows rejected.`);
       const batch = recentGpsFixes(result.fixes);
-      const next = recentGpsFixes([...stored, ...batch]);
+      const next = recentGpsFixes([...stored, ...result.fixes], ROUTE_FIXES);
       const count = mergeGpsFixes([], next).length;
       if (count > MAX_FLEET_FIXES) throw new Error(`Fleet Map supports ${MAX_FLEET_FIXES.toLocaleString()} vehicles.`);
       if (teamId && teamClient) {
@@ -186,6 +200,9 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
           recorded_at: new Date(fix.recordedAt).toISOString(), accuracy: fix.accuracy,
         })) });
         if (error) throw new Error(`Shared import could not be saved. ${error.message}`);
+        // Keep the imported route in this view. The team database retains its two newest fixes per vehicle.
+        const imported = recentGpsFixes(result.fixes, ROUTE_FIXES).map((fix) => ({ ...fix, source: "Shared GPS import" }));
+        setShared((current) => recentGpsFixes([...current, ...imported], ROUTE_FIXES));
         await refreshShared();
       } else {
         setLocal(next);
@@ -203,12 +220,13 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
   function startSimulation() {
     const time = Date.now();
     const [x, y] = mapPoint(RIYADH.longitude, RIYADH.latitude);
-    setSimulation({ step: 0, time });
+    setSimulation({ step: 0, fixes: simulatedFixes(0, time) });
+    setFollowing(false);
     setSimulationRunning(true);
     setNow(time);
     setSelectedId(SIMULATION_TRACKS[0].vehicle);
     setQuery("");
-    setView({ x, y, width: .022 });
+    setView({ x, y, width: FOLLOW_ZOOM });
     setNotice("");
     setImportError("");
   }
@@ -216,6 +234,7 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
   function exitSimulation() {
     setSimulationRunning(false);
     setSimulation(null);
+    setFollowing(false);
     setSelectedId("");
     setQuery("");
     setView(REGION);
@@ -223,6 +242,8 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
 
   function startPan(event: PointerEvent<SVGSVGElement>) {
     if (event.button !== 0 || (event.target as Element).closest("[data-fix]")) return;
+    setFollowing(false);
+    setView(view);
     drag.current = { x: event.clientX, y: event.clientY, scale: view.width / event.currentTarget.clientWidth, view };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
@@ -236,14 +257,17 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
 
   const markerRadius = view.width / 182;
   const height = view.width * .625;
-  const selectedPoint = selected ? mapPoint(selected.longitude, selected.latitude) : null;
-  const previous = selected && history.find((fix) => fix.vehicle === selected.vehicle && fix.recordedAt < selected.recordedAt);
+  const route = history.filter((fix) => fix.vehicle === selected?.vehicle).sort((a, b) => b.recordedAt - a.recordedAt);
+  const previous = route[1];
+  const speed = previous && selected ? estimatedGpsSpeed(previous, selected) : null;
+  const routePoints = route.map((fix) => mapPoint(fix.longitude, fix.latitude).join(",")).join(" ");
   const previousPoint = previous ? mapPoint(previous.longitude, previous.latitude) : null;
   const hasMovement = previousPoint && selectedPoint &&
     (selectedPoint[0] !== previousPoint[0] || selectedPoint[1] !== previousPoint[1]);
 
   function replayMovement() {
     if (!selected || !selectedPoint || !previousPoint) return;
+    setFollowing(false);
     const [x, y] = selectedPoint;
     const [px, py] = previousPoint;
     setView({ x: (x + px) / 2, y: (y + py) / 2,
@@ -254,7 +278,7 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
   const selectedRadius = selected && selected.accuracy !== null ? accuracyRadius(selected.accuracy, selected.latitude) : null;
   return <>
     <PageHeader eyebrow="Fleet tracking" title="Fleet Map">
-      See each vehicle’s latest GPS fix and replay movement between its two most recent recorded positions.
+      Follow a vehicle, see its latest GPS fix and trace its recent positions.
     </PageHeader>
     <Card className="mb-3">
       <div className="flex flex-wrap items-center gap-3">
@@ -271,7 +295,7 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
           <button type="button" className="ops-chip" onClick={exitSimulation}>Exit simulation</button>
         </> : <button type="button" className="ops-chip" onClick={startSimulation} disabled={busy}>Start GPS simulation</button>}
         {fixes.length > 0 && !teamId && !simulation && <button type="button" className="ops-chip" disabled={busy} onClick={() => {
-          setLocal([]); setSelectedId(""); setNotice(""); setImportError(""); setQuery(""); setView(REGION);
+          setFollowing(false); setLocal([]); setSelectedId(""); setNotice(""); setImportError(""); setQuery(""); setView(REGION);
         }}>Clear fixes</button>}
       </div>
       <p className="mt-2 text-[12px] text-muted">CSV or XLSX · WGS84 decimal coordinates · timestamps with Z or a UTC offset · accuracy in metres when supplied.</p>
@@ -284,7 +308,10 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
     <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_310px]">
       <Card title="GCC positions" sub={simulation ? "Simulated vehicles · test data" : "Last known positions · stale after 30 minutes"}>
         <div className="fleet-map-controls mb-2">
-          <button className="ops-chip" onClick={() => setView(REGION)}>GCC view</button>
+          <button className="ops-chip" onClick={() => { setFollowing(false); setView(REGION); }}>GCC view</button>
+          <button className="ops-chip" aria-pressed={following} onClick={toggleFollow} disabled={!selected}>
+            Follow Vehicle
+          </button>
           <button className="ops-chip" aria-label="Zoom in" onClick={() => setView((v) => ({ ...v, width: Math.max(.001, v.width / 1.7) }))}>+</button>
           <button className="ops-chip" aria-label="Zoom out" onClick={() => setView((v) => ({ ...v, width: Math.min(80, v.width * 1.7) }))}>−</button>
           <button className="ops-chip" aria-label="Pan left" onClick={() => move(-1, 0)}>←</button>
@@ -294,7 +321,7 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
         </div>
         {mapError && <p role="alert" className="mb-2 text-sm text-bad">The background map could not load. GPS fix details are still available.</p>}
         {!basemap && !mapError && <p className="mb-2 text-sm text-muted">Loading the GCC basemap…</p>}
-        <svg className="fleet-gis" role="group" aria-label="GCC vehicle location map"
+        <svg className="fleet-gis" data-following={following || undefined} role="group" aria-label="GCC vehicle location map"
           viewBox={`${view.x - view.width / 2} ${view.y - height / 2} ${view.width} ${height}`}
           onPointerDown={startPan} onPointerMove={pan} onLostPointerCapture={() => { drag.current = null; }}>
           <g aria-hidden="true">
@@ -308,8 +335,7 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
                 <text x={x + markerRadius * .65 * dx} y={y + markerRadius * dy} textAnchor={dx < 0 ? "end" : "start"} fontSize={markerRadius * 2.2}>{name}</text>
               </g>;
             })}
-            {hasMovement && previousPoint && selectedPoint && <line className="gis-track" x1={previousPoint[0]} y1={previousPoint[1]}
-              x2={selectedPoint[0]} y2={selectedPoint[1]} />}
+            {route.length > 1 && <polyline className="gis-track" points={routePoints} />}
             {selectedPoint && selectedRadius !== null && <circle className="gis-accuracy" cx={selectedPoint[0]} cy={selectedPoint[1]} r={selectedRadius} />}
           </g>
           {visible.map((fix) => {
@@ -337,7 +363,6 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
 
       <div className="min-w-0 space-y-3">
         <Card title="Last known fix">
-          {hasMovement && <p className="mb-2 text-xs text-muted">Movement connects two recorded fixes. The tracker export determines how recent they are.</p>}
           {!selected ? <p className="text-sm text-muted">Import a GPS file or choose a demo to inspect a fix.</p> : <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <strong className="min-w-0 break-all">{selected.vehicle}</strong>
@@ -349,8 +374,11 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
               <dt>Freshness</dt><dd className={stale(selected) ? "text-warn" : ""}>{stale(selected) ? "Stale · " : ""}{formatAge(selected.recordedAt, now)}</dd>
               <dt>Coordinates</dt><dd className="font-mono">{selected.latitude.toFixed(6)}, {selected.longitude.toFixed(6)}</dd>
               <dt>Accuracy</dt><dd>{selected.accuracy === null ? "Not reported" : `± ${selected.accuracy.toLocaleString()} m reported`}</dd>
+              <dt>Speed</dt><dd>{speed === null ? "Unavailable" : `${speed.toLocaleString(undefined, { maximumFractionDigits: 1 })} km/h estimated`}</dd>
+              <dt>Recent route</dt><dd>{route.length > 1 ? `${route.length} recorded fixes` : "Waiting for another fix"}</dd>
               <dt>Source</dt><dd className="break-all">{selected.source}</dd>
             </dl>
+            {route.length > 1 && <p className="mt-2 text-xs text-muted">The trail connects GPS fixes. Speed is estimated from the last two fixes up to 30 minutes apart.</p>}
           </>}
         </Card>
         <Card title="Vehicles" sub={`${fixes.length} positioned · ${fixes.filter(stale).length} stale`}>
@@ -359,7 +387,7 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
           </label>}
           <ul className="gps-list">
             {visible.map((fix) => <li key={fix.vehicle}>
-              <button type="button" className="gps-row" aria-pressed={fix.vehicle === selected?.vehicle} onClick={() => { setSelectedId(fix.vehicle); zoom(fix); }}>
+              <button type="button" className="gps-row" aria-pressed={fix.vehicle === selected?.vehicle} onClick={() => { setSelectedId(fix.vehicle); if (!following) zoom(fix); }}>
                 <span>{fix.vehicle}</span><span className={stale(fix) ? "text-warn" : "text-muted"}>{stale(fix) ? "Stale" : "Recent"}</span>
               </button>
             </li>)}

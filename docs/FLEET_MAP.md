@@ -22,3 +22,7 @@ uv run --no-project --with osmium --with shapely python web/scripts/refresh-gcc-
 ```
 
 Commit `web/public/maps/gcc-basemap.json` after checking the timestamp and reviewing the map in both themes. Normal builds use the checked-in asset.
+
+Use **Follow Vehicle** to keep the camera centred on the selected vehicle as new fixes arrive. Zoom controls stay available. Panning, returning to GCC view, or playing back a fix turns follow off.
+
+The recent route displays up to 12 fixes per vehicle collected in the current view. The team database still keeps its two latest fixes per vehicle, which seed the route on a fresh visit. Speed is estimated in km/h from straight-line displacement and elapsed time between the latest two fixes, up to 30 minutes apart.
