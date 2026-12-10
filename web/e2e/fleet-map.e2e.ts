@@ -46,3 +46,33 @@ test("GPS imports keep the latest fix and show its reported accuracy", async ({ 
   await expect(page.getByText("No fixes imported.")).toBeVisible();
   expect([...origins]).toEqual([new URL(baseURL!).origin]);
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`GPS simulation moves vehicles while zoomed in in ${colorScheme} mode`, async ({ browser, baseURL }) => {
+    const page = await browser.newPage({ baseURL, colorScheme, reducedMotion: "no-preference" });
+    try {
+      await page.goto("/fleet-map/");
+      await expect(page.getByRole("button", { name: "Dark mode", exact: true })).toHaveAttribute("aria-pressed", String(colorScheme === "dark"));
+      await page.getByRole("button", { name: "Start GPS simulation" }).click();
+      const map = page.getByRole("group", { name: "GCC vehicle location map" });
+      await expect(map.locator("[data-fix]")).toHaveCount(3);
+      const viewport = await map.getAttribute("viewBox");
+      expect(Number(viewport?.split(" ")[2])).toBeLessThan(.03);
+      const marker = map.getByRole("button", { name: "Select SIM-01 on map" }).locator(".gis-marker");
+      const start = await marker.boundingBox();
+      expect(start).not.toBeNull();
+      await expect.poll(async () => Math.abs((await marker.boundingBox())!.y - start!.y)).toBeGreaterThan(5);
+      await expect(map).toHaveAttribute("viewBox", viewport!);
+      await page.getByRole("button", { name: "Pause simulation" }).click();
+      await expect(page.getByText("Simulated GPS · paused · Riyadh")).toBeVisible();
+      const position = marker.locator("..");
+      const paused = await position.getAttribute("style");
+      await page.getByRole("button", { name: "Resume simulation" }).click();
+      await expect(position).not.toHaveAttribute("style", paused!);
+      await page.getByRole("button", { name: "Exit simulation" }).click();
+      await expect(map.locator("[data-fix]")).toHaveCount(0);
+    } finally {
+      await page.close();
+    }
+  });
+}

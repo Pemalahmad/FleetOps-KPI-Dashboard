@@ -1,6 +1,6 @@
 # Fleet Map
 
-Open Fleet Map and upload a CSV or XLSX export. Signed-in team members save the latest two distinct fixes per vehicle to the selected fleet team. Other members see them on the same map when they sign in, with a refresh on focus and every 15 seconds. Up to 1,000 vehicles can be stored per team. Visitors can still view files in browser memory. The demo stays local.
+Open Fleet Map and upload a CSV or XLSX export. Signed-in team members save the latest two distinct fixes per vehicle to the selected fleet team. Other members see them on the same map when they sign in, with a refresh on focus and every 15 seconds. Up to 1,000 vehicles can be stored per team. Visitors can still view files in browser memory. Choose **Start GPS simulation** to watch three synthetic vehicles around Riyadh. They report new fixes every two seconds while the simulation runs. Pause or exit at any time. Simulated fixes stay in browser memory and never enter team records.
 
 Select a vehicle and choose **Replay last movement** to fit both fixes in view and animate between them. The dashed line represents the gap between recorded coordinates. Fresh imports update the markers automatically. A parked vehicle, a lone fix, and a tracker without new data cannot provide additional movement. Reduced-motion mode shows the line without animation.
 
