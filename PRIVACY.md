@@ -5,6 +5,8 @@ downloadable offline package and this repository.
 
 **Fleet imports, scans and vehicle documents are processed and stored on your device.** The optional signed-in team workspace uses a configured Supabase project for case records, notifications and ISO evidence that you explicitly upload.
 
+Fleet Map reads GPS exports in browser memory. Vehicle coordinates, identifiers and fix times are cleared when you leave the view or reload. The app serves the geographic background itself. Reviewing a fix does not send the vehicle location to a map provider.
+
 ## Who is responsible
 
 FleetOps is published by Mohammad Alahmad ("we"). You decide what fleet data you import, how the local workspace is used and which records to share with your team. The organization's team administrator controls membership and the configured hosted workspace. Contact them for access or retention questions. We receive the support messages you choose to send us.

@@ -1,0 +1,24 @@
+.fleet-map-controls { display: flex; flex-wrap: wrap; gap: 4px; }
+.fleet-gis { display: block; width: 100%; aspect-ratio: 8 / 5; background: var(--accent-soft); border: 1px solid var(--border); border-radius: 12px; touch-action: none; cursor: grab; }
+.fleet-gis:active { cursor: grabbing; }
+.gis-country { fill: var(--panel-2); stroke: var(--border-strong); stroke-width: 1; vector-effect: non-scaling-stroke; fill-rule: evenodd; }
+.gis-country[data-gcc] { fill: var(--panel); }
+.gis-road { fill: none; stroke: var(--faint); stroke-opacity: .62; stroke-width: .85; vector-effect: non-scaling-stroke; pointer-events: none; }
+.gis-primary { stroke-opacity: .34; stroke-width: .7; }
+.gis-city circle, .gis-city text { fill: var(--muted); }
+.gis-city text { stroke: var(--panel); stroke-width: 2.5; vector-effect: non-scaling-stroke; paint-order: stroke; font-weight: 650; }
+.gis-marker { fill: var(--accent); stroke: var(--panel); stroke-width: 2; vector-effect: non-scaling-stroke; cursor: pointer; }
+.gis-fix[data-stale] .gis-marker { fill: var(--warn); }
+.gis-fix:focus-visible { outline: none; }
+.gis-fix[aria-pressed="true"] .gis-marker, .gis-fix:focus-visible .gis-marker { stroke: var(--text); stroke-width: 3; }
+.gis-accuracy { fill: color-mix(in srgb, var(--accent) 20%, transparent); stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.gps-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 8px 12px; font-size: 13px; }
+.gps-facts dt { color: var(--muted); }
+.gps-facts dd { margin: 0; }
+.gps-list { max-height: 320px; overflow: auto; }
+.gps-row { display: flex; width: 100%; min-height: 40px; align-items: center; justify-content: space-between; gap: 8px; padding: 6px; border-bottom: 1px solid var(--border); text-align: start; font-size: 12px; }
+.gps-row span:first-child { overflow-wrap: anywhere; }
+.gps-row[aria-pressed="true"], .gps-row:hover { background: var(--accent-soft); }
+@media (pointer: coarse) { .fleet-map-controls button, .gps-row { min-height: 44px; } }
+.gis-fix { cursor: pointer; }
+.gps-import:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }

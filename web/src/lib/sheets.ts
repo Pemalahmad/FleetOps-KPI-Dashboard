@@ -62,14 +62,14 @@ export function headerRow(grid: unknown[][], known: Set<string>): number {
 }
 
 /** Read one uploaded file into sheets. */
-export async function readFile(file: File, tables: TableLike[]): Promise<Sheet[]> {
+export async function readFile(file: File, tables: TableLike[], options?: { preserveCsvText?: boolean }): Promise<Sheet[]> {
   if (file.size > 50 * 1024 * 1024) throw new Error("File exceeds 50 MB. Split the export into smaller files before importing.");
   const ext = file.name.toLowerCase().split(".").pop() ?? "";
   const buf = new Uint8Array(await file.arrayBuffer());
   if (ext === "parquet" || ext === "json") {
     return [{ id: file.name, file: file.name, sheet: null, headers: [], rows: [], kind: ext, bytes: buf }];
   }
-  const wb = XLSX.read(buf, { type: "array", cellDates: true, dense: true });
+  const wb = XLSX.read(buf, { type: "array", cellDates: true, dense: true, raw: ext === "csv" && options?.preserveCsvText === true });
   const known = knownHeaders(tables);
   return wb.SheetNames.map((name) => {
     const grid = XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[name], { header: 1, raw: true, defval: null, blankrows: false });

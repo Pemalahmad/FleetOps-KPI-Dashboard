@@ -4,6 +4,10 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ## Unreleased
 
+### Fleet Map
+
+- Import timestamped GPS fixes from CSV or XLSX, inspect the latest fix and reported accuracy for each vehicle, and see them on a self-hosted GCC road map.
+
 ### Deal desk: from signature to steady state
 
 - **Discovery and design.** For the chosen operator: orders a day, the Ramadan peak and the status events a minute the integration must carry, the six systems to connect with the question each one raises, the architecture and data questions to settle before contract, the GCC rules that shape the design, and a pilot with written pass marks.
