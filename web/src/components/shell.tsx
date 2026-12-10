@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import {
   Car, ChartPieSlice, CircleNotch, FileArrowUp, Garage, Moon, ShieldCheck, Smiley, Sun,
-  HardDrives, Scales, TreeStructure, Wrench,
+  HardDrives, MapTrifold, Scales, TreeStructure, Wrench,
   SteeringWheel, Truck, ClipboardText,
 } from "@phosphor-icons/react";
 import { useTheme } from "./chart";
@@ -31,6 +31,7 @@ const NAV = [
   ] },
   { group: "Fleet", items: [
     { href: "/fleet/", label: "Fleet register", icon: Garage },
+    { href: "/fleet-map/", label: "Fleet Map", icon: MapTrifold },
     { href: "/drivers/", label: "Drivers & trips", icon: SteeringWheel },
     { href: "/import/", label: "Import, documents & plan", icon: FileArrowUp },
   ] },

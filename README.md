@@ -17,6 +17,8 @@ FleetOps KPI turns Excel, CSV, Parquet, JSON, and document scans into a device-l
 
 The included Sahra Mobility demo is synthetic: 6,500 vehicles, 15 workshops, 7 markets, and 18 months of operational history. It is large enough to exercise the full pipeline without presenting fictional results as industry benchmarks.
 
+[Open Fleet Map](https://pemalahmad.github.io/FleetOps-KPI-Dashboard/fleet-map/) to inspect the latest fixes from a GPS export. [Import format and GCC map refresh](docs/FLEET_MAP.md).
+
 ## Why I built this
 
 I ran service and fleet operations across the GCC and Türkiye: opening service centers, bringing in outside workshops and growing corporate fleets. The hard part was never the dashboard. It was answering two questions quickly: which vehicles are off the road right now, and what has to happen before each one can go back out. That answer usually sat across a workshop export, a registration spreadsheet and whoever was chasing the car.
