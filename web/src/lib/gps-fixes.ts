@@ -72,17 +72,29 @@ export function mergeGpsFixes(existing: GpsFix[], added: GpsFix[]) {
   return [...latest.values()].sort((a, b) => a.vehicle.localeCompare(b.vehicle, undefined, { numeric: true }));
 }
 
-/** Retain two distinct timestamps per vehicle for playback. */
-export function recentGpsFixes(added: GpsFix[]) {
+/** Keep the newest distinct timestamps for each vehicle. */
+export function recentGpsFixes(added: GpsFix[], maxPerVehicle = 2) {
   const byVehicle = new Map<string, GpsFix[]>();
   for (const fix of added) {
     const previous = byVehicle.get(fix.vehicle) ?? [];
     const sameTime = previous.find((item) => item.recordedAt === fix.recordedAt);
     if (sameTime && (sameTime.accuracy ?? Infinity) <= (fix.accuracy ?? Infinity)) continue;
     byVehicle.set(fix.vehicle, [...previous.filter((item) => item.recordedAt !== fix.recordedAt), fix]
-      .sort((a, b) => b.recordedAt - a.recordedAt).slice(0, 2));
+      .sort((a, b) => b.recordedAt - a.recordedAt).slice(0, maxPerVehicle));
   }
   return [...byVehicle.values()].flat();
+}
+
+/** Great-circle displacement divided by the interval between two recorded fixes. */
+export function estimatedGpsSpeed(previous: GpsFix, latest: GpsFix) {
+  const hours = (latest.recordedAt - previous.recordedAt) / 3_600_000;
+  if (hours <= 0 || hours > .5) return null;
+  const radians = Math.PI / 180;
+  const latitude = (latest.latitude - previous.latitude) * radians;
+  const longitude = (latest.longitude - previous.longitude) * radians;
+  const chord = Math.sin(latitude / 2) ** 2 + Math.cos(previous.latitude * radians)
+    * Math.cos(latest.latitude * radians) * Math.sin(longitude / 2) ** 2;
+  return 12_742 * Math.asin(Math.sqrt(Math.min(1, chord))) / hours;
 }
 
 export function mapPoint(longitude: number, latitude: number) {

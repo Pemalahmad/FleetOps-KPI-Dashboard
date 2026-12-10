@@ -8,6 +8,8 @@ What changed in each version of FleetOps KPI. Dates are release dates; the newes
 
 ### Fleet Map
 
+- Follow a selected vehicle at the current zoom, see up to 12 recent GPS fixes during the session, and estimate speed from the newest pair.
+
 - Run a live GPS simulation in Riyadh to test vehicle movement at street-level zoom. The simulation stays separate from team records.
 
 - Import timestamped GPS fixes from CSV or XLSX, inspect the latest fix and reported accuracy for each vehicle, and see them on a self-hosted GCC road map.
