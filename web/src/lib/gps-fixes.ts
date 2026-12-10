@@ -72,6 +72,19 @@ export function mergeGpsFixes(existing: GpsFix[], added: GpsFix[]) {
   return [...latest.values()].sort((a, b) => a.vehicle.localeCompare(b.vehicle, undefined, { numeric: true }));
 }
 
+/** Retain two distinct timestamps per vehicle for playback. */
+export function recentGpsFixes(added: GpsFix[]) {
+  const byVehicle = new Map<string, GpsFix[]>();
+  for (const fix of added) {
+    const previous = byVehicle.get(fix.vehicle) ?? [];
+    const sameTime = previous.find((item) => item.recordedAt === fix.recordedAt);
+    if (sameTime && (sameTime.accuracy ?? Infinity) <= (fix.accuracy ?? Infinity)) continue;
+    byVehicle.set(fix.vehicle, [...previous.filter((item) => item.recordedAt !== fix.recordedAt), fix]
+      .sort((a, b) => b.recordedAt - a.recordedAt).slice(0, 2));
+  }
+  return [...byVehicle.values()].flat();
+}
+
 export function mapPoint(longitude: number, latitude: number) {
   return [longitude, -Math.asinh(Math.tan(latitude * Math.PI / 180)) * 180 / Math.PI] as const;
 }

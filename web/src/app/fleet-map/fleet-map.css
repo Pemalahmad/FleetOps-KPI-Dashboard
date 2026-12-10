@@ -22,3 +22,19 @@
 @media (pointer: coarse) { .fleet-map-controls button, .gps-row { min-height: 44px; } }
 .gis-fix { cursor: pointer; }
 .gps-import:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.gis-track {
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.gis-moving-marker {
+  transition: transform 800ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gis-moving-marker { transition: none; }
+}

@@ -25,6 +25,9 @@ test("GPS imports keep the latest fix and show its reported accuracy", async ({ 
   await expect(page.getByText("± 18 m reported")).toBeVisible();
   await page.getByRole("button", { name: "Centre on fix" }).click();
   await expect(route.locator(".gis-accuracy")).toHaveCount(1);
+  await page.getByRole("button", { name: "Replay last movement" }).click();
+  await expect(route.locator(".gis-track")).toHaveCount(1);
+  await expect(route.locator("animateTransform")).toHaveCount(1);
 
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([
