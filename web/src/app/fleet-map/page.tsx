@@ -25,6 +25,8 @@ const labels = [
 ] as const;
 const ROUTE_FIXES = 12;
 const FOLLOW_ZOOM = .022;
+const ARCHIVE_PAGE_SIZE = 500;
+const ARCHIVE_REPLAY_INTERVAL = 650;
 const SIMULATION_INTERVAL = 2_000;
 const RIYADH = { longitude: 46.6753, latitude: 24.7136 };
 const SIMULATION_TRACKS = [
@@ -69,6 +71,13 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
   const [local, setLocal] = useState<GpsFix[]>([]);
   const [shared, setShared] = useState<GpsFix[]>([]);
   const [syncStatus, setSyncStatus] = useState("");
+  const [archiveVehicle, setArchiveVehicle] = useState("");
+  const [archiveDate, setArchiveDate] = useState("");
+  const [archive, setArchive] = useState<GpsFix[]>([]);
+  const [archiveIndex, setArchiveIndex] = useState(0);
+  const [archivePlaying, setArchivePlaying] = useState(false);
+  const [archiveLoading, setArchiveLoading] = useState(false);
+  const [archiveStatus, setArchiveStatus] = useState("");
   const [replay, setReplay] = useState<{ vehicle: string; at: number; run: number }>();
   const request = useRef(0);
   const playbackCounter = useRef(0);
@@ -87,11 +96,12 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
   const stored = teamId ? shared : local;
   const history = simulation?.fixes ?? stored;
   const fixes = useMemo(() => mergeGpsFixes([], history), [history]);
-  const selected = fixes.find((fix) => fix.vehicle === selectedId) ?? fixes[0];
-  const visible = fixes.filter((fix) => fix.vehicle === (following ? selected?.vehicle : undefined)
+  const archivedFix = archive[archiveIndex];
+  const selected = archivedFix ?? fixes.find((fix) => fix.vehicle === selectedId) ?? fixes[0];
+  const visible = archivedFix ? [archivedFix] : fixes.filter((fix) => fix.vehicle === (following ? selected?.vehicle : undefined)
     || fix.vehicle.toLowerCase().includes(query.trim().toLowerCase()));
   const selectedPoint = selected ? mapPoint(selected.longitude, selected.latitude) : null;
-  const view = following && selectedPoint ?
+  const view = (following || archivedFix) && selectedPoint ?
     { x: selectedPoint[0], y: selectedPoint[1], width: manualView.width } : manualView;
 
   useEffect(() => {
@@ -122,6 +132,58 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
     }, SIMULATION_INTERVAL);
     return () => window.clearInterval(timer);
   }, [simulationRunning]);
+
+  useEffect(() => {
+    if (!archivePlaying) return;
+    const timer = window.setTimeout(() => {
+      if (archiveIndex + 1 >= archive.length - 1) setArchivePlaying(false);
+      setArchiveIndex((index) => Math.min(index + 1, archive.length - 1));
+    }, ARCHIVE_REPLAY_INTERVAL);
+    return () => window.clearTimeout(timer);
+  }, [archivePlaying, archiveIndex, archive.length]);
+
+  async function loadArchive(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!teamClient || !teamId || archiveLoading) return;
+    const vehicle = archiveVehicle || fixes[0]?.vehicle;
+    if (!vehicle || !archiveDate) return;
+    setArchiveLoading(true);
+    setArchivePlaying(false);
+    setArchiveStatus("");
+    try {
+      const loaded: GpsFix[] = [];
+      let after: string | null = null;
+      for (;;) {
+        const response = await teamClient.rpc("fleet_gps_route", {
+          p_team: teamId, p_vehicle: vehicle, p_date: archiveDate, p_after: after,
+        });
+        if (response.error) throw new Error("Could not load the saved route. Try again.");
+        const page = response.data as (GpsFix & { cursor: string })[];
+        loaded.push(...page);
+        if (page.length < ARCHIVE_PAGE_SIZE) break;
+        after = page.at(-1)!.cursor;
+      }
+      setArchive(loaded);
+      setArchiveIndex(0);
+      setArchiveStatus(loaded.length ? "" : "No saved fixes for that vehicle on that date.");
+      if (loaded.length) {
+        setFollowing(false);
+        setReplay(undefined);
+        setView({ ...REGION, width: FOLLOW_ZOOM });
+      }
+    } catch {
+      setArchiveStatus("Could not load the saved route. Try again.");
+    } finally {
+      setArchiveLoading(false);
+    }
+  }
+
+  function exitArchive() {
+    setArchivePlaying(false);
+    setArchive([]);
+    setArchiveStatus("");
+    setView(REGION);
+  }
 
   const refreshShared = useCallback(async () => {
     if (!teamId || !teamClient) return;
@@ -190,17 +252,22 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
       const result = parseGpsSheets(await readFile(file, GPS_TABLES, { preserveCsvText: true }), time);
       if (!result.matched) throw new Error("No GPS sheet found. Include vehicle_id, latitude, longitude and recorded_at.");
       if (!result.fixes.length) throw new Error(`No valid fixes found. Check coordinates and timestamps with a time zone. ${result.rejected} rows rejected.`);
-      const batch = recentGpsFixes(result.fixes);
       const next = recentGpsFixes([...stored, ...result.fixes], ROUTE_FIXES);
       const count = mergeGpsFixes([], next).length;
       if (count > MAX_FLEET_FIXES) throw new Error(`Fleet Map supports ${MAX_FLEET_FIXES.toLocaleString()} vehicles.`);
       if (teamId && teamClient) {
-        const { error } = await teamClient.rpc("fleet_save_gps", { p_team: teamId, p_fixes: batch.map((fix) => ({
-          vehicle: fix.vehicle, latitude: fix.latitude, longitude: fix.longitude,
-          recorded_at: new Date(fix.recordedAt).toISOString(), accuracy: fix.accuracy,
-        })) });
-        if (error) throw new Error(`Shared import could not be saved. ${error.message}`);
-        // Keep the imported route in this view. The team database retains its two newest fixes per vehicle.
+        for (let offset = 0; offset < result.fixes.length; offset += 2_000) {
+          const batch = result.fixes.slice(offset, offset + 2_000);
+          const { error } = await teamClient.rpc("fleet_save_gps", { p_team: teamId, p_fixes: batch.map((fix) => ({
+            vehicle: fix.vehicle, latitude: fix.latitude, longitude: fix.longitude,
+            recorded_at: new Date(fix.recordedAt).toISOString(), accuracy: fix.accuracy,
+          })) });
+          if (error) {
+            await refreshShared();
+            throw new Error(offset ? `${offset.toLocaleString()} fixes saved before sync stopped. Retry the same file. ${error.message}` :
+              `Shared import could not be saved. ${error.message}`);
+          }
+        }
         const imported = recentGpsFixes(result.fixes, ROUTE_FIXES).map((fix) => ({ ...fix, source: "Shared GPS import" }));
         setShared((current) => recentGpsFixes([...current, ...imported], ROUTE_FIXES));
         await refreshShared();
@@ -241,7 +308,7 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
   }
 
   function startPan(event: PointerEvent<SVGSVGElement>) {
-    if (event.button !== 0 || (event.target as Element).closest("[data-fix]")) return;
+    if (archivedFix || event.button !== 0 || (event.target as Element).closest("[data-fix]")) return;
     setFollowing(false);
     setView(view);
     drag.current = { x: event.clientX, y: event.clientY, scale: view.width / event.currentTarget.clientWidth, view };
@@ -257,16 +324,18 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
 
   const markerRadius = view.width / 182;
   const height = view.width * .625;
-  const route = history.filter((fix) => fix.vehicle === selected?.vehicle).sort((a, b) => b.recordedAt - a.recordedAt);
-  const previous = route[1];
+  const activeVehicle = selected?.vehicle;
+  const route = useMemo(() => archive.length ? archive : history.filter((fix) => fix.vehicle === activeVehicle)
+    .sort((a, b) => b.recordedAt - a.recordedAt), [archive, history, activeVehicle]);
+  const previous = archivedFix ? archive[archiveIndex - 1] : route[1];
   const speed = previous && selected ? estimatedGpsSpeed(previous, selected) : null;
-  const routePoints = route.map((fix) => mapPoint(fix.longitude, fix.latitude).join(",")).join(" ");
+  const routePoints = useMemo(() => route.map((fix) => mapPoint(fix.longitude, fix.latitude).join(",")).join(" "), [route]);
   const previousPoint = previous ? mapPoint(previous.longitude, previous.latitude) : null;
   const hasMovement = previousPoint && selectedPoint &&
     (selectedPoint[0] !== previousPoint[0] || selectedPoint[1] !== previousPoint[1]);
 
   function replayMovement() {
-    if (!selected || !selectedPoint || !previousPoint) return;
+    if (archivedFix || !selected || !selectedPoint || !previousPoint) return;
     setFollowing(false);
     const [x, y] = selectedPoint;
     const [px, py] = previousPoint;
@@ -285,7 +354,7 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
         {teamPicker}
         <label className="ops-button gps-import cursor-pointer">
           {busy ? "Reading GPS file…" : "Import GPS file"}
-          <input type="file" aria-label="Import GPS file" accept=".csv,.xlsx" onChange={importFixes} disabled={busy || Boolean(simulation)} className="sr-only" />
+          <input type="file" aria-label="Import GPS file" accept=".csv,.xlsx" onChange={importFixes} disabled={busy || Boolean(simulation) || Boolean(archivedFix) || archiveLoading} className="sr-only" />
         </label>
         <a className="text-[13px] text-accent-ink underline" href={`${BASE}/maps/gps-template.csv`} download>CSV template</a>
         {simulation ? <>
@@ -293,7 +362,7 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
             {simulationRunning ? "Pause simulation" : "Resume simulation"}
           </button>
           <button type="button" className="ops-chip" onClick={exitSimulation}>Exit simulation</button>
-        </> : <button type="button" className="ops-chip" onClick={startSimulation} disabled={busy}>Start GPS simulation</button>}
+        </> : <button type="button" className="ops-chip" onClick={startSimulation} disabled={busy || Boolean(archivedFix) || archiveLoading}>Start GPS simulation</button>}
         {fixes.length > 0 && !teamId && !simulation && <button type="button" className="ops-chip" disabled={busy} onClick={() => {
           setFollowing(false); setLocal([]); setSelectedId(""); setNotice(""); setImportError(""); setQuery(""); setView(REGION);
         }}>Clear fixes</button>}
@@ -305,23 +374,53 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
       {importError && <p role="alert" className="mt-2 text-[13px] text-bad">{importError}</p>}
     </Card>
 
+    {teamId && !simulation && <Card className="mb-3" title="Saved route history">
+      <form onSubmit={loadArchive} className="flex flex-wrap items-end gap-3">
+        <label className="grid gap-1 text-xs">Route vehicle
+          <select className="ops-input" value={archiveVehicle || fixes[0]?.vehicle || ""} disabled={archiveLoading || !fixes.length}
+            onChange={(event) => setArchiveVehicle(event.target.value)}>
+            {!fixes.length && <option value="">No vehicles with saved fixes</option>}
+            {fixes.map((fix) => <option key={fix.vehicle} value={fix.vehicle}>{fix.vehicle}</option>)}
+          </select>
+        </label>
+        <label className="grid gap-1 text-xs">Route date (UTC)
+          <input className="ops-input" type="date" required value={archiveDate} disabled={archiveLoading}
+            onChange={(event) => setArchiveDate(event.target.value)} />
+        </label>
+        <button className="ops-button" type="submit" disabled={archiveLoading || busy || !fixes.length || !archiveDate}>
+          {archiveLoading ? "Loading route…" : "Load saved route"}
+        </button>
+      </form>
+      {archiveStatus && <p className="mt-2 text-sm" role="status">{archiveStatus}</p>}
+      {archivedFix && <div className="mt-3 flex flex-wrap items-center gap-3">
+        <button className="ops-button" type="button" disabled={archive.length < 2 || archiveLoading} onClick={() => {
+          if (!archivePlaying && archiveIndex === archive.length - 1) setArchiveIndex(0);
+          setArchivePlaying(!archivePlaying);
+        }}>{archivePlaying ? "Pause route" : "Play route"}</button>
+        <input type="range" aria-label="Route position" min={0} max={archive.length - 1} value={archiveIndex}
+          disabled={archive.length < 2} onChange={(event) => { setArchivePlaying(false); setArchiveIndex(Number(event.target.value)); }} />
+        <span className="font-mono text-xs">{archiveIndex + 1} / {archive.length} fixes · {new Date(archivedFix.recordedAt).toISOString().slice(0, 19).replace("T", " ")} UTC</span>
+        <button className="ops-chip" type="button" disabled={archiveLoading} onClick={exitArchive}>Close route history</button>
+      </div>}
+    </Card>}
+
     <div className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_310px]">
-      <Card title="GCC positions" sub={simulation ? "Simulated vehicles · test data" : "Last known positions · stale after 30 minutes"}>
+      <Card title="GCC positions" sub={archivedFix ? "Historical replay · recorded GPS fixes" : simulation ? "Simulated vehicles · test data" : "Last known positions · stale after 30 minutes"}>
         <div className="fleet-map-controls mb-2">
-          <button className="ops-chip" onClick={() => { setFollowing(false); setView(REGION); }}>GCC view</button>
-          <button className="ops-chip" aria-pressed={following} onClick={toggleFollow} disabled={!selected}>
+          <button className="ops-chip" onClick={() => { if (archivedFix) exitArchive(); setFollowing(false); setView(REGION); }}>GCC view</button>
+          <button className="ops-chip" aria-pressed={following} onClick={toggleFollow} disabled={!selected || Boolean(archivedFix)}>
             Follow Vehicle
           </button>
           <button className="ops-chip" aria-label="Zoom in" onClick={() => setView((v) => ({ ...v, width: Math.max(.001, v.width / 1.7) }))}>+</button>
           <button className="ops-chip" aria-label="Zoom out" onClick={() => setView((v) => ({ ...v, width: Math.min(80, v.width * 1.7) }))}>−</button>
-          <button className="ops-chip" aria-label="Pan left" onClick={() => move(-1, 0)}>←</button>
-          <button className="ops-chip" aria-label="Pan right" onClick={() => move(1, 0)}>→</button>
-          <button className="ops-chip" aria-label="Pan up" onClick={() => move(0, -1)}>↑</button>
-          <button className="ops-chip" aria-label="Pan down" onClick={() => move(0, 1)}>↓</button>
+          <button className="ops-chip" aria-label="Pan left" disabled={Boolean(archivedFix)} onClick={() => move(-1, 0)}>←</button>
+          <button className="ops-chip" aria-label="Pan right" disabled={Boolean(archivedFix)} onClick={() => move(1, 0)}>→</button>
+          <button className="ops-chip" aria-label="Pan up" disabled={Boolean(archivedFix)} onClick={() => move(0, -1)}>↑</button>
+          <button className="ops-chip" aria-label="Pan down" disabled={Boolean(archivedFix)} onClick={() => move(0, 1)}>↓</button>
         </div>
         {mapError && <p role="alert" className="mb-2 text-sm text-bad">The background map could not load. GPS fix details are still available.</p>}
         {!basemap && !mapError && <p className="mb-2 text-sm text-muted">Loading the GCC basemap…</p>}
-        <svg className="fleet-gis" data-following={following || undefined} role="group" aria-label="GCC vehicle location map"
+        <svg className="fleet-gis" data-following={following || Boolean(archivedFix) || undefined} role="group" aria-label="GCC vehicle location map"
           viewBox={`${view.x - view.width / 2} ${view.y - height / 2} ${view.width} ${height}`}
           onPointerDown={startPan} onPointerMove={pan} onLostPointerCapture={() => { drag.current = null; }}>
           <g aria-hidden="true">
@@ -362,26 +461,26 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
       </Card>
 
       <div className="min-w-0 space-y-3">
-        <Card title="Last known fix">
+        <Card title={archivedFix ? "Replay fix" : "Last known fix"}>
           {!selected ? <p className="text-sm text-muted">Import a GPS file or choose a demo to inspect a fix.</p> : <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <strong className="min-w-0 break-all">{selected.vehicle}</strong>
               <button className="ops-chip" onClick={() => zoom(selected)}>Centre on fix</button>
-              {hasMovement && !simulationRunning && <button className="ops-chip" onClick={replayMovement}>Replay last movement</button>}
+              {hasMovement && !simulationRunning && !archivedFix && <button className="ops-chip" onClick={replayMovement}>Replay last movement</button>}
             </div>
             <dl className="gps-facts mt-3">
               <dt>Recorded</dt><dd><time dateTime={new Date(selected.recordedAt).toISOString()}>{formatTime(selected.recordedAt)}</time></dd>
-              <dt>Freshness</dt><dd className={stale(selected) ? "text-warn" : ""}>{stale(selected) ? "Stale · " : ""}{formatAge(selected.recordedAt, now)}</dd>
+              {!archivedFix && <><dt>Freshness</dt><dd className={stale(selected) ? "text-warn" : ""}>{stale(selected) ? "Stale · " : ""}{formatAge(selected.recordedAt, now)}</dd></>}
               <dt>Coordinates</dt><dd className="font-mono">{selected.latitude.toFixed(6)}, {selected.longitude.toFixed(6)}</dd>
               <dt>Accuracy</dt><dd>{selected.accuracy === null ? "Not reported" : `± ${selected.accuracy.toLocaleString()} m reported`}</dd>
               <dt>Speed</dt><dd>{speed === null ? "Unavailable" : `${speed.toLocaleString(undefined, { maximumFractionDigits: 1 })} km/h estimated`}</dd>
-              <dt>Recent route</dt><dd>{route.length > 1 ? `${route.length} recorded fixes` : "Waiting for another fix"}</dd>
+              <dt>{archivedFix ? "Saved route" : "Recent route"}</dt><dd>{route.length > 1 ? `${route.length} recorded fixes` : "Waiting for another fix"}</dd>
               <dt>Source</dt><dd className="break-all">{selected.source}</dd>
             </dl>
-            {route.length > 1 && <p className="mt-2 text-xs text-muted">The trail connects GPS fixes. Speed is estimated from the last two fixes up to 30 minutes apart.</p>}
+            {route.length > 1 && <p className="mt-2 text-xs text-muted">The trail connects recorded fixes. Speed is estimated from the displayed fix and its predecessor, up to 30 minutes apart.</p>}
           </>}
         </Card>
-        <Card title="Vehicles" sub={`${fixes.length} positioned · ${fixes.filter(stale).length} stale`}>
+        {!archivedFix && <Card title="Vehicles" sub={`${fixes.length} positioned · ${fixes.filter(stale).length} stale`}>
           {!!fixes.length && <label className="block"><span className="sr-only">Find vehicle</span>
             <input className="ops-input" type="search" placeholder="Find vehicle" value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>}
@@ -393,7 +492,7 @@ function FleetMap({ teamId, teamPicker }: { teamId: string; teamPicker?: React.R
             </li>)}
           </ul>
           {!visible.length && <p className="mt-2 text-sm text-muted">{fixes.length ? "No vehicles match this search." : "No fixes imported."}</p>}
-        </Card>
+        </Card>}
       </div>
     </div>
   </>;
